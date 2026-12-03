@@ -1,5 +1,5 @@
 # Nächste Probe: Datum und Uhrzeit genau so schreiben: "JJJJ-MM-TT HH:MM"
-naechste_probe: "2026-12-10 19:30"
+naechste_probe: "2026-12-14 19:30"
 
 # Setliste in der Reihenfolge der Probe.
 # Pflicht: titel. Optional: artist.
@@ -8,9 +8,7 @@ naechste_probe: "2026-12-10 19:30"
 #   apple:   https://music.apple.com/...
 #   akkorde: https://tabs.ultimate-guitar.com/...
 songs:
-  - titel: Mr. Brightside
-    artist: The Killers
-  - titel: Seven Nation Army
-    artist: The White Stripes
-  - titel: Song 2
-    artist: Blur
+  - titel: The Emptiness Machine
+    artist: Linkin Park
+  - titel: Oft gesagt
+    artist: Raum27
