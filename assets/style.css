@@ -48,6 +48,27 @@ html.js .leiste { position: fixed; inset: 0 0 auto; } /* Startseite: liegt über
 .unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .runter { font-size: 32px; line-height: 1; text-decoration: none; color: var(--kirsche-hell); padding: 12px; animation: wippen 2.4s ease-in-out infinite; opacity: calc(1 - var(--p, 0) * 4); }
 @keyframes wippen { 50% { transform: translateY(8px); } }
+/* Pixel-Kirschblüten fallen ruhig hinter dem Intro-Logo; weg beim Runterscrollen */
+.intro { position: relative; overflow: hidden; isolation: isolate; }
+.blueten { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: calc(.45 - var(--p, 0) * 1.2); }
+html.gescrollt .blueten { display: none; }
+.blueten i { position: absolute; top: -24px; width: 10px; height: 10px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1H1zM3 0h1v1H3zM0 1h5v1H0zM1 2h1v1H1zM3 2h1v1H3zM0 3h5v1H0zM1 4h1v1H1zM3 4h1v1H3z'/%3E%3C/svg%3E") 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1H1zM3 0h1v1H3zM0 1h5v1H0zM1 2h1v1H1zM3 2h1v1H3zM0 3h5v1H0zM1 4h1v1H1zM3 4h1v1H3z'/%3E%3C/svg%3E") 0 0 / 100% 100%; animation: fallen 24s linear infinite, pendeln 5s ease-in-out infinite alternate; }
+.blueten i:nth-child(1) { left: 6%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 22s, 5s; animation-delay: -3s, -0.7s; }
+.blueten i:nth-child(2) { left: 14%; width: 15px; height: 15px; background: var(--kirsche); animation-duration: 26s, 6s; animation-delay: -15s, -1.4s; }
+.blueten i:nth-child(3) { left: 23%; width: 10px; height: 10px; background: var(--kirsche-hell); animation-duration: 19s, 7s; animation-delay: -9s, -2.1s; }
+.blueten i:nth-child(4) { left: 31%; width: 20px; height: 20px; background: #B8325F; animation-duration: 28s, 4s; animation-delay: -21s, -2.8s; }
+.blueten i:nth-child(5) { left: 40%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 24s, 5s; animation-delay: -5s, -3.5s; }
+.blueten i:nth-child(6) { left: 47%; width: 15px; height: 15px; background: var(--kirsche-hell); animation-duration: 21s, 6s; animation-delay: -17s, -4.2s; }
+.blueten i:nth-child(7) { left: 55%; width: 10px; height: 10px; background: var(--kirsche); animation-duration: 27s, 7s; animation-delay: -11s, -4.9s; }
+.blueten i:nth-child(8) { left: 63%; width: 15px; height: 15px; background: var(--knochen); animation-duration: 23s, 4s; animation-delay: -1s, -5.6s; }
+.blueten i:nth-child(9) { left: 70%; width: 10px; height: 10px; background: #B8325F; animation-duration: 20s, 5s; animation-delay: -13s, -6.3s; }
+.blueten i:nth-child(10) { left: 77%; width: 20px; height: 20px; background: var(--kirsche-hell); animation-duration: 25s, 6s; animation-delay: -7s, -7.0s; }
+.blueten i:nth-child(11) { left: 84%; width: 10px; height: 10px; background: var(--kirsche); animation-duration: 22s, 7s; animation-delay: -19s, -7.7s; }
+.blueten i:nth-child(12) { left: 91%; width: 15px; height: 15px; background: var(--knochen); animation-duration: 27s, 4s; animation-delay: -24s, -8.4s; }
+.blueten i:nth-child(13) { left: 18%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 30s, 5s; animation-delay: -27s, -9.1s; }
+.blueten i:nth-child(14) { left: 66%; width: 10px; height: 10px; background: #B8325F; animation-duration: 29s, 6s; animation-delay: -4s, -9.8s; }
+@keyframes fallen { to { transform: translateY(calc(100svh + 48px)) rotate(180deg); } }
+@keyframes pendeln { from { translate: -18px 0; } to { translate: 18px 0; } }
 
 /* Abschnitte mit seitenbreiten Überschriften */
 .abschnitt { padding: 112px 0 40px; scroll-margin-top: 84px; }
@@ -136,6 +157,7 @@ main > .block:first-child { margin-top: 36px; }
   html { scroll-behavior: auto; }
   .intro img, .runter { transform: none; animation: none; }
   .laut i { animation: none; }
+  .blueten { display: none; }
   .leiste, html.js .abschnitt, .bild > * { transition: none; }
   html.js .abschnitt { opacity: 1; transform: none; }
 }
