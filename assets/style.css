@@ -14,10 +14,10 @@ main, .fuss { max-width: 1104px; margin: 0 auto; padding-inline: 24px; }
 a { color: var(--kirsche-hell); }
 
 /* Feste Leiste mit Schriftzug: ohne JS immer da, mit JS erst nach dem Intro */
-.leiste { position: fixed; inset: 0 0 auto; z-index: 10; padding: 12px 24px; background: var(--teer); border-bottom: 1px solid var(--rand); transition: transform .4s ease; }
-.leiste img { display: block; height: 24px; width: auto; }
+.leiste { position: fixed; inset: 0 0 auto; z-index: 10; padding: 18px max(24px, calc((100% - 1056px) / 2)); background: var(--teer); border-bottom: 1px solid var(--rand); transition: transform .4s ease; }
+.leiste img { display: block; height: 40px; width: auto; }
 html.js:not(.gescrollt) .leiste { transform: translateY(-100%); }
-html:not(.js) body { padding-top: 49px; }
+html:not(.js) body { padding-top: 77px; }
 
 /* Intro: nur das Logo; schrumpft und blendet mit --p (0…1) aus */
 .intro { min-height: 86svh; display: grid; place-items: center; align-content: center; gap: 24px; padding: 48px 24px; }
@@ -27,7 +27,7 @@ html:not(.js) body { padding-top: 49px; }
 @keyframes wippen { 50% { transform: translateY(8px); } }
 
 /* Abschnitte mit seitenbreiten Überschriften */
-.abschnitt { padding: 72px 0 24px; scroll-margin-top: 48px; }
+.abschnitt { padding: 72px 0 24px; scroll-margin-top: 84px; }
 .headline { position: relative; margin: 0 0 36px; padding-bottom: 24px; font: 400 clamp(40px, 10.5vw, 112px)/.95 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; transform: rotate(-3deg); transform-origin: left bottom; overflow-wrap: anywhere; }
 .headline small { display: block; margin-bottom: 6px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--kirsche); }
 .headline::after { content: ""; position: absolute; left: 0; bottom: 0; width: 168px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='12'%3E%3Crect width='72' height='12' fill='%23E8457E'/%3E%3Crect x='84' width='12' height='12' fill='%23E8457E'/%3E%3Crect x='120' width='12' height='12' fill='%23ECE5D8'/%3E%3Crect x='156' width='12' height='12' fill='%23E8457E'/%3E%3C/svg%3E"); }
@@ -97,6 +97,7 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 @media (max-width: 480px) {
   main, .fuss { padding-inline: 12px; }
   .leiste { padding: 12px; }
+  .leiste img { height: 32px; }
   .abschnitt { padding-top: 48px; }
   .podcast { padding: 36px 66px 24px 18px; background-size: 48px; }
   .block { padding: 18px; }
