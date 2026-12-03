@@ -9,10 +9,15 @@ naechster_gig: ""
 # Pflicht: titel. Optional: artist.
 # Optional direkte Links (sonst sucht die Seite automatisch):
 #   spotify: https://open.spotify.com/track/...
-#   apple:   https://music.apple.com/...
+#   apple:   https://music.apple.com/de/album/<name>/<albumId>?i=<trackId>  (mit ?i=, sonst spielt der Player das ganze Album)
 #   akkorde: https://tabs.ultimate-guitar.com/...
 songs:
   - titel: The Emptiness Machine
     artist: Linkin Park
+    spotify: https://open.spotify.com/track/2PnlsTsOTLE5jnBnNe2K0A
+    apple: https://music.apple.com/de/album/the-emptiness-machine/1766137049?i=1766137051
+    akkorde: https://tabs.ultimate-guitar.com/tab/linkin-park/the-emptiness-machine-chords-5415831
   - titel: Oft gesagt
     artist: Raum27
+    apple: https://music.apple.com/de/album/oft-gesagt/1484654215?i=1484654216
+    akkorde: https://tabs.ultimate-guitar.com/tab/raum27/oft-gesagt-chords-3758255
