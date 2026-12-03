@@ -60,9 +60,14 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 .knoepfe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .knoepfe a { display: block; padding: 12px 6px; min-height: 48px; text-align: center; font-weight: 600; font-size: 16px; text-decoration: none; color: var(--knochen); border: 2px solid var(--knochen); }
 .knoepfe a.primaer { background: var(--kirsche); border-color: var(--kirsche); color: var(--teer); }
-.knoepfe a:hover, .knoepfe a:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
-.knoepfe a[aria-expanded="true"] { background: var(--kirsche); border-color: var(--kirsche); color: var(--teer); }
-.player { margin-top: 12px; }
+.knoepfe a { transition: background-color .15s, color .15s; }
+@media (hover: hover) { .knoepfe a:not(.primaer):hover { background: var(--rauch); } .knoepfe a.primaer:hover { background: var(--kirsche-hell); border-color: var(--kirsche-hell); } }
+.knoepfe a:focus { outline: none; }
+.knoepfe a:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+/* offener Player: Knochen gefüllt (nicht Pink, das gehört Akkorde) + ✕ zum Schließen */
+.knoepfe a[aria-expanded="true"], .knoepfe a[aria-expanded="true"]:hover { background: var(--knochen); color: var(--teer); }
+.knoepfe a[aria-expanded="true"]::after { content: " ✕"; }
+.player { margin-top: 12px; padding-left: 12px; border-left: 4px solid var(--knochen); }
 .player iframe { display: block; border: 0; }
 .player a { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--asche); }
 
