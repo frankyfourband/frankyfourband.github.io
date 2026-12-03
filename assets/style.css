@@ -1,0 +1,52 @@
+@font-face { font-family: "Franky Block"; src: url("/assets/fonts/FrankyBlock-Italic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --teer: #141214; --fenster: #1E1218; --rauch: #2A2428; --rand: #3A3236;
+  --kirsche: #E8457E; --kirsche-hell: #F27BA4; --knochen: #ECE5D8; --asche: #A69DA3;
+}
+
+* { box-sizing: border-box; border-radius: 0; }
+html { background: var(--teer); color: var(--knochen); }
+body { margin: 0 auto; max-width: 720px; padding: 24px; font: 400 18px/1.5 "Space Grotesk", system-ui, sans-serif; }
+a { color: var(--kirsche-hell); }
+
+.kopf { padding: 24px 0 36px; }
+.kopf img { display: block; width: min(420px, 100%); height: auto; }
+
+.block { background: var(--fenster); border: 1px solid var(--rand); padding: 24px; margin-bottom: 24px; }
+.label { margin: 0 0 12px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asche); }
+.titel { margin: 0 0 12px; font: 400 40px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
+.datum { margin: 0 0 24px; font: 400 40px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
+
+.countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.countdown[hidden] { display: none; }
+.countdown div { background: var(--teer); border: 1px solid var(--rand); padding: 12px 0; text-align: center; }
+.countdown span { display: block; font: 400 40px/1 "Franky Block", "Space Grotesk", sans-serif; color: var(--kirsche); }
+.countdown small { font-size: 13px; color: var(--asche); text-transform: uppercase; letter-spacing: .08em; }
+
+.setliste { list-style: none; margin: 0; padding: 0; }
+.setliste li { padding: 18px 0; border-top: 1px solid var(--rand); }
+.setliste li:first-child { border-top: 0; padding-top: 0; }
+.song { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.song .nr { font: 400 24px/1 "Franky Block", "Space Grotesk", sans-serif; color: var(--kirsche); min-width: 36px; }
+.song strong { display: block; font-size: 22px; font-weight: 700; }
+.song span { color: var(--asche); font-size: 16px; }
+.knoepfe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.knoepfe a { display: block; padding: 12px 6px; min-height: 48px; text-align: center; font-weight: 600; font-size: 16px; text-decoration: none; color: var(--knochen); border: 2px solid var(--knochen); }
+.knoepfe a.primaer { background: var(--kirsche); border-color: var(--kirsche); color: var(--teer); }
+.knoepfe a:hover, .knoepfe a:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+
+.podcast { background: var(--fenster) url("/assets/muster.svg") right top / 96px repeat-y; padding-right: 120px; }
+.podcast .titel { transform: rotate(-4deg); transform-origin: left; display: inline-block; color: var(--kirsche); }
+
+.fuss { padding: 12px 0 36px; font-size: 13px; }
+.fuss a { color: var(--asche); }
+
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .block { padding: 18px; }
+  .titel, .datum { font-size: 32px; }
+  .countdown span { font-size: 32px; }
+  .podcast { padding-right: 66px; background-size: 48px; }
+}
