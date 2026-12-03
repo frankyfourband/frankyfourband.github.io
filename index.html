@@ -3,18 +3,24 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>document.documentElement.classList.add("js")</script>
 {% include head.html %}
 <title>Franky Four – Band aus Bonn</title>
 <meta name="description" content="Franky Four: vier Leute aus Bonn, laut und mit Spaß. Nächste Probe, Setliste und bald ein Podcast.">
 </head>
 <body>
-<header class="kopf">
-  <img src="/assets/logo.svg" alt="Franky Four" width="896" height="521">
+<header class="leiste">
+  <a href="#top" aria-label="Franky Four – nach oben"><img src="/assets/schriftzug.svg" alt="" width="1010" height="165"></a>
 </header>
 
+<div class="intro" id="top">
+  <h1><img src="/assets/logo-gekippt.svg" alt="Franky Four" width="860" height="560"></h1>
+  <a class="runter" href="#probe" aria-label="Zur nächsten Probe">↓</a>
+</div>
+
 <main>
-  <section id="probe" class="block" data-probe="{{ site.data.probe.naechste_probe | escape }}">
-    <h2 class="label">Nächste Probe</h2>
+  <section id="probe" class="abschnitt" data-probe="{{ site.data.probe.naechste_probe | escape }}">
+    <h2 class="headline"><small>01</small>Nächste Probe</h2>
     <p id="probe-datum" class="datum">{{ site.data.probe.naechste_probe | escape }}</p>
     <div id="countdown" class="countdown" aria-live="off">
       <div><span data-k="t">--</span><small>Tage</small></div>
@@ -24,8 +30,8 @@
     </div>
   </section>
 
-  <section class="block">
-    <h2 class="label">Setliste</h2>
+  <section id="setliste" class="abschnitt">
+    <h2 class="headline"><small>02</small>Setliste</h2>
     <ol class="setliste">
     {% for song in site.data.probe.songs %}
       {% assign q = song.titel %}{% if song.artist %}{% assign q = q | append: " " | append: song.artist %}{% endif %}
@@ -49,8 +55,8 @@
     </ol>
   </section>
 
-  <section class="block">
-    <h2 class="label">Nächster Gig</h2>
+  <section id="gig" class="abschnitt">
+    <h2 class="headline"><small>03</small>Nächster Gig</h2>
     {% if site.data.probe.naechster_gig and site.data.probe.naechster_gig != "" %}
     <p class="datum">{{ site.data.probe.naechster_gig | escape }}</p>
     {% else %}
@@ -60,16 +66,23 @@
     <a class="knopf" href="mailto:booking@frankyfour.de?subject=Hallo%20Franky%20Four">Meld dich</a>
   </section>
 
-  <section class="block">
-    <h2 class="titel">Wer wir sind</h2>
+  <section id="wir" class="abschnitt">
+    <h2 class="headline"><small>04</small>Wer wir sind</h2>
+    <div class="wir">
+    <div>
     <p>Vier Leute aus Bonn, ein Proberaum, zu viele Kabel. Wir spielen, worauf wir Bock haben: Rock, Pop, Deutsches, Englisches, mal laut, mal leise. Hauptsache, es macht Spaß. Und nebenbei schreiben wir neue Songs.</p>
     <p>Wir spielen, weil's Spaß macht. Und weil's noch mehr Spaß macht, wenn ihr dabei seid.</p>
+    </div>
+    <img class="wir-logo" src="/assets/logo.svg" alt="" width="896" height="521" loading="lazy">
+    </div>
   </section>
 
-  <section class="block podcast">
-    <p class="label">Bald</p>
-    <h2 class="titel">Der Podcast</h2>
-    <p>Wir machen einen Podcast. So was gab's noch nie. Ehrlich. Mehr verraten wir noch nicht.</p>
+  <section id="podcast" class="abschnitt">
+    <h2 class="headline"><small>05</small>Der Podcast</h2>
+    <div class="podcast">
+      <span class="sticker">Bald</span>
+      <p>Wir machen einen Podcast. So was gab's noch nie. Ehrlich. Mehr verraten wir noch nicht.</p>
+    </div>
   </section>
 </main>
 
@@ -78,5 +91,6 @@
 </footer>
 <script src="/assets/countdown.js"></script>
 <script src="/assets/player.js"></script>
+<script src="/assets/scroll.js"></script>
 </body>
 </html>

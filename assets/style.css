@@ -8,18 +8,43 @@
 
 * { box-sizing: border-box; border-radius: 0; }
 html { background: var(--teer); color: var(--knochen); }
-body { margin: 0 auto; max-width: 720px; padding: 24px; font: 400 18px/1.5 "Space Grotesk", system-ui, sans-serif; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 400 18px/1.5 "Space Grotesk", system-ui, sans-serif; overflow-x: hidden; }
+main, .fuss { max-width: 1104px; margin: 0 auto; padding-inline: 24px; }
 a { color: var(--kirsche-hell); }
 
-.kopf { padding: 24px 0 36px; }
-.kopf img { display: block; width: min(420px, 100%); height: auto; }
+/* Feste Leiste mit Schriftzug: ohne JS immer da, mit JS erst nach dem Intro */
+.leiste { position: fixed; inset: 0 0 auto; z-index: 10; padding: 12px 24px; background: var(--teer); border-bottom: 1px solid var(--rand); transition: transform .4s ease; }
+.leiste img { display: block; height: 24px; width: auto; }
+html.js:not(.gescrollt) .leiste { transform: translateY(-100%); }
+html:not(.js) body { padding-top: 49px; }
 
-.block { background: var(--fenster); border: 1px solid var(--rand); padding: 24px; margin-bottom: 24px; }
+/* Intro: nur das Logo; schrumpft und blendet mit --p (0…1) aus */
+.intro { min-height: 86svh; display: grid; place-items: center; align-content: center; gap: 24px; padding: 48px 24px; }
+.intro h1 { margin: 0; }
+.intro img { display: block; width: min(84vw, 760px, 95svh); height: auto; transform: scale(calc(1 - var(--p, 0) * .45)) translateY(calc(var(--p, 0) * 20%)); opacity: calc(1 - var(--p, 0) * 1.4); }
+.runter { font-size: 32px; line-height: 1; text-decoration: none; color: var(--kirsche-hell); padding: 12px; animation: wippen 2.4s ease-in-out infinite; opacity: calc(1 - var(--p, 0) * 4); }
+@keyframes wippen { 50% { transform: translateY(8px); } }
+
+/* Abschnitte mit seitenbreiten Überschriften */
+.abschnitt { padding: 72px 0 24px; scroll-margin-top: 48px; }
+.headline { position: relative; margin: 0 0 36px; padding-bottom: 24px; font: 400 clamp(40px, 10.5vw, 112px)/.95 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; transform: rotate(-3deg); transform-origin: left bottom; overflow-wrap: anywhere; }
+.headline small { display: block; margin-bottom: 6px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--kirsche); }
+.headline::after { content: ""; position: absolute; left: 0; bottom: 0; width: 168px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='12'%3E%3Crect width='72' height='12' fill='%23E8457E'/%3E%3Crect x='84' width='12' height='12' fill='%23E8457E'/%3E%3Crect x='120' width='12' height='12' fill='%23ECE5D8'/%3E%3Crect x='156' width='12' height='12' fill='%23E8457E'/%3E%3C/svg%3E"); }
+.abschnitt > p, .wir p, .podcast p { max-width: 60ch; }
+
+html.js .abschnitt { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease; }
+html.js .abschnitt.da { opacity: 1; transform: none; }
+
+.wir { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 48px; align-items: center; }
+.wir-logo { display: block; width: 100%; height: auto; }
+
+.block { max-width: 720px; background: var(--fenster); border: 1px solid var(--rand); padding: 24px; margin-bottom: 24px; }
 .label { margin: 0 0 12px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asche); }
 .titel { margin: 0 0 12px; font: 400 40px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
 .datum { margin: 0 0 24px; font: 400 40px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
 
-.countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.countdown { max-width: 720px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .countdown[hidden] { display: none; }
 .countdown div { background: var(--teer); border: 1px solid var(--rand); padding: 12px 0; text-align: center; }
 .countdown span { display: block; font: 400 40px/1 "Franky Block", "Space Grotesk", sans-serif; color: var(--kirsche); }
@@ -41,19 +66,40 @@ a { color: var(--kirsche-hell); }
 .player iframe { display: block; border: 0; }
 .player a { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--asche); }
 
-.podcast { background: var(--fenster) url("/assets/muster.svg") right top / 96px repeat-y; padding-right: 120px; }
-.podcast .titel { transform: rotate(-4deg); transform-origin: left; display: inline-block; color: var(--kirsche); }
+.podcast { position: relative; max-width: 720px; padding: 36px 132px 36px 24px; background: var(--fenster) url("/assets/muster.svg") right top / 96px repeat-y; border: 1px solid var(--rand); }
+.podcast p { margin: 0; font-size: 22px; }
+.sticker { position: absolute; top: -18px; left: 24px; padding: 6px 12px; background: var(--kirsche); color: var(--teer); font: 400 24px/1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; transform: rotate(-5deg); }
 
 .knopf { display: inline-block; margin-top: 12px; padding: 12px 24px; min-height: 48px; background: var(--kirsche); color: var(--teer); font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
 .knopf:hover, .knopf:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 
-.fuss { padding: 12px 0 36px; font-size: 13px; }
+.fuss { padding-top: 72px; padding-bottom: 36px; font-size: 13px; }
 .fuss a { color: var(--asche); }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .intro img, .runter { transform: none; animation: none; }
+  .leiste, html.js .abschnitt { transition: none; }
+  html.js .abschnitt { opacity: 1; transform: none; }
+}
+
+@media (min-width: 761px) {
+  .setliste li { display: grid; grid-template-columns: 1fr 420px; gap: 12px 24px; align-items: center; }
+  .setliste .song { margin: 0; }
+  .setliste .player { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .wir { grid-template-columns: 1fr; gap: 24px; }
+  .wir-logo { width: min(320px, 80%); }
+}
+
 @media (max-width: 480px) {
-  body { padding: 12px; }
+  main, .fuss { padding-inline: 12px; }
+  .leiste { padding: 12px; }
+  .abschnitt { padding-top: 48px; }
+  .podcast { padding: 36px 66px 24px 18px; background-size: 48px; }
   .block { padding: 18px; }
   .titel, .datum { font-size: 32px; }
   .countdown span { font-size: 32px; }
-  .podcast { padding-right: 66px; background-size: 48px; }
 }
