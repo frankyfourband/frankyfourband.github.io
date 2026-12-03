@@ -36,6 +36,10 @@ a { color: var(--kirsche-hell); }
 .knoepfe a { display: block; padding: 12px 6px; min-height: 48px; text-align: center; font-weight: 600; font-size: 16px; text-decoration: none; color: var(--knochen); border: 2px solid var(--knochen); }
 .knoepfe a.primaer { background: var(--kirsche); border-color: var(--kirsche); color: var(--teer); }
 .knoepfe a:hover, .knoepfe a:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+.knoepfe a[aria-expanded="true"] { background: var(--kirsche); border-color: var(--kirsche); color: var(--teer); }
+.player { margin-top: 12px; }
+.player iframe { display: block; border: 0; }
+.player a { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--asche); }
 
 .podcast { background: var(--fenster) url("/assets/muster.svg") right top / 96px repeat-y; padding-right: 120px; }
 .podcast .titel { transform: rotate(-4deg); transform-origin: left; display: inline-block; color: var(--kirsche); }
