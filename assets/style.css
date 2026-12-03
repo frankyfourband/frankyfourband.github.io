@@ -130,15 +130,19 @@ main > .block:first-child { margin-top: 36px; }
 }
 
 @media (max-width: 760px) {
+  /* Bereiche in eigener, voller Zeile unter dem Schriftzug */
+  .leiste { flex-wrap: wrap; padding-bottom: 6px; }
+  .leiste nav { flex: none; width: calc(100% + 48px); margin: 0 -24px; padding: 0 24px; }
+  .abschnitt { scroll-margin-top: 120px; }
   .wir { grid-template-columns: 1fr; gap: 24px; }
   .wir-logo { width: min(320px, 80%); }
 }
 
 @media (max-width: 480px) {
   main, .fuss { padding-inline: 12px; }
-  .leiste { flex-wrap: wrap; padding: 12px 12px 6px; }
+  .leiste { padding: 12px 12px 6px; }
   .leiste img { height: 32px; }
-  .leiste nav { width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px; gap: 16px; }
+  .leiste nav { width: calc(100% + 24px); margin: 0 -12px; padding-inline: 12px; gap: 16px; }
   .leiste nav a { font-size: 13px; letter-spacing: .04em; }
   .abschnitt { scroll-margin-top: 110px; }
   .abschnitt { padding-top: 48px; }
