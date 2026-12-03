@@ -36,9 +36,13 @@
           <div><strong>{{ song.titel | escape }}</strong>{% if song.artist %}<span>{{ song.artist | escape }}</span>{% endif %}</div>
         </div>
         <div class="knoepfe">
-          <a href="{{ song.spotify | default: 'https://open.spotify.com/search/' }}{% unless song.spotify %}{{ qe }}{% endunless %}" target="_blank" rel="noopener">Spotify</a>
-          <a href="{{ song.apple | default: 'https://music.apple.com/de/search?term=' }}{% unless song.apple %}{{ qe }}{% endunless %}" target="_blank" rel="noopener">Apple Music</a>
-          <a class="primaer" href="{{ song.akkorde | default: 'https://www.ultimate-guitar.com/search.php?search_type=title&amp;value=' }}{% unless song.akkorde %}{{ qe }}{% endunless %}" target="_blank" rel="noopener">Akkorde</a>
+          {% comment %}Nur Links zum richtigen Dienst zulassen (kein javascript: o. Ä.), sonst Suchlink.{% endcomment %}
+          {% assign sp = song.spotify | default: "" | strip %}{% assign pre = sp | slice: 0, 25 %}{% if pre != "https://open.spotify.com/" %}{% assign sp = "https://open.spotify.com/search/" | append: qe %}{% endif %}
+          {% assign ap = song.apple | default: "" | strip %}{% assign pre = ap | slice: 0, 24 %}{% if pre != "https://music.apple.com/" %}{% assign ap = "https://music.apple.com/de/search?term=" | append: qe %}{% endif %}
+          {% assign ak = song.akkorde | default: "" | strip %}{% assign pre = ak | slice: 0, 8 %}{% if pre != "https://" %}{% assign ak = "https://www.ultimate-guitar.com/search.php?search_type=title&value=" | append: qe %}{% endif %}
+          <a href="{{ sp | escape }}" target="_blank" rel="noopener">Spotify</a>
+          <a href="{{ ap | escape }}" target="_blank" rel="noopener">Apple Music</a>
+          <a class="primaer" href="{{ ak | escape }}" target="_blank" rel="noopener">Akkorde</a>
         </div>
       </li>
     {% endfor %}
