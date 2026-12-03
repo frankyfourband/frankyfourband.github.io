@@ -34,11 +34,11 @@ html.js .leiste { position: fixed; inset: 0 0 auto; } /* Startseite: liegt über
 .claim > span { white-space: nowrap; } /* wenn umbrechen, dann nur zwischen den beiden Teilen */
 .claim > span + span { color: var(--kirsche); }
 /* "LAUT" wackelt: Buchstaben werden größer, gekippt, leicht verschwommen */
-.laut i { display: inline-block; font-style: normal; animation: wackeln .32s ease-in-out infinite alternate; }
+.laut i { display: inline-block; font-style: normal; animation: wackeln .64s ease-in-out infinite alternate; }
 .laut i:nth-child(1) { font-size: 1em;   transform: rotate(-12deg) translateY(.04em); }
-.laut i:nth-child(2) { font-size: 1.3em; transform: rotate(10deg) translateY(-.12em); animation-delay: -.08s; animation-duration: .27s; }
-.laut i:nth-child(3) { font-size: 1.55em; transform: rotate(-9deg) translateY(.1em); animation-delay: -.2s; animation-duration: .36s; }
-.laut i:nth-child(4) { font-size: 1.9em; transform: rotate(15deg) translateY(-.08em); animation-delay: -.13s; animation-duration: .3s; }
+.laut i:nth-child(2) { font-size: 1.3em; transform: rotate(10deg) translateY(-.12em); animation-delay: -.16s; animation-duration: .54s; }
+.laut i:nth-child(3) { font-size: 1.55em; transform: rotate(-9deg) translateY(.1em); animation-delay: -.4s; animation-duration: .72s; }
+.laut i:nth-child(4) { font-size: 1.9em; transform: rotate(15deg) translateY(-.08em); animation-delay: -.26s; animation-duration: .6s; }
 @keyframes wackeln {
   0%   { translate: 0 0;      rotate: -6deg; filter: blur(0);     scale: 1; }
   40%  { translate: 3px -4px; rotate: 5deg;  filter: blur(2px);   scale: 1.12; }
@@ -122,6 +122,9 @@ main > .block:first-child { margin-top: 36px; }
 
 .knopf { display: inline-block; margin-top: 12px; padding: 12px 24px; min-height: 48px; background: var(--kirsche); color: var(--teer); font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
 .knopf:hover, .knopf:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+.knopf[hidden] { display: none; }
+.kalender { margin-top: 24px; }
+.kalender::before { content: "+ "; }
 
 /* Merch */
 .produkte { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 36px 24px; }

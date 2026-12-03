@@ -20,7 +20,8 @@ if (typeof module !== "undefined") {
   const datum = document.getElementById("probe-datum");
   const cd = document.getElementById("countdown");
   const ziel = parseProbe(el && el.dataset.probe);
-  const vorbei = () => { datum.textContent = "Wird noch festgelegt."; cd.hidden = true; };
+  const kalender = document.getElementById("probe-kalender");
+  const vorbei = () => { datum.textContent = "Wird noch festgelegt."; cd.hidden = true; kalender.hidden = true; };
   if (!ziel || ziel <= new Date()) {
     vorbei();
   } else {
