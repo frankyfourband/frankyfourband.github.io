@@ -14,10 +14,17 @@ main, .fuss { max-width: 1104px; margin: 0 auto; padding-inline: 24px; }
 a { color: var(--kirsche-hell); }
 
 /* Feste Leiste mit Schriftzug: ohne JS immer da, mit JS erst nach dem Intro */
-.leiste { position: fixed; inset: 0 0 auto; z-index: 10; padding: 18px max(24px, calc((100% - 1056px) / 2)); background: var(--teer); border-bottom: 1px solid var(--rand); transition: transform .4s ease; }
+.leiste { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px 36px; padding: 18px max(24px, calc((100% - 1056px) / 2)); background: var(--teer); border-bottom: 1px solid var(--rand); transition: transform .4s ease; }
 .leiste img { display: block; height: 40px; width: auto; }
 html.js:not(.gescrollt) .leiste { transform: translateY(-100%); }
-html:not(.js) body { padding-top: 77px; }
+html.js .leiste { position: fixed; inset: 0 0 auto; } /* Startseite: liegt über dem Intro */
+.leiste .marke { flex: none; }
+.leiste nav { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.leiste nav a { padding: 6px 0; font: 600 14px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--knochen); border-bottom: 3px solid transparent; }
+@media (hover: hover) { .leiste nav a:hover { color: var(--kirsche-hell); } }
+.leiste nav a.merch { color: var(--kirsche-hell); }
+.leiste nav a[aria-current="page"] { border-bottom-color: var(--kirsche); }
+.leiste nav a:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 
 /* Intro: nur das Logo; schrumpft und blendet mit --p (0…1) aus */
 .intro { min-height: 86svh; display: grid; place-items: center; align-content: center; gap: 24px; padding: 48px 24px; }
@@ -39,6 +46,7 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 .wir { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 48px; align-items: center; }
 .wir-logo { display: block; width: 100%; height: auto; }
 
+main > .block:first-child { margin-top: 36px; }
 .block { max-width: 720px; background: var(--fenster); border: 1px solid var(--rand); padding: 24px; margin-bottom: 24px; }
 .label { margin: 0 0 12px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asche); }
 .titel { margin: 0 0 12px; font: 400 40px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
@@ -78,13 +86,40 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 .knopf { display: inline-block; margin-top: 12px; padding: 12px 24px; min-height: 48px; background: var(--kirsche); color: var(--teer); font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
 .knopf:hover, .knopf:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 
+/* Merch */
+.produkte { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 36px 24px; }
+.produkt h2 { margin: 18px 0 6px; font: 400 24px/1.1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
+.produkt p { margin: 0 0 12px; font-size: 16px; color: var(--asche); }
+.kauf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kauf .knopf { margin: 0; padding-inline: 18px; white-space: nowrap; }
+.preis { white-space: nowrap; font: 400 24px/1 "Franky Block", "Space Grotesk", sans-serif; color: var(--kirsche-hell); }
+.klein { margin-top: 36px; font-size: 13px; color: var(--asche); }
+.bild { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--knochen); }
+.bild > * { position: absolute; transition: translate .3s ease; }
+.bild img, .bild svg { display: block; height: auto; }
+.bild .s1 { width: 68%; left: 8%; top: 10%; transform: rotate(-6deg); }
+.bild .s2 { width: 40%; right: 6%; bottom: 8%; transform: rotate(9deg); }
+.bild .s3 { width: 26%; left: 14%; bottom: 8%; transform: rotate(-12deg); }
+.bild-shirt svg { width: 82%; left: 9%; top: 8%; }
+.shirt-teer { fill: var(--teer); }
+.shirt-kirsche { fill: var(--kirsche); }
+.bild .druck { width: 36%; left: 32%; top: 34%; }
+.bild .druck-f { width: 30%; left: 35%; top: 26%; }
+.pick { width: 36%; }
+.pick svg { width: 100%; fill: var(--teer); }
+.pick img { position: absolute; width: 42%; left: 29%; top: 22%; }
+.pick1 { left: 10%; top: 12%; transform: rotate(-14deg); }
+.pick2 { left: 50%; top: 20%; transform: rotate(10deg); }
+.pick3 { left: 28%; top: 50%; transform: rotate(-4deg); }
+@media (hover: hover) { .produkt:hover .bild > * { translate: 0 -8px; } }
+
 .fuss { padding-top: 72px; padding-bottom: 36px; font-size: 13px; }
 .fuss a { color: var(--asche); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .intro img, .runter { transform: none; animation: none; }
-  .leiste, html.js .abschnitt { transition: none; }
+  .leiste, html.js .abschnitt, .bild > * { transition: none; }
   html.js .abschnitt { opacity: 1; transform: none; }
 }
 
@@ -101,8 +136,11 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 
 @media (max-width: 480px) {
   main, .fuss { padding-inline: 12px; }
-  .leiste { padding: 12px; }
+  .leiste { flex-wrap: wrap; padding: 12px 12px 6px; }
   .leiste img { height: 32px; }
+  .leiste nav { width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px; gap: 16px; }
+  .leiste nav a { font-size: 13px; letter-spacing: .04em; }
+  .abschnitt { scroll-margin-top: 110px; }
   .abschnitt { padding-top: 48px; }
   .podcast { padding: 36px 66px 24px 18px; background-size: 48px; }
   .block { padding: 18px; }

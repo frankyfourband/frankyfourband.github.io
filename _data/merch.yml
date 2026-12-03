@@ -1,0 +1,19 @@
+# Merch-Teaser. art: sticker | shirt | plektren  ·  farbe nur bei shirt: teer | kirsche
+- name: Sticker-Set
+  info: Drei Sticker. F, rund, Logo. Für Gitarrenkoffer, Laptop, Proberaumtür.
+  preis: 5 €
+  art: sticker
+- name: Shirt „Teer“
+  info: Schwarz, Logo vorne. Riecht nach Klubkeller, auch frisch gewaschen.
+  preis: 25 €
+  art: shirt
+  farbe: teer
+- name: Shirt „Kirsche“
+  info: Pink, das F groß auf der Brust. Unübersehbar in der ersten Reihe.
+  preis: 25 €
+  art: shirt
+  farbe: kirsche
+- name: Plektren, 6 Stück
+  info: Mittelhart, mit F. Gehen garantiert genauso schnell verloren wie alle anderen.
+  preis: 6 €
+  art: plektren

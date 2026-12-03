@@ -1,0 +1,46 @@
+---
+permalink: /merch/
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+{% include head.html %}
+<title>Merch – Franky Four</title>
+<meta name="description" content="Franky-Four-Merch: Sticker, Shirts, Plektren. Noch nicht zu haben – trag dich ein, dann sagen wir Bescheid.">
+</head>
+<body>
+{% include leiste.html aktiv="merch" %}
+<main>
+  <section class="abschnitt">
+    <h1 class="headline"><small>Bald im Shop</small>Merch</h1>
+    <p>Noch kann man hier nichts kaufen. Sag uns, was du haben willst, dann melden wir uns, sobald es fertig ist.</p>
+    <ul class="produkte">
+    {% for p in site.data.merch %}
+      <li class="produkt">
+        <div class="bild bild-{{ p.art }}" aria-hidden="true">
+        {% if p.art == "sticker" %}
+          <img class="s1" src="/assets/merch/sticker-logo.svg" alt="" loading="lazy">
+          <img class="s2" src="/assets/merch/sticker-rund.svg" alt="" loading="lazy">
+          <img class="s3" src="/assets/merch/sticker-f.svg" alt="" loading="lazy">
+        {% elsif p.art == "shirt" %}
+          <svg viewBox="0 0 300 320" class="shirt-{{ p.farbe }}"><path d="M95 18 L125 8 Q150 34 175 8 L205 18 L292 70 L262 128 L228 110 L228 312 L72 312 L72 110 L38 128 L8 70 Z"/></svg>
+          {% if p.farbe == "kirsche" %}<img class="druck druck-f" src="/assets/merch/f-farbig.svg" alt="" loading="lazy">{% else %}<img class="druck" src="/assets/logo-gekippt.svg" alt="" loading="lazy">{% endif %}
+        {% else %}
+          {% for i in (1..3) %}<span class="pick pick{{ i }}"><svg viewBox="0 0 100 110"><path d="M50 106 C20 82 3 52 5 26 C7 6 30 3 50 3 C70 3 93 6 95 26 C97 52 80 82 50 106 Z"/></svg><img src="/assets/merch/f-pink.svg" alt="" loading="lazy"></span>{% endfor %}
+        {% endif %}
+        </div>
+        <h2>{{ p.name }}</h2>
+        <p>{{ p.info }}</p>
+        <div class="kauf">
+          <span class="preis">{{ p.preis }}</span>
+          <a class="knopf" href="mailto:booking@frankyfour.de?subject={{ 'Merch: ' | append: p.name | url_encode | replace: '+', '%20' }}&amp;body={{ 'Sagt mir Bescheid, wenn es das gibt: ' | append: p.name | url_encode | replace: '+', '%20' }}">Sag Bescheid</a>
+        </div>
+      </li>
+    {% endfor %}
+    </ul>
+    <p class="klein">„Sag Bescheid“ öffnet eine Mail an uns. Wir schreiben dir einmal, wenn's losgeht, sonst nichts.</p>
+  </section>
+</main>
+<footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
+</body>
+</html>
