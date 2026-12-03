@@ -24,7 +24,7 @@ if (typeof module !== "undefined") {
   if (!ziel || ziel <= new Date()) {
     vorbei();
   } else {
-    const wt = ziel.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+    const wt = ziel.toLocaleDateString("de-DE", { weekday: "long" });
     const tag = ziel.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
     const zeit = ziel.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     datum.textContent = `${wt}, ${tag} · ${zeit} Uhr`;
