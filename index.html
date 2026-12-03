@@ -46,6 +46,16 @@
   </section>
 
   <section class="block">
+    <h2 class="label">Nächster Gig</h2>
+    {% if site.data.probe.naechster_gig and site.data.probe.naechster_gig != "" %}
+    <p class="datum">{{ site.data.probe.naechster_gig | escape }}</p>
+    {% else %}
+    <p class="datum">Noch keiner.</p>
+    <p>Gerade spielen wir exklusiv für unseren Proberaum. Der klatscht nie, buht aber auch nicht. Willst du das ändern?</p>
+    {% endif %}
+  </section>
+
+  <section class="block">
     <h2 class="titel">Wer wir sind</h2>
     <p>Vier Leute aus Bonn, ein Proberaum, zu viele Kabel. Wir spielen, worauf wir Bock haben: Rock, Pop, Deutsches, Englisches, mal laut, mal leise. Hauptsache, es macht Spaß. Und nebenbei schreiben wir neue Songs.</p>
     <p>Wir spielen, weil's Spaß macht. Und weil's noch mehr Spaß macht, wenn ihr dabei seid.</p>

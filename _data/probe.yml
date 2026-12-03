@@ -1,5 +1,9 @@
 # Nächste Probe: Datum und Uhrzeit genau so schreiben: "JJJJ-MM-TT HH:MM"
-naechste_probe: "2026-12-14 19:30"
+naechste_probe: "2026-12-14 18:30"
+
+# Nächster Gig: leer lassen, solange keiner feststeht (dann kommt ein Spruch).
+# Sonst z. B.: naechster_gig: "Sa, 20.03.2027 · Bonn, Musikkeller"
+naechster_gig: ""
 
 # Setliste in der Reihenfolge der Probe.
 # Pflicht: titel. Optional: artist.
