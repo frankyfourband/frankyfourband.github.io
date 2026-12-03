@@ -32,6 +32,19 @@ html.js .leiste { position: fixed; inset: 0 0 auto; } /* Startseite: liegt über
 .intro img { display: block; width: min(84vw, 760px, 95svh); height: auto; transform: scale(calc(1 - var(--p, 0) * .45)) translateY(calc(var(--p, 0) * 20%)); opacity: calc(1 - var(--p, 0) * 1.4); }
 .claim { margin: 0; text-align: center; font: 400 clamp(24px, 6vw, 40px)/1 "Franky Block", "Space Grotesk", sans-serif; letter-spacing: .02em; text-transform: uppercase; opacity: calc(1 - var(--p, 0) * 2); }
 .claim span { color: var(--kirsche); }
+/* "LAUT" wackelt: Buchstaben werden größer, gekippt, leicht verschwommen */
+.laut i { display: inline-block; font-style: normal; animation: wackeln .5s ease-in-out infinite alternate; }
+.laut i:nth-child(1) { font-size: 1em;   transform: rotate(-6deg); }
+.laut i:nth-child(2) { font-size: 1.2em; transform: rotate(5deg) translateY(-.05em); animation-delay: -.1s; }
+.laut i:nth-child(3) { font-size: 1.4em; transform: rotate(-4deg) translateY(.06em); animation-delay: -.25s; }
+.laut i:nth-child(4) { font-size: 1.65em; transform: rotate(8deg) translateY(-.04em); animation-delay: -.35s; }
+.laut i:nth-child(5) { font-size: 1.65em; animation-delay: -.2s; }
+@keyframes wackeln {
+  0%   { translate: 0 0;        rotate: -3deg; filter: blur(0);     scale: 1; }
+  50%  { translate: 1px -2px;   rotate: 2deg;  filter: blur(1.2px); scale: 1.06; }
+  100% { translate: -1px 1px;   rotate: -1deg; filter: blur(.4px);  scale: 1.02; }
+}
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .runter { font-size: 32px; line-height: 1; text-decoration: none; color: var(--kirsche-hell); padding: 12px; animation: wippen 2.4s ease-in-out infinite; opacity: calc(1 - var(--p, 0) * 4); }
 @keyframes wippen { 50% { transform: translateY(8px); } }
 
@@ -121,6 +134,7 @@ main > .block:first-child { margin-top: 36px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .intro img, .runter { transform: none; animation: none; }
+  .laut i { animation: none; }
   .leiste, html.js .abschnitt, .bild > * { transition: none; }
   html.js .abschnitt { opacity: 1; transform: none; }
 }
