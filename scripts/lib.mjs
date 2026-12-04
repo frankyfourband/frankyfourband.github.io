@@ -6,7 +6,7 @@ export const clean = (s) =>
     .replace(/\s+-\s+[^-]*(remaster|version|live|edit)[^-]*$/i, "");
 
 export const norm = (s) =>
-  clean(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  clean(s).toLowerCase().replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 export const slug = (s) => norm(s).replace(/ /g, "-");
 
@@ -22,16 +22,18 @@ export function parseEmbed(html) {
       if (r) return r;
     }
   };
-  const list = find(JSON.parse(m[1])) ?? [];
+  const list = find(JSON.parse(m[1]));
+  if (!list) throw new Error("Spotify-Seite ohne trackList");
+  // shortcut: Embed-Seite liefert evtl. nur die ersten ~100 Songs; bei längeren Playlists auf Web-API umstellen.
+  if (list.length >= 100) console.warn(`::warning::Playlist hat ${list.length} Songs – Spotify schneidet die Liste evtl. ab.`);
   const tracks = list
     .filter((t) => /^spotify:track:[A-Za-z0-9]+$/.test(t.uri ?? ""))
     .map((t) => ({
       titel: String(t.title),
-      artist: String(t.subtitle ?? "").replace(/ /g, " ").split(",")[0].trim(),
+      artist: String(t.subtitle ?? "").replace(/\u00a0/g, " ").split(",")[0].trim(),
       spotify: `https://open.spotify.com/track/${t.uri.split(":")[2]}`,
     }));
-  if (!tracks.length) throw new Error("Playlist leer oder nicht lesbar");
-  return tracks;
+  return tracks; // leer ist erlaubt (z. B. Setliste nach dem Gig geleert)
 }
 
 export function pickApple(results, titel, artist) {
@@ -42,17 +44,18 @@ export function pickApple(results, titel, artist) {
 export function pickChords(html, titel, artist) {
   const t = slug(titel), a = slug(artist);
   const links = [...String(html).replaceAll("\\/", "/").matchAll(/https:\/\/tabs\.ultimate-guitar\.com\/tab\/([a-z0-9-]+)\/([a-z0-9-]+)-chords-\d+/g)].filter((m) => m[2] === t);
-  const hit = links.find((m) => m[1] === a) ?? links.find((m) => m[1].startsWith(a + "-"));
+  const hit = links.find((m) => m[1] === a) ?? links.find((m) => m[1].startsWith(a + "-") && /^(germany|band|de|ger|us|uk|\d+)$/.test(m[1].slice(a.length + 1)));
+  // Zusatz nur aus fester Liste (juli-germany), sonst würde „Rage“ auch rage-against-the-machine treffen
   return hit ? hit[0] : "";
 }
 
+// apple/akkorde: Link, "" = nichts gefunden (nicht neu suchen), null = Suche fehlgeschlagen (nächster Lauf sucht erneut).
 export function merge(tracks, cache) {
   const neu = [];
   const list = tracks.map((t) => {
     const alt = cache.get(t.spotify);
-    if (alt) return { ...t, apple: alt.apple ?? "", akkorde: alt.akkorde ?? "" };
-    const e = { ...t, apple: "", akkorde: "" };
-    neu.push(e);
+    const e = { ...t, apple: alt ? alt.apple ?? null : null, akkorde: alt ? alt.akkorde ?? null : null };
+    if (e.apple === null || e.akkorde === null) neu.push(e);
     return e;
   });
   return { list, neu };

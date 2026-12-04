@@ -12,14 +12,14 @@ test("slug bereinigt feat., Apostrophe und Akzente", () => {
 const embed = (list) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { x: { trackList: list } } })}</script>`;
 
 test("parseEmbed liest Titel, ersten Artist und Track-Link", () => {
-  assert.deepEqual(parseEmbed(embed([{ title: "A", subtitle: "X, Y", uri: "spotify:track:abc" }])), [
+  assert.deepEqual(parseEmbed(embed([{ title: "A", subtitle: "X,\u00a0Y", uri: "spotify:track:abc" }])), [
     { titel: "A", artist: "X", spotify: "https://open.spotify.com/track/abc" },
   ]);
 });
 
-test("parseEmbed wirft bei kaputter Seite oder leerer Liste", () => {
+test("parseEmbed wirft bei kaputter Seite", () => {
   assert.throws(() => parseEmbed("<html></html>"));
-  assert.throws(() => parseEmbed(embed([])));
+
 });
 
 test("pickApple nimmt nur passenden Titel und Artist, ohne &uo=", () => {
@@ -50,4 +50,31 @@ test("merge behält vorhandene Links und meldet nur neue Songs", () => {
   assert.equal(neu.length, 1);
   assert.equal(neu[0].spotify, "s1");
   assert.equal(list[0], neu[0]);
+});
+
+test("pickChords: fremder Artist mit gleichem Präfix zählt nicht", () => {
+  const u = "https:\\/\\/tabs.ultimate-guitar.com\\/tab\\/rage-against-the-machine\\/killing-chords-1";
+  assert.equal(pickChords(u, "Killing", "Rage"), "");
+  assert.equal(pickChords(u.replace("rage-against-the-machine", "juli-anna"), "Killing", "Juli"), "");
+});
+
+test("slug macht ß zu ss", () => {
+  assert.equal(slug("Straße"), "strasse");
+});
+
+test("parseEmbed: leere Playlist ist erlaubt, fehlende trackList nicht", () => {
+  assert.deepEqual(parseEmbed(embed([])), []);
+  assert.throws(() => parseEmbed(`<script id="__NEXT_DATA__" type="application/json">{"props":{}}</script>`));
+});
+
+test("merge: Feld mit null (Suche fehlgeschlagen) wird erneut gesucht, \"\" nicht", () => {
+  const cache = new Map([
+    ["s1", { spotify: "s1", apple: null, akkorde: "K" }],
+    ["s2", { spotify: "s2", apple: "", akkorde: "" }],
+  ]);
+  const { list, neu } = merge([{ titel: "A", artist: "X", spotify: "s1" }, { titel: "B", artist: "Y", spotify: "s2" }], cache);
+  assert.equal(neu.length, 1);
+  assert.equal(neu[0].spotify, "s1");
+  assert.equal(list[0].apple, null);
+  assert.equal(list[0].akkorde, "K");
 });

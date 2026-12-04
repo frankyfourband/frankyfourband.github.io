@@ -52,8 +52,9 @@ const gesucht = new Map(); // gleicher neuer Song in beiden Listen nur einmal su
 for (const { neu } of ergebnisse) {
   for (const e of neu) {
     if (!gesucht.has(e.spotify)) {
-      const links = { apple: "", akkorde: "" };
+      const links = { apple: e.apple, akkorde: e.akkorde };
       for (const [feld, fn] of [["apple", apple], ["akkorde", akkorde]]) {
+        if (links[feld] !== null) continue;
         try {
           await pause();
           links[feld] = await fn(e.titel, e.artist);
@@ -62,7 +63,8 @@ for (const { neu } of ergebnisse) {
         }
       }
       gesucht.set(e.spotify, links);
-      console.log(`neu: ${e.titel} – ${e.artist} | Apple ${links.apple ? "✓" : "–"} | Akkorde ${links.akkorde ? "✓" : "–"}`);
+      const z = (v) => (v ? "✓" : v === null ? "Fehler, später nochmal" : "–");
+      console.log(`gesucht: ${e.titel} – ${e.artist} | Apple ${z(links.apple)} | Akkorde ${z(links.akkorde)}`);
     }
     Object.assign(e, gesucht.get(e.spotify));
   }
