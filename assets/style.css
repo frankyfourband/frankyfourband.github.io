@@ -114,6 +114,15 @@ main > .block:first-child { margin-top: 36px; }
 .knoepfe a[aria-expanded="true"]::after { content: " ✕"; }
 .player { margin-top: 12px; padding-left: 12px; border-left: 4px solid var(--knochen); }
 .player iframe { display: block; border: 0; }
+.ideen-titel { margin: 48px 0 16px; font: 400 clamp(28px, 6vw, 48px)/1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
+.ideen-titel small { margin-left: 8px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--kirsche); vertical-align: middle; }
+.ideen-kasten { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--rand); padding: 12px; }
+.ideen-kasten:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+.ideen li { padding: 12px 0; }
+.ideen .song { margin-bottom: 8px; }
+.ideen .song strong { font-size: 18px; }
+.ideen .song .nr { font-size: 18px; min-width: 28px; }
+.ideen .knoepfe a { min-height: 44px; padding: 10px 6px; font-size: 15px; }
 .player a { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--asche); }
 
 .podcast { position: relative; max-width: 720px; padding: 36px 132px 36px 24px; background: var(--fenster) url("/assets/muster.svg") right top / 96px repeat-y; border: 1px solid var(--rand); }

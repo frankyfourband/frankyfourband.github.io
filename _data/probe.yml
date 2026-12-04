@@ -5,20 +5,6 @@ naechste_probe: "2026-12-14 18:30"
 # Sonst z. B.: naechster_gig: "Sa, 20.03.2027 · Bonn, Musikkeller"
 naechster_gig: ""
 
-# Setliste in der Reihenfolge der Probe.
-# Pflicht: titel. Optional: artist.
-# Optional direkte Links (sonst sucht die Seite automatisch):
-#   spotify: https://open.spotify.com/track/...
-#   apple:   https://music.apple.com/de/album/<name>/<albumId>?i=<trackId>  (mit ?i=, sonst spielt der Player das ganze Album)
-#   akkorde: https://tabs.ultimate-guitar.com/...
-songs:
-  - titel: The Emptiness Machine
-    artist: Linkin Park
-    spotify: https://open.spotify.com/track/2PnlsTsOTLE5jnBnNe2K0A
-    apple: https://music.apple.com/de/album/the-emptiness-machine/1766137049?i=1766137051
-    akkorde: https://tabs.ultimate-guitar.com/tab/linkin-park/the-emptiness-machine-chords-5415831
-  - titel: Oft gesagt
-    artist: Raum27
-    spotify: https://open.spotify.com/track/5Ss98iytAfPVLgEQZVySdZ
-    apple: https://music.apple.com/de/album/oft-gesagt/1484654215?i=1484654216
-    akkorde: https://tabs.ultimate-guitar.com/tab/raum27/oft-gesagt-chords-3758255
+# Setliste und Ideen kommen automatisch aus den Spotify-Playlists
+# „Franky Four - Probe“ und „FrankyFour - Inspo“ (_data/songs.json, _data/ideen.json).
+# Abgleich alle 5 Minuten über GitHub Actions (.github/workflows/playlist.yml).
