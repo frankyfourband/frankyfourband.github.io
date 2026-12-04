@@ -83,7 +83,7 @@ html.js .abschnitt.da { opacity: 1; transform: none; }
 .wir { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 48px; align-items: center; }
 .wir-logo { display: block; width: 100%; height: auto; }
 /* Pointe: der Satz nach dem Tonartwechsel steht eine Etage höher */
-.hoch { position: relative; top: -.4em; }
+.hoch { position: relative; top: -.2em; }
 
 main > .block:first-child { margin-top: 36px; }
 .block { max-width: 720px; background: var(--fenster); border: 1px solid var(--rand); padding: 24px; margin-bottom: 24px; }
