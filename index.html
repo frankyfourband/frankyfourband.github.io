@@ -6,7 +6,7 @@
 <script>document.documentElement.classList.add("js")</script>
 {% include head.html %}
 <title>Franky Four – Band aus Bonn</title>
-<meta name="description" content="Franky Four: vier Leute aus Bonn, laut und mit Spaß. Nächste Probe, Setliste und bald ein Podcast.">
+<meta name="description" content="Franky Four: vier Leute aus Bonn, laut und mit Spaß. Nächste Probe, Songs und bald ein Podcast.">
 </head>
 <body>
 {% include leiste.html %}
@@ -32,7 +32,8 @@
   </section>
 
   <section id="setliste" class="abschnitt">
-    <h2 class="headline"><small>02</small>Setliste</h2>
+    <h2 class="headline"><small>02</small>Songs</h2>
+    <h3 class="ideen-titel">Setliste <small>{{ site.data.songs.size }} Songs</small></h3>
     <ol class="setliste">
     {% for song in site.data.songs %}
       {% include song.html song=song nr=forloop.index %}
