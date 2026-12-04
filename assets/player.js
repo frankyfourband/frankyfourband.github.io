@@ -38,6 +38,8 @@ if (typeof module !== "undefined") {
       link.textContent = `↗ In ${name} öffnen`;
       p.append(f, link);
       a.closest(".knoepfe").after(p);
+      // unten in der Liste (oder im Ideen-Kasten) läge der Player sonst außer Sicht
+      p.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       a.setAttribute("aria-expanded", "true");
     });
   }
