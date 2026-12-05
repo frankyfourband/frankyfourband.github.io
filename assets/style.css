@@ -119,7 +119,7 @@ main > .block:first-child { margin-top: 36px; }
 .ideen-titel { margin: 48px 0 16px; font: 400 clamp(28px, 6vw, 48px)/1 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; }
 .headline + .ideen-titel { margin-top: 0; }
 .ideen-titel small { margin-left: 8px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--kirsche); vertical-align: middle; }
-.ideen-kasten { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--rand); padding: 12px; }
+.ideen-kasten { max-height: 60vh; overflow-y: auto; border: 2px solid var(--rand); padding: 12px; }
 .ideen-kasten:focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 .ideen li { padding: 12px 0; }
 .ideen .song { margin-bottom: 8px; }
