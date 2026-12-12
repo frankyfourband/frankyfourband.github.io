@@ -41,12 +41,25 @@ export function pickApple(results, titel, artist) {
   return hit ? hit.trackViewUrl.replace(/&uo=\d+/, "") : "";
 }
 
+// shortcut: liest den js-store der UG-Suchseite (inoffiziell), bei Umbau hier anpassen.
 export function pickChords(html, titel, artist) {
+  const m = /class="js-store" data-content="([^"]*)"/.exec(String(html));
+  if (!m) throw new Error("UG-Seite ohne js-store"); // Fehler statt "" → nächster Lauf sucht erneut
+  const ent = { quot: '"', amp: "&", lt: "<", gt: ">", "#039": "'" };
+  const results = JSON.parse(m[1].replace(/&(quot|amp|lt|gt|#039);/g, (_, e) => ent[e]))?.store?.page?.data?.results ?? [];
   const t = slug(titel), a = slug(artist);
-  const links = [...String(html).replaceAll("\\/", "/").matchAll(/https:\/\/tabs\.ultimate-guitar\.com\/tab\/([a-z0-9-]+)\/([a-z0-9-]+)-chords-\d+/g)].filter((m) => m[2] === t);
-  const hit = links.find((m) => m[1] === a) ?? links.find((m) => m[1].startsWith(a + "-") && /^(germany|band|de|ger|us|uk|\d+)$/.test(m[1].slice(a.length + 1)));
+  // nur frei zugängliche Community-Chords, keine Pro/Official-Versionen
+  const links = results
+    .filter((r) => r.type === "Chords" && r.tab_access_type === "public" && !r.marketing_type)
+    .map((r) => ({ r, m: /^https:\/\/tabs\.ultimate-guitar\.com\/tab\/([a-z0-9-]+)\/([a-z0-9-]+)-chords-\d+$/.exec(r.tab_url ?? "") }))
+    .filter((x) => x.m && x.m[2] === t);
+  let passend = links.filter((x) => x.m[1] === a);
   // Zusatz nur aus fester Liste (juli-germany), sonst würde „Rage“ auch rage-against-the-machine treffen
-  return hit ? hit[0] : "";
+  if (!passend.length) passend = links.filter((x) => x.m[1].startsWith(a + "-") && /^(germany|band|de|ger|us|uk|\d+)$/.test(x.m[1].slice(a.length + 1)));
+  // Bewertung nach Stimmen gewichtet: 5,0 bei 2 Stimmen soll nicht 4,8 bei 500 schlagen
+  const score = ({ r }) => (Number(r.rating) || 0) * (Number(r.votes) || 0) / ((Number(r.votes) || 0) + 10);
+  passend.sort((x, y) => score(y) - score(x));
+  return passend.length ? passend[0].m[0] : "";
 }
 
 // apple/akkorde: Link, "" = nichts gefunden (nicht neu suchen), null = Suche fehlgeschlagen (nächster Lauf sucht erneut).

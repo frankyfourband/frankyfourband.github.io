@@ -31,12 +31,31 @@ test("pickApple nimmt nur passenden Titel und Artist, ohne &uo=", () => {
   assert.equal(pickApple([], "a", "b"), "");
 });
 
+const ug = (results) => `<div class="js-store" data-content="${JSON.stringify({ store: { page: { data: { results } } } }).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></div>`;
+const tab = (artist, n, rating = 4.5, votes = 10, extra = {}) => ({ type: "Chords", tab_access_type: "public", rating, votes, tab_url: `https://tabs.ultimate-guitar.com/tab/${artist}/geile-zeit-chords-${n}`, ...extra });
+
 test("pickChords: exakter Artist vor Artist mit Zusatz, fremder Artist nie", () => {
-  const u = (a, n) => `https:\\/\\/tabs.ultimate-guitar.com\\/tab\\/${a}\\/geile-zeit-chords-${n}`;
-  const alle = [u("rage", 1), u("juli-germany", 2), u("juli", 3)].join(" ");
-  assert.equal(pickChords(alle, "Geile Zeit", "Juli"), "https://tabs.ultimate-guitar.com/tab/juli/geile-zeit-chords-3");
-  assert.equal(pickChords([u("rage", 1), u("juli-germany", 2)].join(" "), "Geile Zeit", "Juli"), "https://tabs.ultimate-guitar.com/tab/juli-germany/geile-zeit-chords-2");
-  assert.equal(pickChords(u("rage", 1), "Geile Zeit", "Juli"), "");
+  assert.equal(pickChords(ug([tab("rage", 1, 5, 999), tab("juli-germany", 2, 5, 999), tab("juli", 3)]), "Geile Zeit", "Juli"), "https://tabs.ultimate-guitar.com/tab/juli/geile-zeit-chords-3");
+  assert.equal(pickChords(ug([tab("rage", 1), tab("juli-germany", 2)]), "Geile Zeit", "Juli"), "https://tabs.ultimate-guitar.com/tab/juli-germany/geile-zeit-chords-2");
+  assert.equal(pickChords(ug([tab("rage", 1)]), "Geile Zeit", "Juli"), "");
+  assert.equal(pickChords(ug([tab("rage-against-the-machine", 1)]), "Geile Zeit", "Rage"), "");
+  assert.equal(pickChords(ug([tab("juli-anna", 1)]), "Geile Zeit", "Juli"), "");
+});
+
+test("pickChords: bestbewertete Community-Chords, Stimmen zählen mit, Pro/Official nie", () => {
+  const r = [
+    tab("juli", 1, 3.9, 12),
+    tab("juli", 2, 5, 2), // wenige Stimmen
+    tab("juli", 3, 4.8, 134),
+    tab("juli", 4, 4.9, 999, { marketing_type: "TabPro" }),
+    tab("juli", 5, 4.9, 999, { tab_access_type: "private" }),
+    tab("juli", 6, 4.9, 999, { type: "Official" }),
+  ];
+  assert.equal(pickChords(ug(r), "Geile Zeit", "Juli"), "https://tabs.ultimate-guitar.com/tab/juli/geile-zeit-chords-3");
+});
+
+test("pickChords wirft bei umgebauter Seite (wird später erneut gesucht)", () => {
+  assert.throws(() => pickChords("<html></html>", "A", "B"));
 });
 
 test("merge behält vorhandene Links und meldet nur neue Songs", () => {
@@ -50,12 +69,6 @@ test("merge behält vorhandene Links und meldet nur neue Songs", () => {
   assert.equal(neu.length, 1);
   assert.equal(neu[0].spotify, "s1");
   assert.equal(list[0], neu[0]);
-});
-
-test("pickChords: fremder Artist mit gleichem Präfix zählt nicht", () => {
-  const u = "https:\\/\\/tabs.ultimate-guitar.com\\/tab\\/rage-against-the-machine\\/killing-chords-1";
-  assert.equal(pickChords(u, "Killing", "Rage"), "");
-  assert.equal(pickChords(u.replace("rage-against-the-machine", "juli-anna"), "Killing", "Juli"), "");
 });
 
 test("slug macht ß zu ss", () => {
