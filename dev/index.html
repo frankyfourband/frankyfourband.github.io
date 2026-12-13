@@ -1,0 +1,100 @@
+---
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>document.documentElement.classList.add("js")</script>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>Franky Four – Band aus Bonn</title>
+<meta name="description" content="Franky Four: vier Leute aus Bonn, laut und mit Spaß. Nächste Probe, Songs und bald ein Podcast.">
+</head>
+<body>
+{% include leiste.html %}
+
+<div class="intro" id="top">
+  <div class="blueten" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1><img src="/assets/logo.svg" alt="Franky Four" width="800" height="298"></h1>
+  <p class="claim"><span>Nicht perfekt,</span> <span>Dafür <span class="laut"><span class="unsichtbar">laut</span><span aria-hidden="true"><i>l</i><i>a</i><i>u</i><i>t</i></span></span></span></p>
+  <a class="runter" href="#probe" aria-label="Zur nächsten Probe">↓</a>
+</div>
+
+<main>
+  <section id="probe" class="abschnitt" data-probe="{{ site.data.probe.naechste_probe | escape }}">
+    <h2 class="headline"><small>01</small>Nächste Probe</h2>
+    <p id="probe-datum" class="datum">{{ site.data.probe.naechste_probe | escape }}</p>
+    <div id="countdown" class="countdown" aria-live="off">
+      <div><span data-k="t">--</span><small>Tage</small></div>
+      <div><span data-k="h">--</span><small>Std</small></div>
+      <div><span data-k="m">--</span><small>Min</small></div>
+      <div><span data-k="s">--</span><small>Sek</small></div>
+    </div>
+    <a id="probe-kalender" class="knopf kalender" href="/probe.ics">In den Kalender</a>
+  </section>
+
+  <section id="setliste" class="abschnitt">
+    <h2 class="headline"><small>02</small>Songs</h2>
+    <h3 class="ideen-titel">Setliste <small>{{ site.data.songs.size }} Songs</small></h3>
+    <ol class="setliste">
+    {% for song in site.data.songs %}
+      {% include song.html song=song nr=forloop.index pc=true %}
+    {% endfor %}
+    </ol>
+    {% if site.data.ideen.size > 0 %}
+    <h3 class="ideen-titel">Ideen <small>{{ site.data.ideen.size }} Songs</small></h3>
+    <div class="ideen-kasten" tabindex="0" aria-label="Ideen-Liste, scrollbar">
+      <ol class="setliste ideen">
+      {% for song in site.data.ideen %}
+        {% include song.html song=song nr=forloop.index pc=true %}
+      {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+  </section>
+
+  <section id="gig" class="abschnitt">
+    <h2 class="headline"><small>03</small>Nächster Gig</h2>
+    {% if site.data.probe.naechster_gig and site.data.probe.naechster_gig != "" %}
+    <p class="datum">{{ site.data.probe.naechster_gig | escape }}</p>
+    {% else %}
+    <p class="datum">Noch keiner.</p>
+    <p>Gerade spielen wir exklusiv für unseren Proberaum. Der buht nie, klatscht aber auch nicht. Willst du das ändern?</p>
+    {% endif %}
+    <a class="knopf" href="mailto:booking@frankyfour.de?subject=Hallo%20Franky%20Four">Meld dich</a>
+  </section>
+
+  <section id="wir" class="abschnitt">
+    <h2 class="headline"><small>04</small>Wer wir sind</h2>
+    <div class="wir">
+    <div>
+    <p>Vier Leute aus Bonn, ein Proberaum, zu viele Kabel. Gegründet auf dem Franky, also dem Frankenplatz, mitten auf dem Weihnachtsmarkt. Inspiriert haben uns dort Tröd und Flitsch, die mit viel Energie und gutem Gehör den ganzen Platz mitgerissen haben. Die Massen begeistern, das wollten wir auch. Bei der anschließenden Pizza wurden dann die erste Tour und das Album geplant.</p>
+    <p>Klein anfangen? Nicht so unser Ding. Wir wollen direkt auf die Bühne und ganz groß raus. Die Stadiontour steht schon, es fehlen nur noch Stadion, Termin und Publikum.</p>
+    <p>Was wir lieben: Songs, die man belten kann, bis die Stimme weg ist. Ein Schlagzeug, das nach vorn geht. Und Tonartwechsel. <span class="hoch">Wenn's nach der Bridge noch eine Etage höher geht, ist der Song für uns gesetzt.</span> Rock, Pop, Deutsches, Englisches, Hauptsache mit Tonartwechsel.</p>
+    <p>Wir spielen, weil wir Musik lieben. Und am meisten, wenn wir sie zusammen machen.</p>
+    </div>
+    <img class="wir-logo" src="/assets/logo.svg" alt="" width="800" height="298" loading="lazy">
+    </div>
+  </section>
+
+  <section id="podcast" class="abschnitt">
+    <h2 class="headline"><small>05</small>Der Podcast</h2>
+    <div class="podcast">
+      <span class="sticker">Bald</span>
+      <p>Wir machen einen Podcast. So was gab's noch nie. Ehrlich. Mehr verraten wir noch nicht.</p>
+    </div>
+  </section>
+  <section id="merch" class="abschnitt">
+    <h2 class="headline"><small>06</small>Merch</h2>
+    <p>Sticker, Shirts, Plektren. Gibt's noch nicht, sieht aber schon gut aus. Trag dich ein, dann sagen wir Bescheid.</p>
+    <a class="knopf" href="/merch/">Zum Merch</a>
+  </section>
+</main>
+
+<footer class="fuss">
+  <a href="/impressum.html">Impressum</a>
+</footer>
+<script src="/assets/countdown.js"></script>
+<script src="/assets/player.js"></script>
+<script src="/assets/scroll.js"></script>
+</body>
+</html>
