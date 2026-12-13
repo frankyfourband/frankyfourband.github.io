@@ -5,24 +5,22 @@
 <meta name="robots" content="noindex">
 <title>{{ page.titel | escape }} – Power Chords – Franky Four</title>
 </head>
-<body>
+<body data-titel="{{ page.titel | escape }}">
 {% include leiste.html %}
 <main class="pc pc-seite">
   <section class="abschnitt">
     <p class="label">Power Chords · <span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
     <h1 class="pc-song">{{ page.titel | escape }}</h1>
-    <ul id="legende" class="pc-legende" aria-label="Griffe"></ul>
-    <div id="blatt" class="pc-blatt"></div>
+    {% include pc-ansicht.html %}
     <pre id="roh" hidden>{{ page.akkorde | escape }}</pre>
-    <p class="klein"><a href="/dev/powerchords/?song={{ page.titel | url_encode }}&amp;id={{ page.slug }}&amp;da=1">Neu umwandeln</a> · <a href="/dev/#setliste">Zur Setliste</a></p>
+    <details class="pc-text">
+      <summary>Liedtext ergänzen (bleibt nur auf diesem Gerät)</summary>
+      <p><a class="knopf" id="holen" href="#" data-quelle="{{ page.quelle | escape }}" target="_blank" rel="noopener">Akkorde holen</a> öffnen, ganzen Text kopieren, hier einfügen.</p>
+      <textarea id="inp" spellcheck="false" placeholder="Akkord-Sheet mit Text hier einfügen …" aria-label="Akkord-Sheet mit Text"></textarea>
+    </details>
+    <p class="klein"><a href="/dev/powerchords/?song={{ page.titel | url_encode }}&amp;id={{ page.slug }}&amp;ak={{ page.quelle | url_encode }}&amp;da=1">Neu umwandeln</a> · <a href="/dev/#setliste">Zur Setliste</a></p>
   </section>
 </main>
-<div class="pc-scroll">
-  <button id="los" type="button">▶ Scrollen</button>
-  <button id="langsamer" type="button" aria-label="Langsamer">−</button>
-  <span id="tempo" aria-label="Tempo">20</span>
-  <button id="schneller" type="button" aria-label="Schneller">+</button>
-</div>
 <script src="/assets/powerchords.js"></script>
 </body>
 </html>
