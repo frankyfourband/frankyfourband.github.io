@@ -92,10 +92,10 @@ function render(s) {
   const seq = toks.flatMap((t) => (t ? t.map(pc).filter(Boolean) : []));
   if (!seq.length) return { legende: "", blatt: "" };
   const res = optimise(seq);
-  const chip = (r) => `<b class="${res[r].s === "E" ? "gE" : "gA"}">${esc(r)}</b>`;
+  const chip = (r, bund) => `<b class="${res[r].s === "E" ? "gE" : "gA"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
   return {
     legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
-    blatt: lines.map((l, i) => (!l ? "" : toks[i] ? `<p>${toks[i].map((x) => (pc(x) ? chip(pc(x)) : `<span>${esc(x)}</span>`)).join(" ")}</p>` : `<h2>${esc(l.slice(1, -1))}</h2>`)).join(""),
+    blatt: lines.map((l, i) => (!l ? "" : toks[i] ? `<p>${toks[i].map((x) => (pc(x) ? chip(pc(x), true) : `<span>${esc(x)}</span>`)).join(" ")}</p>` : `<h2>${esc(l.slice(1, -1))}</h2>`)).join(""),
   };
 }
 

@@ -27,7 +27,7 @@ test("optimise hält die Hand zusammen und bleibt unten", () => {
 test("render färbt nach Saite, escaped und zeigt Lagen", () => {
   const r = render("[<x>]\nA F x2");
   assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2>/);
-  assert.match(r.blatt, /<b class="g[EA]">A<\/b> <b class="g[EA]">F<\/b> <span>x2<\/span>/);
+  assert.match(r.blatt, /<b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span>x2<\/span>/);
   assert.match(r.legende, /<li><b class="gA">A<\/b> A·0<\/li>/);
   assert.deepEqual(render(""), { legende: "", blatt: "" });
 });
