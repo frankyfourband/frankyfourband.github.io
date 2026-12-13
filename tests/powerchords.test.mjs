@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const { pc, isChordLine, parse, sheet, optimise, render } = createRequire(import.meta.url)("../assets/powerchords.js");
+const { pc, isChordLine, parse, optimise, render } = createRequire(import.meta.url)("../assets/powerchords.js");
 
 const EIN = "Perfekte Welle Chords by Juli\n[Strophe]\nAm         F#m7\nIch lauf die Straße lang\n\n\n[Refrain]\nF   G   Am  x2\nLaut, lauter\ne|---3---|\nIntro: Em C\n[Am]Hallo [G/B]Welt";
 
@@ -24,24 +24,18 @@ test("parse teilt in Teile mit Akkorden und Text, ohne Kopf und Tabs", () => {
   ]);
 });
 
-test("sheet speichert nur Teile und Akkorde, und parse liest es gleich zurück", () => {
-  const s = sheet(EIN);
-  assert.equal(s, "[Strophe]\nA F#\n\n[Refrain]\nF G A x2\n\n[Intro]\nE C\nA G");
-  assert.deepEqual(parse(s).map((t) => t.name), parse(EIN).map((t) => t.name));
-});
-
 test("optimise hält die Hand zusammen und bleibt unten", () => {
   const res = optimise(["A", "F", "C", "G"]);
   assert.ok(Object.values(res).every((g) => g.f <= 5), JSON.stringify(res));
 });
 
-test("render: Bund am Akkord, escaped, Text nur wenn vorhanden", () => {
-  const r = render("[<x>]\nA F x2");
+test("render: Bund am Akkord, escaped, Text daneben nur wenn vorhanden", () => {
+  const r = render("[<x>]\nAm F x2");
   assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2>/);
-  assert.match(r.blatt, /<b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span>x2<\/span>/);
+  assert.match(r.blatt, /<p class="a"><b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span>x2<\/span><\/p><\/section>/);
   assert.match(r.legende, /<li><b class="gA">A<\/b> A·0<\/li>/);
   assert.equal(r.text, false);
-  const m = render(sheet(EIN), EIN);
+  const m = render(EIN);
   assert.equal(m.text, true);
   assert.match(m.blatt, /<h2>Refrain<\/h2><p class="a">.*?<\/p><p class="t">Laut, lauter<\/p><\/section>/);
   assert.deepEqual(render(""), { legende: "", blatt: "", text: false });

@@ -15,8 +15,7 @@
     {% if include.pc %}
     <span class="split">
       <a class="primaer" href="{{ ak | escape }}" target="_blank" rel="noopener">Akkorde</a>
-      {% assign pid = include.song.titel | slugify: "latin" %}{% assign pdoc = site.pc | where: "slug", pid | first %}
-      <a class="power" href="{% if pdoc %}{{ pdoc.url }}{% else %}/dev/powerchords/?song={{ qe }}&amp;id={{ pid }}&amp;ak={{ ak | url_encode }}{% endif %}" aria-label="Power Chords">Power</a>
+      <a class="power" href="/dev/powerchords/?song={{ qe }}&amp;ak={{ ak | url_encode }}" aria-label="Power Chords">Power</a>
     </span>
     {% else %}
     <a class="primaer" href="{{ ak | escape }}" target="_blank" rel="noopener">Akkorde</a>

@@ -2,12 +2,3 @@ lang: de
 exclude:
   - tests
   - scripts
-collections:
-  pc:
-    output: true
-    permalink: /dev/powerchords/:name/
-defaults:
-  - scope:
-      type: pc
-    values:
-      layout: powerchord

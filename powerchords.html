@@ -10,21 +10,24 @@ permalink: /dev/powerchords/
 </head>
 <body>
 {% include leiste.html %}
-<main class="pc pc-seite">
+<main class="pc">
   <section class="abschnitt">
-    <p class="label">Power Chords umwandeln</p>
+    <p class="label">Power Chords · <span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
     <h1 class="pc-song" id="song">Power Chords</h1>
-    <ol class="pc-schritte">
-      <li><a class="knopf" id="holen" href="#" target="_blank" rel="noopener">Akkorde holen</a> öffnen, ganzen Text kopieren.</li>
-      <li>Hier einfügen. Gespeichert werden nur Teile und Power Chords. Der Liedtext bleibt nur auf diesem Gerät.</li>
-      <li><button class="knopf" id="speichern" type="button" hidden>Speichern</button> öffnet GitHub, dort „Commit changes“. Nach ca. 1 Minute hat der Song seine Seite.</li>
-    </ol>
-    <label for="inp" class="label">Original</label>
+    <p><a class="knopf" id="holen" href="#" target="_blank" rel="noopener">Akkorde holen</a></p>
+    <label for="inp" class="label">Ganzes Akkord-Sheet hier einfügen. Es bleibt nur auf diesem Gerät.</label>
     <textarea id="inp" spellcheck="false" placeholder="Akkord-Sheet hier einfügen …"></textarea>
-    <p class="label">Vorschau · <span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
-    {% include pc-ansicht.html %}
+    <ul id="legende" class="pc-legende" aria-label="Griffe"></ul>
+    <div id="blatt" class="pc-blatt"></div>
   </section>
 </main>
+<div class="pc-scroll">
+  <button id="los" type="button">▶ Scrollen</button>
+  <button id="langsamer" type="button" aria-label="Langsamer">−</button>
+  <span id="tempo" aria-label="Tempo">20</span>
+  <button id="schneller" type="button" aria-label="Schneller">+</button>
+  <button id="textknopf" type="button" aria-pressed="true" hidden>Text</button>
+</div>
 <footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
 <script src="/assets/powerchords.js"></script>
 </body>
