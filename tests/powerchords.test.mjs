@@ -16,12 +16,13 @@ test("isChordLine trennt Akkord- von Textzeilen", () => {
   assert.ok(!isChordLine("[Refrain]"));
 });
 
-test("parse teilt in Teile mit Akkorden und Text, ohne Kopf und Tabs", () => {
-  assert.deepEqual(parse(EIN), [
-    { name: "Strophe", akk: ["A F#"], text: ["Ich lauf die Straße lang"] },
-    { name: "Refrain", akk: ["F G A x2"], text: ["Laut, lauter"] },
-    { name: "Intro", akk: ["E C", "A G"], text: ["Hallo Welt"] },
-  ]);
+test("parse: Akkordzeile + Textzeile werden eine Reihe mit Spalten, ohne Kopf und Tabs", () => {
+  const [strophe, refrain, intro] = parse(EIN);
+  assert.equal(strophe.name, "Strophe");
+  assert.deepEqual(strophe.rows, [{ akk: [{ col: 0, t: "A", c: true }, { col: 11, t: "F#", c: true }], text: "Ich lauf die Straße lang" }]);
+  assert.deepEqual(refrain.rows.map((r) => [r.akk.map((k) => k.t).join(" "), r.text]), [["F G A x2", "Laut, lauter"]]);
+  assert.deepEqual(intro.rows.map((r) => [r.akk.map((k) => `${k.t}@${k.col}`).join(" "), r.text]), [["E@0 C@3", ""], ["A@0 G@6", "Hallo Welt"]]);
+  assert.equal(parse(EIN).length, 3);
 });
 
 test("optimise hält die Hand zusammen und bleibt unten", () => {
@@ -29,14 +30,15 @@ test("optimise hält die Hand zusammen und bleibt unten", () => {
   assert.ok(Object.values(res).every((g) => g.f <= 5), JSON.stringify(res));
 });
 
-test("render: Bund am Akkord, escaped, Text daneben nur wenn vorhanden", () => {
+test("render: Akkord über seinem Textstück, Bund am Akkord, escaped", () => {
   const r = render("[<x>]\nAm F x2");
-  assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2>/);
-  assert.match(r.blatt, /<p class="a"><b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span>x2<\/span><\/p><\/section>/);
+  assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2><p class="a"><b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span class="x">x2<\/span><\/p>/);
   assert.match(r.legende, /<li><b class="gA">A<\/b> A·0<\/li>/);
   assert.equal(r.text, false);
-  const m = render(EIN);
+  const m = render("Am     F\nIch <lauf> weiter\nnur Text");
   assert.equal(m.text, true);
-  assert.match(m.blatt, /<h2>Refrain<\/h2><p class="a">.*?<\/p><p class="t">Laut, lauter<\/p><\/section>/);
+  assert.match(m.blatt, /<p class="z"><span class="s"><span class="k"><b class="gA">A<small>0<\/small><\/b><\/span><span class="w">Ich &lt;la<\/span><\/span><span class="s"><span class="k"><b class="gE">F<small>1<\/small><\/b><\/span><span class="w">uf&gt; weiter<\/span><\/span><\/p><p class="t">nur Text<\/p>/);
+  const vorne = render("    C\nHallo du");
+  assert.match(vorne.blatt, /<span class="s"><span class="k"><\/span><span class="w">Hall<\/span><\/span><span class="s"><span class="k"><b class="gA">C<small>3<\/small><\/b><\/span><span class="w">o du<\/span>/);
   assert.deepEqual(render(""), { legende: "", blatt: "", text: false });
 });

@@ -17,26 +17,35 @@ function pc(tok) {
   return m ? (m[1] === "H" ? "B" : m[1]) : null;
 }
 const chords = (l) => l.trim().split(/\s+/).map((t) => pc(t) || t).join(" ");
-// Sheet → Teile [{name, akk: Akkordzeilen, text: Liedtextzeilen}]; Tabs und Kopf ohne Akkorde fallen weg
+// Zeile → Tokens mit Spalte: {col, t: Grundton oder Original, c: ist Akkord}
+const toks = (line) => [...line.matchAll(/\S+/g)].map((m) => ({ col: m.index, t: pc(m[0]) || m[0], c: !!pc(m[0]) }));
+// Sheet → Teile [{name, rows: [{akk: Tokens, text}]}]; Akkordzeile + folgende Textzeile werden eine Reihe.
+// Tabs und Kopf ohne Akkorde fallen weg.
 function parse(text) {
-  const S = [{ name: "", akk: [], text: [] }];
-  const cur = () => S[S.length - 1];
-  const teil = (name) => S.push({ name, akk: [], text: [] });
+  const S = [{ name: "", rows: [] }];
+  const rows = () => S[S.length - 1].rows;
+  let wait = null; // Akkordzeile, die auf ihre Textzeile wartet
+  const flush = () => { if (wait) rows().push({ akk: wait, text: "" }); wait = null; };
   for (const raw of text.split(/\r?\n/)) {
-    const l = raw.trim();
+    const r = raw.trimEnd();
+    const l = r.trim();
     const lab = /^([^:\[\]]{1,24}):\s*(.*)$/.exec(l); // UG-Stil: "Intro: Am F C G"
-    if (!l || /^[eBGDAE]\|/.test(l)) continue;
-    if (isChordLine(l)) cur().akk.push(chords(l));
-    else if (/^\[[^\]]+\]$/.test(l) && !TOK.test(l.slice(1, -1))) teil(l.slice(1, -1).trim());
-    else if (lab && isChordLine(lab[2])) { teil(lab[1].trim()); cur().akk.push(chords(lab[2])); }
-    else {
-      const c = [...l.matchAll(/\[([^\]\s]+)\]/g)].map((m) => pc(m[1])).filter(Boolean); // ChordPro [Am]Text
-      if (c.length) cur().akk.push(c.join(" "));
-      const t = l.replace(/\[[^\]]*\]/g, "").trim();
-      if (t) cur().text.push(t);
+    if (!l || /^[eBGDAE]\|/.test(l)) { flush(); continue; }
+    if (isChordLine(l)) { flush(); wait = toks(r); continue; }
+    if (/^\[[^\]]+\]$/.test(l) && !TOK.test(l.slice(1, -1))) { flush(); S.push({ name: l.slice(1, -1).trim(), rows: [] }); continue; }
+    if (lab && isChordLine(lab[2])) { flush(); S.push({ name: lab[1].trim(), rows: [{ akk: toks(lab[2]), text: "" }] }); continue; }
+    let t = "";
+    const akk = [];
+    for (const m of r.split(/(\[[^\]\s]+\])/)) { // ChordPro: [Am] mitten im Text
+      const c = /^\[(.+)\]$/.exec(m);
+      if (c && pc(c[1])) akk.push({ col: t.length, t: pc(c[1]), c: true }); else t += m;
     }
+    if (akk.length) flush();
+    rows().push({ akk: akk.length ? akk : wait || [], text: t });
+    wait = null;
   }
-  return S.filter((t, i) => i || t.akk.length); // Kopf vor dem ersten Teil nur, wenn er Akkorde hat
+  flush();
+  return S.filter((x, i) => i || x.rows.some((r) => r.akk.length));
 }
 function cands(r) {
   const out = [];
@@ -48,7 +57,7 @@ function cands(r) {
 }
 const pos = (g) => (g.f === 0 ? 1 : g.f); // Leersaite ≈ 1. Lage
 const cost = (a, b) => Math.abs(pos(a) - pos(b)) + (a.s !== b.s ? 0.4 : 0);
-const high = (g) => (g.f > 9 ? (g.f - 9) * 0.6 : 0);
+const high = (g) => (g.f > 9 ? (g.f - 9) * 0.6 : 0) + pos(g) * 0.01; // hohe Lagen meiden, bei Gleichstand die tiefere
 // eine feste Lage pro Grundton, Summe der Handwege über den Song minimal
 function optimise(seq) {
   const uniq = [...new Set(seq)];
@@ -88,25 +97,27 @@ function optimise(seq) {
   uniq.forEach((c, j) => (res[c] = C[j][pick[j]]));
   return res;
 }
-// Sheet → HTML; pro Teil links die Akkorde, rechts der Liedtext
+// Sheet → HTML: Akkorde über dem Text wie bei Ultimate Guitar. Die Textzeile wird an den Akkordspalten
+// geteilt, jedes Stück steht unter seinem Akkord; so überlappt nichts und die Zeile darf umbrechen.
 function render(original) {
   const teile = parse(original);
-  const zeilen = teile.map((t) => t.akk.map((l) => l.split(" ")));
-  const seq = zeilen.flat(2).map(pc).filter(Boolean);
+  const seq = teile.flatMap((x) => x.rows.flatMap((r) => r.akk.filter((k) => k.c).map((k) => k.t)));
   if (!seq.length) return { legende: "", blatt: "", text: false };
   const res = optimise(seq);
   const chip = (r, bund) => `<b class="${res[r].s === "E" ? "gE" : "gA"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
-  const text = teile.some((t) => t.text.length);
+  const top = (k) => (k.c ? chip(k.t, true) : `<span class="x">${esc(k.t)}</span>`);
+  const seg = (k, w) => `<span class="s"><span class="k">${k}</span><span class="w">${esc(w)}</span></span>`;
+  const reihe = ({ akk, text }) => {
+    if (!akk.length) return `<p class="t">${esc(text)}</p>`;
+    if (!text.trim()) return `<p class="a">${akk.map(top).join(" ")}</p>`;
+    const teil = akk[0].col > 0 ? [seg("", text.slice(0, akk[0].col))] : [];
+    akk.forEach((k, j) => teil.push(seg(top(k), text.slice(k.col, j + 1 < akk.length ? akk[j + 1].col : undefined))));
+    return `<p class="z">${teil.join("")}</p>`;
+  };
   return {
     legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
-    // Akkordreihe j und Textzeile j liegen in derselben Rasterzeile, damit sie auch bei Umbruch nebeneinander bleiben
-    blatt: teile.map((t, i) => {
-      const a = zeilen[i].map((z) => z.map((x) => (pc(x) ? chip(pc(x), true) : `<span>${esc(x)}</span>`)).join(" "));
-      const tx = t.text.map(esc);
-      const reihen = Array.from({ length: Math.max(a.length, tx.length) }, (_, j) => `<p class="a">${a[j] || ""}</p>${text ? `<p class="t">${tx[j] || ""}</p>` : ""}`);
-      return `<section class="teil">${t.name ? `<h2>${esc(t.name)}</h2>` : ""}${reihen.join("")}</section>`;
-    }).join(""),
-    text,
+    blatt: teile.map((x) => `<section class="teil">${x.name ? `<h2>${esc(x.name)}</h2>` : ""}${x.rows.map(reihe).join("")}</section>`).join(""),
+    text: teile.some((x) => x.rows.some((r) => r.text.trim())),
   };
 }
 
@@ -129,7 +140,7 @@ if (typeof module !== "undefined") {
     const r = render($("inp").value);
     $("legende").innerHTML = r.legende;
     $("blatt").innerHTML = r.blatt;
-    $("blatt").classList.toggle("mit-text", r.text && textAn);
+    $("blatt").classList.toggle("ohne-text", !textAn);
     $("textknopf").hidden = !r.text;
     $("textknopf").setAttribute("aria-pressed", String(textAn));
   };
