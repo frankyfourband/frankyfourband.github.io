@@ -1,0 +1,35 @@
+---
+permalink: /404.html
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>404 – Franky Four</title>
+</head>
+<body>
+{% include leiste.html %}
+<main class="fehler">
+  <section class="abschnitt">
+    <img class="fehler-logo" src="/assets/logo.svg" alt="Franky Four" width="809" height="298">
+    <h1 class="headline"><small>Fehler 404</small>Franky 404</h1>
+    {% comment %}Ohne JS steht der erste Spruch da; das Script zeigt einen zufälligen.{% endcomment %}
+    <ul class="sprueche">
+      <li><strong>Falscher Ton.</strong> Diese Seite gibt’s nicht. Wir haben sie wohl in der falschen Tonart gespielt.</li>
+      <li hidden><strong>Kabel ab.</strong> Irgendwer ist übers Kabel gestolpert, jetzt ist diese Seite weg. Wahrscheinlich war’s der Bass.</li>
+      <li hidden><strong>Nach der Bridge verlaufen.</strong> Hier sollte eigentlich der Tonartwechsel kommen. Kam nicht.</li>
+      <li hidden><strong>Zu früh eingezählt.</strong> Vier, null, vier … Moment, so geht das nicht. Die Seite fehlt.</li>
+      <li hidden><strong>Nie geprobt.</strong> Diese Seite stand nie auf der Setliste. Spielen wir auch nicht als Zugabe.</li>
+      <li hidden><strong>Stadion gesucht.</strong> Wie unsere Stadiontour: Termin steht, nur die Seite fehlt noch.</li>
+    </ul>
+    <p class="fehler-knoepfe">
+      <a class="knopf" href="/">Zur Startseite</a>
+      <a class="knopf zweit" href="/#setliste">Zur Setliste</a>
+    </p>
+  </section>
+</main>
+<footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
+<script src="/assets/404.js"></script>
+</body>
+</html>
