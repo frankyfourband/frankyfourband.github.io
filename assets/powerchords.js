@@ -1,5 +1,6 @@
-// Power-Chord-Umwandler: macht aus jedem Akkord X5 und wählt pro Akkord eine feste Lage (E- oder A-Saite),
-// damit die Hand über den Song möglichst wenig wandert. Reine Funktionen oben (Node-Tests), Browser-Teil unten.
+// Power Chords: macht aus einem Akkord-Sheet ein reines Akkordblatt (Teile + Grundtöne, kein Liedtext)
+// und wählt pro Akkord eine feste Lage (E- oder A-Saite), damit die Hand möglichst wenig wandert.
+// Reine Funktionen oben (Node-Tests), Browser-Teil unten: Umwandeln-Seite (#inp) und Song-Seite (#roh).
 const N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FL = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#", Cb: "B", Fb: "E", Hb: "A#", H: "B" };
 const TOK = /^\(?([A-H][#b]?)(maj|min|m|M|dim|aug|sus|add|[0-9]|\+|-|°|ø|\(|\)|#|b)*(\/[A-H][#b]?)?\)?$/;
@@ -10,51 +11,45 @@ const isChordLine = (l) => {
   const t = l.trim().split(/\s+/).filter(Boolean);
   return t.length > 0 && t.every((x) => TOK.test(x) || /^[|x\d%-]+$/.test(x)) && t.some((x) => TOK.test(x));
 };
+// Akkord → Grundton (Power Chord ohne die 5), sonst null
 function pc(tok) {
   const m = tok.match(TOK);
-  if (!m) return null;
-  return (m[1] === "H" ? "B" : m[1]) + "5";
+  return m ? (m[1] === "H" ? "B" : m[1]) : null;
 }
-// Akkordzeile umwandeln, Spalten bleiben ausgerichtet
-function convLine(l, used, marks) {
-  let out = "", html = "", i = 0, m;
-  const re = /\S+/g;
-  while ((m = re.exec(l))) {
-    // ursprüngliche Spalte halten; nur wenn kein Platz ist, mindestens ein Leerzeichen
-    const gap = " ".repeat(Math.max(m.index - out.length, i ? 1 : 0));
-    const p = pc(m[0]);
-    const w = p || m[0];
-    if (p) { used.push(p); marks.push([out.length + gap.length, used.length - 1]); }
-    out += gap + w;
-    html += esc(gap) + (p ? `<b data-i="${used.length - 1}">${w}</b>` : esc(w));
-    i = m.index + m[0].length;
+const chords = (l) => l.trim().split(/\s+/).map((t) => pc(t) || t).join(" ");
+// Sheet → Akkordblatt: [Teil]-Zeilen und Akkordzeilen, Liedtext fällt weg
+function sheet(text) {
+  const out = [];
+  const teil = (name) => { if (out.length) out.push(""); out.push(`[${name}]`); };
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim();
+    const lab = /^([^:\[\]]{1,24}):\s*(.*)$/.exec(l); // UG-Stil: "Intro: Am F C G"
+    if (!l) continue;
+    if (isChordLine(l)) out.push(chords(l));
+    else if (/^\[[^\]]+\]$/.test(l) && !TOK.test(l.slice(1, -1))) teil(l.slice(1, -1).trim());
+    else if (lab && isChordLine(lab[2])) { teil(lab[1].trim()); out.push(chords(lab[2])); }
+    else {
+      const c = [...l.matchAll(/\[([^\]\s]+)\]/g)].map((m) => pc(m[1])).filter(Boolean); // ChordPro [Am]Text
+      if (c.length) out.push(c.join(" "));
+    }
   }
-  return html;
+  return out.join("\n");
 }
-// ChordPro: [Am] mitten im Text
-function inline(l, used) {
-  return esc(l).replace(/\[([A-H][^\]\s]*)\]/g, (a, c) => {
-    const p = TOK.test(c) ? pc(c) : null;
-    if (!p) return a;
-    used.push(p);
-    return `[<b data-i="${used.length - 1}">${p}</b>]`;
-  });
-}
-function cands(r, openOk) {
+function cands(r) {
   const out = [];
   for (const s of ["E", "A"]) {
     const f = fretOn(r, s);
-    if (f === 0) { if (openOk) out.push({ s, f: 0 }); out.push({ s, f: 12 }); } else out.push({ s, f });
+    if (f === 0) out.push({ s, f: 0 }, { s, f: 12 }); else out.push({ s, f });
   }
   return out;
 }
 const pos = (g) => (g.f === 0 ? 1 : g.f); // Leersaite ≈ 1. Lage
 const cost = (a, b) => Math.abs(pos(a) - pos(b)) + (a.s !== b.s ? 0.4 : 0);
 const high = (g) => (g.f > 9 ? (g.f - 9) * 0.6 : 0);
-// eine feste Lage pro Akkord, Summe der Handwege über den Song minimal
-function optimise(seq, openOk) {
+// eine feste Lage pro Grundton, Summe der Handwege über den Song minimal
+function optimise(seq) {
   const uniq = [...new Set(seq)];
-  const C = uniq.map((c) => cands(c.slice(0, -1), openOk));
+  const C = uniq.map(cands);
   const idx = seq.map((c) => uniq.indexOf(c));
   const score = (pick) => {
     let t = 0;
@@ -87,101 +82,84 @@ function optimise(seq, openOk) {
     }
   }
   const res = {};
-  uniq.forEach((c, j) => (res[c] = { best: C[j][pick[j]], alts: C[j].filter((_, o) => o !== pick[j]) }));
-  let maxJ = 0;
-  for (let i = 1; i < idx.length; i++) maxJ = Math.max(maxJ, Math.abs(pos(res[seq[i - 1]].best) - pos(res[seq[i]].best)));
-  return { res, maxJ };
+  uniq.forEach((c, j) => (res[c] = C[j][pick[j]]));
+  return res;
+}
+// Akkordblatt → HTML für Leiste (Lagen) und Blatt; Akkord eingefärbt nach Saite
+function render(s) {
+  const lines = s.split("\n");
+  const toks = lines.map((l) => (!l || l.startsWith("[") ? null : l.split(" ")));
+  const seq = toks.flatMap((t) => (t ? t.map(pc).filter(Boolean) : []));
+  if (!seq.length) return { legende: "", blatt: "" };
+  const res = optimise(seq);
+  const chip = (r) => `<b class="${res[r].s === "E" ? "gE" : "gA"}">${esc(r)}</b>`;
+  return {
+    legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
+    blatt: lines.map((l, i) => (!l ? "" : toks[i] ? `<p>${toks[i].map((x) => (pc(x) ? chip(pc(x)) : `<span>${esc(x)}</span>`)).join(" ")}</p>` : `<h2>${esc(l.slice(1, -1))}</h2>`)).join(""),
+  };
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { pc, isChordLine, convLine, inline, optimise };
+  module.exports = { pc, isChordLine, sheet, optimise, render };
 } else {
   const $ = (id) => document.getElementById(id);
-  const q = new URLSearchParams(location.search);
-  const song = (q.get("song") || "").slice(0, 120);
-  const ak = q.get("ak") || "";
-  if (song) { $("song").textContent = song; document.title = `${song} – Power Chords – Franky Four`; }
-  if (ak.startsWith("https://")) $("holen").href = ak; // nur echte Links, kein javascript:
-  else $("holen").hidden = true;
-  const KEY = "pc:" + song;
+  const zeigen = (s) => { const r = render(s); $("legende").innerHTML = r.legende; $("blatt").innerHTML = r.blatt; return r; };
 
-  function neck(g, three) {
-    const S = ["e", "B", "G", "D", "A", "E"], L = 30, W = 20, T = 10, H = 12, FR = 12, w = L + FR * W + 4, h = T + 5 * H + 26;
-    const y = (s) => T + S.indexOf(s) * H, x = (f) => L + (f - 0.5) * W;
-    let o = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Griffbild">`;
-    for (const f of [3, 5, 7, 9]) o += `<circle cx="${x(f)}" cy="${T + 2.5 * H}" r="4" class="inl"/>`;
-    o += `<circle cx="${x(12)}" cy="${T + 1.5 * H}" r="4" class="inl"/><circle cx="${x(12)}" cy="${T + 3.5 * H}" r="4" class="inl"/>`;
-    for (let f = 1; f <= FR; f++) o += `<line x1="${L + f * W}" x2="${L + f * W}" y1="${T}" y2="${T + 5 * H}" class="fr"/>`;
-    o += `<line x1="${L}" x2="${L}" y1="${T - 1}" y2="${T + 5 * H + 1}" class="nut"/>`;
-    S.forEach((s, i) => { o += `<line x1="${L}" x2="${L + FR * W}" y1="${y(s)}" y2="${y(s)}" class="st" stroke-width="${0.6 + i * 0.25}"/><text x="9" y="${y(s) + 4}">${s}</text>`; });
-    for (const f of [3, 5, 7, 9, 12]) o += `<text x="${x(f)}" y="${T + 5 * H + 16}">${f}</text>`;
-    const s2 = g.s === "E" ? ["A", "D"] : ["D", "G"];
-    const notes = [[g.s, g.f, true], [s2[0], g.f + 2]];
-    if (three) notes.push([s2[1], g.f + 2]);
-    for (const [s, f, root] of notes) {
-      o += f === 0 ? `<circle cx="${L - 1}" cy="${y(s)}" r="5" class="offen"/>` : `<circle cx="${x(f)}" cy="${y(s)}" r="6" class="${root ? "rt" : "dt"}"/>`;
-    }
-    return o + "</svg>";
-  }
-  function words(g, three) {
-    const s2 = g.s === "E" ? ["A", "D"] : ["D", "G"];
-    const root = g.f === 0 ? `${g.s}-Saite leer anschlagen` : `Zeigefinger: ${g.s}-Saite, ${g.f}. Bund`;
-    const f2 = g.f + 2;
-    const rest = g.f === 0
-      ? `Zeige- und Mittelfinger: ${s2[0]}${three ? " und " + s2[1] : ""}-Saite, 2. Bund`
-      : `Ringfinger: ${s2[0]}-Saite, ${f2}. Bund${three ? `<br>Kleiner Finger: ${s2[1]}-Saite, ${f2}. Bund` : ""}`;
-    return `${root} <span class="grundton">(Grundton)</span><br>${rest}`;
-  }
-  const lage = (g) => (g.f === 0 ? "leer" : g.f + ". Bund");
-
-  function run() {
-    const used = [], three = $("shape").value === "3", openOk = $("open").checked;
-    const parts = $("inp").value.split("\n").map((l) => {
-      if (isChordLine(l)) { const marks = []; return { html: convLine(l, used, marks), marks }; }
-      return { html: inline(l, used) };
-    });
-    try { localStorage.setItem(KEY, $("inp").value); } catch (e) {}
-    const order = [...new Set(used)];
-    if (!order.length) {
-      $("out").innerHTML = parts.map((x) => x.html).join("\n");
-      $("list").innerHTML = "<p>Noch keine Akkorde gefunden.</p>";
-      $("flow").innerHTML = ""; $("sum").textContent = "";
-      return;
-    }
-    const { res, maxJ } = optimise(used, openOk);
-    const code = (i) => { const g = res[used[i]].best; return g.s + "·" + g.f; };
-    const cls = (i) => (res[used[i]].best.s === "E" ? "gE" : "gA");
-    $("out").innerHTML = parts.map((x) => {
-      const h = x.html.replace(/<b data-i="(\d+)">([^<]*)<\/b>(\])?/g, (m, i, n, br) => (x.marks ? m : `<b>${n}</b> <i class="${cls(+i)}">${code(+i)}</i>${br || ""}`));
-      if (!x.marks) return h;
-      let line = "", hl = "";
-      for (const [col, i] of x.marks) {
-        const c = code(i), at = Math.max(col, line.length ? line.length + 1 : 0);
-        hl += " ".repeat(at - line.length) + `<i class="${cls(i)}">${c}</i>`;
-        line += " ".repeat(at - line.length) + c;
+  if ($("roh")) { // Song-Seite
+    zeigen($("roh").textContent.trim());
+    let v = Math.min(100, Math.max(5, +localStorage.getItem("pc-tempo") || 20)), an = false, last = null, acc = 0, lock = null;
+    const tempo = () => { $("tempo").textContent = v; try { localStorage.setItem("pc-tempo", v); } catch (e) {} };
+    const stop = () => { an = false; $("los").textContent = "▶ Scrollen"; lock?.release().catch(() => {}); lock = null; };
+    const step = (t) => {
+      if (!an) return;
+      if (last !== null) {
+        acc += (v * (t - last)) / 1000;
+        const d = Math.floor(acc);
+        if (d) { window.scrollBy({ top: d, behavior: "instant" }); acc -= d; }
       }
-      return h + "\n" + hl;
-    }).join("\n");
-    $("sum").textContent = `${order.length} Power Chords, größter Sprung im Song: ${maxJ} ${maxJ === 1 ? "Bund" : "Bünde"}.`;
-    const steps = used.filter((c, i) => c !== used[i - 1]).slice(0, 24);
-    $("flow").innerHTML = steps.map((c) => { const g = res[c].best; return `<li><b>${c}</b><span>${g.s}-Saite</span><span>${lage(g)}</span></li>`; }).join("");
-    const big = (g) => `<div class="gross"><span>${g.s}-Saite</span><strong>${lage(g)}</strong></div>`;
-    const grip = (g) => `${big(g)}${neck(g, three)}<p class="wie">${words(g, three)}</p>`;
-    $("list").innerHTML = order.map((c) => {
-      const { best, alts } = res[c];
-      return `<div class="griff"><h3>${c}</h3>${grip(best)}${alts.length ? `<details><summary>Andere Lage</summary>${alts.map(grip).join("")}</details>` : ""}</div>`;
-    }).join("");
+      last = t;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 1) return stop();
+      requestAnimationFrame(step);
+    };
+    $("los").addEventListener("click", () => {
+      if (an) return stop();
+      an = true; last = null; acc = 0; $("los").textContent = "❚❚ Stopp";
+      navigator.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {}); // Bildschirm bleibt an
+      requestAnimationFrame(step);
+    });
+    $("langsamer").addEventListener("click", () => { v = Math.max(5, v - 5); tempo(); });
+    $("schneller").addEventListener("click", () => { v = Math.min(100, v + 5); tempo(); });
+    tempo();
+  } else { // Umwandeln-Seite
+    const q = new URLSearchParams(location.search);
+    const song = (q.get("song") || "").slice(0, 120);
+    const id = /^[a-z0-9-]{1,80}$/.test(q.get("id") || "") ? q.get("id") : "";
+    const ak = q.get("ak") || "";
+    const repo = "https://github.com/frankyfourband/frankyfourband.github.io";
+    if (song) { $("song").textContent = song; document.title = `${song} – Power Chords – Franky Four`; }
+    if (ak.startsWith("https://")) $("holen").href = ak; // nur echte Links, kein javascript:
+    else $("holen").hidden = true;
+    const KEY = "pc:" + song;
+    let blatt = "";
+    const run = () => {
+      blatt = sheet($("inp").value);
+      zeigen(blatt);
+      $("speichern").hidden = !(id && blatt);
+      try { localStorage.setItem(KEY, $("inp").value); } catch (e) {}
+    };
+    $("speichern").addEventListener("click", async () => {
+      const datei = `---\ntitel: ${JSON.stringify(song || id)}\nakkorde: |\n${blatt.split("\n").map((l) => (l ? "  " + l : "")).join("\n")}\n---\n`;
+      if (q.get("da") === "1") { // Datei gibt's schon: GitHub kann Bearbeiten nicht vorausfüllen
+        try { await navigator.clipboard.writeText(datei); } catch (e) {}
+        alert("Inhalt ist kopiert. Auf GitHub alles markieren, einfügen, dann „Commit changes“.");
+        window.open(`${repo}/edit/main/_pc/${id}.md`, "_blank", "noopener");
+      } else {
+        window.open(`${repo}/new/main/_pc?filename=${id}.md&value=${encodeURIComponent(datei)}`, "_blank", "noopener");
+      }
+    });
+    try { const s = localStorage.getItem(KEY); if (s) $("inp").value = s; } catch (e) {}
+    let t;
+    $("inp").addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 300); });
+    run();
   }
-
-  try { const s = localStorage.getItem(KEY); if (s) $("inp").value = s; } catch (e) {}
-  let t;
-  $("inp").addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 300); });
-  $("shape").addEventListener("change", run);
-  $("open").addEventListener("change", run);
-  $("clear").addEventListener("click", () => { $("inp").value = ""; run(); $("inp").focus(); });
-  $("copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Kopiert ✓"; } catch (e) { $("copy").textContent = "Geht nicht"; }
-    setTimeout(() => ($("copy").textContent = "Ergebnis kopieren"), 1600);
-  });
-  run();
 }

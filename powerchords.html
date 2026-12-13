@@ -7,45 +7,23 @@ permalink: /dev/powerchords/
 {% include head.html %}
 <meta name="robots" content="noindex">
 <title>Power Chords – Franky Four</title>
-<meta name="description" content="Akkord-Sheet einfügen, jeder Akkord wird zum Power Chord, mit Griffbild für die E-Gitarre.">
 </head>
 <body>
 {% include leiste.html %}
 <main class="pc">
   <section class="abschnitt">
-    <h1 class="headline"><small>Für die E-Gitarre</small>Power Chords</h1>
-    <p class="pc-song" id="song"></p>
+    <p class="label">Power Chords umwandeln</p>
+    <h1 class="pc-song" id="song">Power Chords</h1>
     <ol class="pc-schritte">
-      <li><a class="knopf" id="holen" href="#" target="_blank" rel="noopener">Akkorde holen</a> Akkorde öffnen und den ganzen Text kopieren.</li>
-      <li>Unten bei „Original“ einfügen. Jeder Akkord wird zu seinem Power Chord: Grundton plus Quinte, also <strong>X5</strong>.</li>
+      <li><a class="knopf" id="holen" href="#" target="_blank" rel="noopener">Akkorde holen</a> öffnen, ganzen Text kopieren.</li>
+      <li>Hier einfügen. Übrig bleiben nur Teile und Power Chords, kein Liedtext.</li>
+      <li><button class="knopf" id="speichern" type="button" hidden>Speichern</button> öffnet GitHub, dort „Commit changes“. Nach ca. 1 Minute hat der Song seine Seite.</li>
     </ol>
-    <div class="pc-leiste">
-      <select id="shape" aria-label="Griffform">
-        <option value="3">3 Saiten (mit Oktave)</option>
-        <option value="2">2 Saiten (Grundton + Quinte)</option>
-      </select>
-      <label class="pc-chk"><input type="checkbox" id="open" checked> Leersaiten erlauben</label>
-      <button id="copy" type="button">Ergebnis kopieren</button>
-      <button id="clear" type="button">Leeren</button>
-    </div>
-    <div class="pc-zwei">
-      <div><label for="inp" class="label">Original</label><textarea id="inp" spellcheck="false" placeholder="Akkord-Sheet hier einfügen …"></textarea></div>
-      <div><p class="label">Power Chords</p><pre id="out"></pre>
-        <p class="pc-key">Unter jedem Akkord steht der Grundton: <i class="gE">E·1</i> = tiefe E-Saite, 1. Bund · <i class="gA">A·3</i> = A-Saite, 3. Bund · ·0 = leer</p></div>
-    </div>
-
-    <h2 class="ideen-titel">Deine Griffe</h2>
-    <p id="sum" class="pc-sum"></p>
-    <p>Jeder Power Chord bekommt eine feste Lage, so gewählt, dass die Hand über den Song möglichst wenig wandert.</p>
-    <ul id="flow" class="pc-flow" aria-label="Ablauf der Griffe"></ul>
-    <div class="pc-griffe" id="list"></div>
-
-    <h2 class="ideen-titel">Gut zu wissen</h2>
-    <div class="pc-tipps">
-      <div><strong>Moll oder Dur? Egal.</strong>Power Chords haben keine Terz. Am und A sind beide A5, mit Verzerrung passt das fast immer.</div>
-      <div><strong>Slash-Akkorde</strong>G/B wird zu G5. Ist der Basslauf wichtig, spiel die Bassnote: B5.</div>
-      <div><strong>dim und Co.</strong>Klingt X5 bei verminderten Akkorden schief, spiel nur den Grundton.</div>
-    </div>
+    <label for="inp" class="label">Original</label>
+    <textarea id="inp" spellcheck="false" placeholder="Akkord-Sheet hier einfügen …"></textarea>
+    <p class="label">Vorschau · <span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
+    <ul id="legende" class="pc-legende" aria-label="Griffe"></ul>
+    <div id="blatt" class="pc-blatt"></div>
   </section>
 </main>
 <footer class="fuss"><a href="/impressum.html">Impressum</a></footer>

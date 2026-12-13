@@ -174,53 +174,28 @@ main > .block:first-child { margin-top: 36px; }
 .pick3 { left: 28%; top: 50%; transform: rotate(-4deg); }
 @media (hover: hover) { .produkt:hover .bild > * { translate: 0 -8px; } }
 
-/* Power-Chord-Seite */
-.pc-song { margin: 0 0 24px; font: 400 clamp(28px, 6vw, 48px)/1.05 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; color: var(--kirsche-hell); }
-.pc-song:empty { display: none; }
+/* Power-Chord-Seiten: Umwandeln und gespeicherte Songs */
+.pc .abschnitt { padding-top: 48px; }
+.pc .label { display: block; }
+.pc-song { margin: 0 0 24px; font: 400 clamp(32px, 7vw, 56px)/1.05 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; color: var(--kirsche-hell); overflow-wrap: anywhere; }
 .pc-schritte { max-width: 60ch; padding-left: 24px; }
 .pc-schritte li { margin-bottom: 12px; }
-.pc-schritte .knopf { margin: 0 12px 6px 0; }
-.pc-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0; }
-.pc-leiste select, .pc-leiste button { min-height: 48px; padding: 0 16px; font: 600 16px "Space Grotesk", sans-serif; color: var(--knochen); background: var(--teer); border: 2px solid var(--knochen); cursor: pointer; }
-.pc-chk { display: flex; align-items: center; gap: 8px; min-height: 48px; }
-.pc-chk input { width: 22px; height: 22px; accent-color: var(--kirsche); }
+.pc-schritte .knopf { margin: 0 8px 6px 0; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .pc :focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
-.pc .label { display: block; }
-.pc-zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-.pc textarea, .pc pre { font: 15px/1.45 ui-monospace, "Cascadia Mono", Menlo, monospace; }
-.pc textarea { display: block; width: 100%; min-height: 360px; padding: 12px; resize: vertical; color: var(--knochen); background: var(--fenster); border: 2px solid var(--rand); font-size: 16px; }
-#out { margin: 0; min-height: 360px; padding: 12px; overflow-x: auto; white-space: pre; background: var(--fenster); border: 2px solid var(--kirsche); }
-#out i, .pc-key i { font-style: normal; font-weight: 700; padding: 0 2px; }
-.gE { color: var(--teer); background: var(--kirsche); }
-.gA { color: var(--teer); background: var(--knochen); }
-.pc-key { font-size: 14px; color: var(--asche); }
-.pc-sum { font-weight: 700; }
-.pc-flow { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 0; }
-.pc-flow li { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px 10px; background: var(--fenster); border: 1px solid var(--rand); }
-.pc-flow b { font-size: 18px; }
-.pc-flow span { font-size: 12px; color: var(--kirsche-hell); }
-.pc-griffe { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.griff { padding: 16px; background: var(--fenster); border: 1px solid var(--rand); }
-.griff h3 { margin: 0; font: 400 32px/1 "Franky Block", "Space Grotesk", sans-serif; color: var(--kirsche); }
-.gross { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; }
-.gross strong { font-size: 26px; }
-.griff svg { display: block; width: 100%; height: auto; margin: 4px 0; }
-.griff svg text { font: 9px "Space Grotesk", sans-serif; fill: var(--asche); text-anchor: middle; }
-.griff .fr { stroke: var(--rand); stroke-width: 1.2; }
-.griff .nut { stroke: var(--knochen); stroke-width: 4; }
-.griff .st { stroke: var(--asche); }
-.griff .inl { fill: var(--rand); }
-.griff .rt { fill: var(--kirsche); }
-.griff .dt { fill: var(--knochen); }
-.griff .offen { fill: none; stroke: var(--kirsche); stroke-width: 2.5; }
-.wie { margin: 6px 0 0; font-size: 15px; }
-.grundton { color: var(--kirsche-hell); }
-.griff details { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--rand); }
-.griff summary { min-height: 32px; color: var(--asche); font-size: 14px; cursor: pointer; }
-.pc-tipps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.pc-tipps div { padding: 4px 12px; border-left: 4px solid var(--kirsche); color: var(--asche); font-size: 16px; }
-.pc-tipps strong { display: block; color: var(--knochen); }
-@media (max-width: 800px) { .pc-zwei { grid-template-columns: minmax(0, 1fr); } }
+.pc textarea { display: block; width: 100%; min-height: 200px; margin-bottom: 24px; padding: 12px; resize: vertical; font: 16px/1.45 ui-monospace, "Cascadia Mono", Menlo, monospace; color: var(--knochen); background: var(--fenster); border: 2px solid var(--rand); }
+.gE, .gA { padding: 0 6px; font-weight: 700; color: var(--teer); }
+.gE { background: var(--kirsche); }
+.gA { background: var(--knochen); }
+.pc-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 24px; padding: 12px 0; border-block: 1px solid var(--rand); font-size: 18px; color: var(--asche); }
+.pc-blatt h2 { margin: 24px 0 8px; font: 600 14px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asche); }
+.pc-blatt p { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; font-size: 26px; line-height: 1.3; }
+.pc-blatt span { color: var(--asche); }
+.pc-seite { padding-bottom: 50vh; } /* Platz, damit der Autoscroller die letzte Zeile nach oben holt */
+.pc-scroll { position: fixed; left: 50%; bottom: 16px; z-index: 10; display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--teer); border: 2px solid var(--kirsche); translate: -50% 0; }
+.pc-scroll button { min-width: 48px; min-height: 48px; padding: 0 12px; font: 700 18px "Space Grotesk", sans-serif; color: var(--knochen); background: var(--rauch); border: 0; cursor: pointer; }
+.pc-scroll #los { min-width: 140px; color: var(--teer); background: var(--kirsche); }
+.pc-scroll span { min-width: 40px; text-align: center; font-weight: 700; }
+.pc-scroll :focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 
 .fuss { padding-top: 72px; padding-bottom: 36px; font-size: 13px; }
 .fuss a { color: var(--asche); }
