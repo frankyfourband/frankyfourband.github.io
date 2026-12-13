@@ -12,13 +12,9 @@
     {% assign ak = include.song.akkorde | default: "" | strip %}{% assign pre = ak | slice: 0, 8 %}{% if pre != "https://" %}{% assign ak = "https://www.ultimate-guitar.com/search.php?search_type=title&value=" | append: qe %}{% endif %}
     <a href="{{ sp | escape }}" target="_blank" rel="noopener">Spotify</a>
     <a href="{{ ap | escape }}" target="_blank" rel="noopener">Apple Music</a>
-    {% if include.pc %}
     <span class="split">
       <a class="primaer" href="{{ ak | escape }}" target="_blank" rel="noopener">Akkorde</a>
-      <a class="power" href="/dev/powerchords/?song={{ qe }}&amp;ak={{ ak | url_encode }}" aria-label="Power Chords">Power</a>
+      <a class="power" href="/powerchords/?song={{ qe }}&amp;ak={{ ak | url_encode }}" aria-label="Power Chords">Power</a>
     </span>
-    {% else %}
-    <a class="primaer" href="{{ ak | escape }}" target="_blank" rel="noopener">Akkorde</a>
-    {% endif %}
   </div>
 </li>
