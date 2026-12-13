@@ -3,7 +3,7 @@
 
 :root {
   --teer: #141214; --fenster: #1E1218; --rauch: #2A2428; --rand: #3A3236;
-  --kirsche: #E8457E; --kirsche-hell: #F27BA4; --knochen: #ECE5D8; --asche: #A69DA3;
+  --kirsche: #FF7A93; --kirsche-hell: #FFA3B4; --kirsche-dunkel: #A83E54; --knochen: #ECE5D8; --asche: #A69DA3;
 }
 
 * { box-sizing: border-box; border-radius: 0; }
@@ -56,17 +56,17 @@ html.gescrollt .blueten { display: none; }
 .blueten i:nth-child(1) { left: 6%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 22s, 5s; animation-delay: -3s, -0.7s; }
 .blueten i:nth-child(2) { left: 14%; width: 15px; height: 15px; background: var(--kirsche); animation-duration: 26s, 6s; animation-delay: -15s, -1.4s; }
 .blueten i:nth-child(3) { left: 23%; width: 10px; height: 10px; background: var(--kirsche-hell); animation-duration: 19s, 7s; animation-delay: -9s, -2.1s; }
-.blueten i:nth-child(4) { left: 31%; width: 20px; height: 20px; background: #B8325F; animation-duration: 28s, 4s; animation-delay: -21s, -2.8s; }
+.blueten i:nth-child(4) { left: 31%; width: 20px; height: 20px; background: var(--kirsche-dunkel); animation-duration: 28s, 4s; animation-delay: -21s, -2.8s; }
 .blueten i:nth-child(5) { left: 40%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 24s, 5s; animation-delay: -5s, -3.5s; }
 .blueten i:nth-child(6) { left: 47%; width: 15px; height: 15px; background: var(--kirsche-hell); animation-duration: 21s, 6s; animation-delay: -17s, -4.2s; }
 .blueten i:nth-child(7) { left: 55%; width: 10px; height: 10px; background: var(--kirsche); animation-duration: 27s, 7s; animation-delay: -11s, -4.9s; }
 .blueten i:nth-child(8) { left: 63%; width: 15px; height: 15px; background: var(--knochen); animation-duration: 23s, 4s; animation-delay: -1s, -5.6s; }
-.blueten i:nth-child(9) { left: 70%; width: 10px; height: 10px; background: #B8325F; animation-duration: 20s, 5s; animation-delay: -13s, -6.3s; }
+.blueten i:nth-child(9) { left: 70%; width: 10px; height: 10px; background: var(--kirsche-dunkel); animation-duration: 20s, 5s; animation-delay: -13s, -6.3s; }
 .blueten i:nth-child(10) { left: 77%; width: 20px; height: 20px; background: var(--kirsche-hell); animation-duration: 25s, 6s; animation-delay: -7s, -7.0s; }
 .blueten i:nth-child(11) { left: 84%; width: 10px; height: 10px; background: var(--kirsche); animation-duration: 22s, 7s; animation-delay: -19s, -7.7s; }
 .blueten i:nth-child(12) { left: 91%; width: 15px; height: 15px; background: var(--knochen); animation-duration: 27s, 4s; animation-delay: -24s, -8.4s; }
 .blueten i:nth-child(13) { left: 18%; width: 10px; height: 10px; background: var(--knochen); animation-duration: 30s, 5s; animation-delay: -27s, -9.1s; }
-.blueten i:nth-child(14) { left: 66%; width: 10px; height: 10px; background: #B8325F; animation-duration: 29s, 6s; animation-delay: -4s, -9.8s; }
+.blueten i:nth-child(14) { left: 66%; width: 10px; height: 10px; background: var(--kirsche-dunkel); animation-duration: 29s, 6s; animation-delay: -4s, -9.8s; }
 @keyframes fallen { to { transform: translateY(calc(100svh + 48px)) rotate(180deg); } }
 @keyframes pendeln { from { translate: -18px 0; } to { translate: 18px 0; } }
 
@@ -74,7 +74,7 @@ html.gescrollt .blueten { display: none; }
 .abschnitt { padding: 112px 0 40px; scroll-margin-top: 84px; }
 .headline { position: relative; margin: 0 0 36px; padding-bottom: 24px; font: 400 clamp(40px, 10.5vw, 112px)/.95 "Franky Block", "Space Grotesk", sans-serif; text-transform: uppercase; transform: rotate(-3deg); transform-origin: left bottom; overflow-wrap: anywhere; }
 .headline small { display: block; margin-bottom: 6px; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; color: var(--kirsche); }
-.headline::after { content: ""; position: absolute; left: 0; bottom: 0; width: 168px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='12'%3E%3Crect width='72' height='12' fill='%23E8457E'/%3E%3Crect x='84' width='12' height='12' fill='%23E8457E'/%3E%3Crect x='120' width='12' height='12' fill='%23ECE5D8'/%3E%3Crect x='156' width='12' height='12' fill='%23E8457E'/%3E%3C/svg%3E"); }
+.headline::after { content: ""; position: absolute; left: 0; bottom: 0; width: 168px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='12'%3E%3Crect width='72' height='12' fill='%23FF7A93'/%3E%3Crect x='84' width='12' height='12' fill='%23FF7A93'/%3E%3Crect x='120' width='12' height='12' fill='%23ECE5D8'/%3E%3Crect x='156' width='12' height='12' fill='%23FF7A93'/%3E%3C/svg%3E"); }
 .abschnitt > p, .wir p, .podcast p { max-width: 60ch; }
 
 html.js .abschnitt { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease; }
@@ -121,7 +121,7 @@ main > .block:first-child { margin-top: 36px; }
 .split { position: relative; min-height: 48px; }
 .knoepfe .split a { position: absolute; inset: 0; min-height: 0; border: 0; display: flex; align-items: center; padding: 0 10px; font-size: 15px; }
 .split .primaer { clip-path: polygon(0 0, 64% 0, 50% 100%, 0 100%); }
-.knoepfe .split a.power { justify-content: flex-end; clip-path: polygon(calc(64% + 4px) 0, 100% 0, 100% 100%, calc(50% + 4px) 100%); background: #B8325F; color: var(--knochen); }
+.knoepfe .split a.power { justify-content: flex-end; clip-path: polygon(calc(64% + 4px) 0, 100% 0, 100% 100%, calc(50% + 4px) 100%); background: var(--kirsche-dunkel); color: var(--knochen); }
 @media (hover: hover) { .knoepfe .split a.power:hover { background: var(--kirsche-hell); color: var(--teer); } }
 .split:has(:focus-visible) { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 .ideen .split { min-height: 44px; }
