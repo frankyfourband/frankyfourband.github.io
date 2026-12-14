@@ -183,6 +183,11 @@ main > .block:first-child { margin-top: 36px; }
 .gE, .gA { padding: 0 6px; font-weight: 700; color: var(--teer); }
 .gE { background: var(--kirsche); }
 .gA { background: var(--knochen); }
+.pc-modus { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.pc-modus button { display: flex; flex-direction: column; align-items: flex-start; min-height: 48px; padding: 6px 12px; font: 700 16px "Space Grotesk", sans-serif; color: var(--knochen); background: var(--rauch); border: 0; cursor: pointer; }
+.pc-modus small { font-weight: 400; font-size: 13px; color: var(--asche); }
+.pc-modus button[aria-pressed="true"] { color: var(--teer); background: var(--knochen); }
+.pc-modus button[aria-pressed="true"] small { color: var(--teer); }
 .pc-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 24px; padding: 12px 0; border-block: 1px solid var(--rand); font-size: 18px; color: var(--asche); }
 .pc-blatt h2 { margin: 28px 0 8px; font: 600 14px/1 "Space Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--asche); }
 .pc-blatt p { margin: 0 0 14px; font-size: 20px; line-height: 1.3; }

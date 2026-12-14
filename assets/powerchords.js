@@ -47,9 +47,11 @@ function parse(text) {
   flush();
   return S.filter((x, i) => i || x.rows.some((r) => r.akk.length));
 }
-function cands(r) {
+// Griffweisen: beide Saiten, nur E, nur A, Drop D (tiefe Saite auf D, Ein-Finger-Griff)
+const MODI = { EA: ["E", "A"], E: ["E"], A: ["A"], D: ["D"] };
+function cands(r, modus = "EA") {
   const out = [];
-  for (const s of ["E", "A"]) {
+  for (const s of MODI[modus]) {
     const f = fretOn(r, s);
     if (f === 0) out.push({ s, f: 0 }, { s, f: 12 }); else out.push({ s, f });
   }
@@ -59,9 +61,9 @@ const pos = (g) => (g.f === 0 ? 1 : g.f); // Leersaite ≈ 1. Lage
 const cost = (a, b) => Math.abs(pos(a) - pos(b)) + (a.s !== b.s ? 0.4 : 0);
 const high = (g) => (g.f > 9 ? (g.f - 9) * 0.6 : 0) + pos(g) * 0.01; // hohe Lagen meiden, bei Gleichstand die tiefere
 // eine feste Lage pro Grundton, Summe der Handwege über den Song minimal
-function optimise(seq) {
+function optimise(seq, modus = "EA") {
   const uniq = [...new Set(seq)];
-  const C = uniq.map(cands);
+  const C = uniq.map((r) => cands(r, modus));
   const idx = seq.map((c) => uniq.indexOf(c));
   const score = (pick) => {
     let t = 0;
@@ -97,14 +99,17 @@ function optimise(seq) {
   uniq.forEach((c, j) => (res[c] = C[j][pick[j]]));
   return res;
 }
+// Handweg in Bünden über den ganzen Song (zum Vergleich der Griffweisen)
+const weg = (seq, res) => seq.reduce((t, r, i) => t + (i ? Math.abs(pos(res[r]) - pos(res[seq[i - 1]])) : 0), 0);
 // Sheet → HTML: Akkorde über dem Text wie bei Ultimate Guitar. Die Textzeile wird an den Akkordspalten
 // geteilt, jedes Stück steht unter seinem Akkord; so überlappt nichts und die Zeile darf umbrechen.
-function render(original) {
+function render(original, modus = "EA") {
   const teile = parse(original);
   const seq = teile.flatMap((x) => x.rows.flatMap((r) => r.akk.filter((k) => k.c).map((k) => k.t)));
-  if (!seq.length) return { legende: "", blatt: "", text: false };
-  const res = optimise(seq);
-  const chip = (r, bund) => `<b class="${res[r].s === "E" ? "gE" : "gA"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
+  if (!seq.length) return { legende: "", blatt: "", text: false, wege: null };
+  const res = optimise(seq, modus);
+  const wege = Object.fromEntries(Object.keys(MODI).map((m) => [m, weg(seq, m === modus ? res : optimise(seq, m))]));
+  const chip = (r, bund) => `<b class="${res[r].s === "A" ? "gA" : "gE"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
   const top = (k) => (k.c ? chip(k.t, true) : `<span class="x">${esc(k.t)}</span>`);
   const seg = (k, w) => `<span class="s"><span class="k">${k}</span><span class="w">${esc(w)}</span></span>`;
   const reihe = ({ akk, text }) => {
@@ -118,6 +123,7 @@ function render(original) {
     legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
     blatt: teile.map((x) => `<section class="teil">${x.name ? `<h2>${esc(x.name)}</h2>` : ""}${x.rows.map(reihe).join("")}</section>`).join(""),
     text: teile.some((x) => x.rows.some((r) => r.text.trim())),
+    wege,
   };
 }
 
@@ -136,14 +142,24 @@ if (typeof module !== "undefined") {
   else $("holen").hidden = true;
 
   let textAn = hol("pc-text") !== "aus";
+  let modus = hol("pc-modus") || "EA";
+  const modusKnoepfe = [...document.querySelectorAll(".pc-modus button")];
+  if (!modusKnoepfe.some((b) => b.dataset.m === modus)) modus = "EA";
   const zeichnen = () => {
-    const r = render($("inp").value);
+    const r = render($("inp").value, modus);
+    $("modus").hidden = !r.wege;
+    const min = r.wege && Math.min(...Object.values(r.wege));
+    for (const b of modusKnoepfe) {
+      b.setAttribute("aria-pressed", String(b.dataset.m === modus));
+      if (r.wege) b.querySelector("small").textContent = `${r.wege[b.dataset.m]} Bünde${r.wege[b.dataset.m] === min ? " ★" : ""}`;
+    }
     $("legende").innerHTML = r.legende;
     $("blatt").innerHTML = r.blatt;
     $("blatt").classList.toggle("ohne-text", !textAn);
     $("textknopf").hidden = !r.text;
     $("textknopf").setAttribute("aria-pressed", String(textAn));
   };
+  for (const b of modusKnoepfe) b.addEventListener("click", () => { modus = b.dataset.m; merk("pc-modus", modus); zeichnen(); });
   $("textknopf").addEventListener("click", () => { textAn = !textAn; merk("pc-text", textAn ? "an" : "aus"); zeichnen(); });
   $("inp").value = hol(KEY) || $("inp").value;
   let t;

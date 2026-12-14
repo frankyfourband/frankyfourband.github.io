@@ -40,5 +40,16 @@ test("render: Akkord über seinem Textstück, Bund am Akkord, escaped", () => {
   assert.match(m.blatt, /<p class="z"><span class="s"><span class="k"><b class="gA">A<small>0<\/small><\/b><\/span><span class="w">Ich &lt;la<\/span><\/span><span class="s"><span class="k"><b class="gE">F<small>1<\/small><\/b><\/span><span class="w">uf&gt; weiter<\/span><\/span><\/p><p class="t">nur Text<\/p>/);
   const vorne = render("    C\nHallo du");
   assert.match(vorne.blatt, /<span class="s"><span class="k"><\/span><span class="w">Hall<\/span><\/span><span class="s"><span class="k"><b class="gA">C<small>3<\/small><\/b><\/span><span class="w">o du<\/span>/);
-  assert.deepEqual(render(""), { legende: "", blatt: "", text: false });
+  assert.deepEqual(render(""), { legende: "", blatt: "", text: false, wege: null });
+});
+
+test("Griffweisen: nur E/A/Drop D bleiben auf ihrer Saite, Handweg wird verglichen", () => {
+  const seq = ["A", "F", "C", "G"];
+  for (const m of ["E", "A", "D"]) assert.ok(Object.values(optimise(seq, m)).every((g) => g.s === m), m);
+  assert.deepEqual(optimise(["D", "A"], "D"), { D: { s: "D", f: 0 }, A: { s: "D", f: 7 } });
+  const r = render("A F C G", "D");
+  assert.deepEqual(Object.keys(r.wege), ["EA", "E", "A", "D"]);
+  assert.ok(r.wege.EA <= r.wege.E && r.wege.EA <= r.wege.A, JSON.stringify(r.wege));
+  assert.match(r.legende, /<li><b class="gE">A<\/b> D·7<\/li>/);
+  assert.equal(render("").wege, null);
 });
