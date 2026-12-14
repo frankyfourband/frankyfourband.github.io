@@ -148,6 +148,7 @@ if (typeof module !== "undefined") {
   const zeichnen = () => {
     const r = render($("inp").value, modus);
     $("modus").hidden = !r.wege;
+    $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D)' : modus === "E" ? '<span class="gE">E</span>-Saite' : modus === "A" ? '<span class="gA">A</span>-Saite' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite';
     const min = r.wege && Math.min(...Object.values(r.wege));
     for (const b of modusKnoepfe) {
       b.setAttribute("aria-pressed", String(b.dataset.m === modus));
