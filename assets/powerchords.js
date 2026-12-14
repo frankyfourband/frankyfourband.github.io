@@ -18,7 +18,7 @@ function pc(tok) {
 }
 const chords = (l) => l.trim().split(/\s+/).map((t) => pc(t) || t).join(" ");
 // Zeile → Tokens mit Spalte: {col, t: Grundton oder Original, c: ist Akkord}
-const ohneKlammer = (x) => x.replace(/^\((.*)\)$/, "$1");
+const ohneKlammer = (x) => x.replace(/^\(/, "").replace(/\)$/, ""); // auch „(Am   G)“ über mehrere Akkorde
 const toks = (line) => [...line.matchAll(/\S+/g)].map((m) => ({ col: m.index, t: pc(m[0]) || m[0], c: !!pc(m[0]), o: ohneKlammer(m[0]) }));
 const akk = typeof module !== "undefined" ? require("./akkorde.js") : { kapo }; // im Browser global aus akkorde.js
 // Sheet → Teile [{name, rows: [{akk: Tokens, text}]}]; Akkordzeile + folgende Textzeile werden eine Reihe.

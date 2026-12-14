@@ -196,7 +196,7 @@ main > .block:first-child { margin-top: 36px; }
 .pc-griffe { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 24px; padding-bottom: 4px; }
 .pc-griffe:empty, .pc-legende:empty { display: none; }
 .karte { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; font-size: calc(16px * var(--pc-akk, 1)); color: var(--knochen); background: var(--rauch); }
-.karte .griffbild { width: calc(84px * var(--pc-akk, 1)); height: auto; }
+.karte .griffbild { width: calc(92px * var(--pc-akk, 1)); height: auto; }
 .griffbild text { stroke: none; font-family: "Space Grotesk", sans-serif; }
 .griffbild .punkt { fill: var(--kirsche); stroke: none; }
 .karte .var { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--asche); }

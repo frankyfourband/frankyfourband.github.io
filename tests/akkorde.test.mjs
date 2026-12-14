@@ -37,3 +37,8 @@ test("griffe: mehrere Varianten, Enharmonik, Slash, Näherung, unbekannt", () =>
 test("svg zeichnet ein Griffbild", () => {
   assert.match(svg(griffe(db, "F").pos[0]), /^<svg[^>]*>[\s\S]*<\/svg>$/);
 });
+
+test("svg: zweistellige Bundzahl ragt nicht ins Griffbild", () => {
+  const t = /<text x="([\d.]+)"[^>]*text-anchor="end"[^>]*>12<\/text>/.exec(svg({ f: [1, 3, 3, 2, 1, 1], g: [], b: 12, r: [1] }));
+  assert.ok(t && +t[1] <= 13, "Bundzahl rechtsbündig vor den Punkten der tiefen E-Saite (ab x=15)");
+});

@@ -73,3 +73,7 @@ test("render mit Kapo: Griffnamen wandern, Schreibweise folgt dem Sheet", () => 
   assert.deepEqual(render("Eb C", "EA", "akkorde", 2).namen, ["Db", "Bb"]);
   assert.deepEqual(render("E C", "EA", "akkorde", 2).namen, ["D", "A#"]);
 });
+
+test("Klammern über mehrere Akkorde: Kapo verschiebt alle, Klammer stört nicht", () => {
+  assert.deepEqual(render("(Am   G)  C/G", "EA", "akkorde", 2).namen, ["Gm", "F", "A#/F"]);
+});

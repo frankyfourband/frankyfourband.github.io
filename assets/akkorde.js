@@ -51,11 +51,11 @@ function griffe(db, name) {
 
 // Griffbild: 6 Saiten (tief links), 5 Bünde; f relativ zu b (Bund 1 = b)
 function svg(p) {
-  const x = (s) => 12 + s * 12, y = (f) => 18 + f * 16;
+  const x = (s) => 20 + s * 12, y = (f) => 18 + f * 16;
   const teile = [];
   for (let s = 0; s < 6; s++) teile.push(`<line x1="${x(s)}" y1="${y(0)}" x2="${x(s)}" y2="${y(5)}"/>`);
   for (let f = 0; f <= 5; f++) teile.push(`<line x1="${x(0)}" y1="${y(f)}" x2="${x(5)}" y2="${y(f)}"${f === 0 && p.b === 1 ? ' stroke-width="3"' : ""}/>`);
-  if (p.b > 1) teile.push(`<text x="2" y="${y(0) + 12}" font-size="9">${p.b}</text>`);
+  if (p.b > 1) teile.push(`<text x="12" y="${y(0) + 12}" font-size="9" text-anchor="end">${p.b}</text>`);
   for (const r of p.r) {
     const auf = p.f.map((f, s) => (f === r ? s : -1)).filter((s) => s >= 0);
     teile.push(`<rect class="punkt" x="${x(auf[0]) - 5}" y="${y(r) - 13}" width="${x(auf[auf.length - 1]) - x(auf[0]) + 10}" height="10" rx="5"/>`);
@@ -65,7 +65,7 @@ function svg(p) {
     else if (f === 0) teile.push(`<circle cx="${x(s)}" cy="9" r="3.5" fill="none"/>`);
     else if (!p.r.includes(f)) teile.push(`<circle class="punkt" cx="${x(s)}" cy="${y(f) - 8}" r="5"/>`);
   });
-  return `<svg class="griffbild" viewBox="0 0 84 102" width="84" height="102" role="img" aria-label="Griffbild" stroke="currentColor" fill="currentColor">${teile.join("")}</svg>`;
+  return `<svg class="griffbild" viewBox="0 0 92 102" width="92" height="102" role="img" aria-label="Griffbild" stroke="currentColor" fill="currentColor">${teile.join("")}</svg>`;
 }
 
 if (typeof module !== "undefined") module.exports = { zerlege, kapo, griffe, svg };
