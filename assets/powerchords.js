@@ -240,6 +240,13 @@ if (typeof module !== "undefined") {
   };
   $("griffe").addEventListener("click", blaettern);
   $("zeige").addEventListener("click", blaettern);
+  const hellAnzeigen = () => {
+    const an = document.documentElement.classList.contains("hell");
+    $("hell").setAttribute("aria-pressed", String(an));
+    $("hell").textContent = an ? "☾ Dunkel" : "☀ Hell";
+  };
+  $("hell").addEventListener("click", () => { merk("pc-hell", document.documentElement.classList.toggle("hell") ? "an" : "aus"); hellAnzeigen(); });
+  hellAnzeigen();
   $("textknopf").addEventListener("click", () => { textAn = !textAn; merk("pc-text", textAn ? "an" : "aus"); zeichnen(); });
   $("inp").value = hol(KEY) || $("inp").value;
   let t;

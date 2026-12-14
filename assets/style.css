@@ -190,8 +190,17 @@ main > .block:first-child { margin-top: 36px; }
 .pc-modus button[aria-pressed="true"] { color: var(--teer); background: var(--knochen); }
 .pc-modus button[aria-pressed="true"] small { color: var(--teer); }
 .pc [hidden], .pc-zeige[hidden] { display: none !important; } /* display:flex würde hidden sonst überstimmen */
+/* Hell-Modus der Akkord-Seite: Farben nur im Seiteninhalt tauschen, Kopfleiste bleibt dunkel (Schriftzug ist hell) */
+html.hell { background: #F7F3EC; }
+.hell .pc, .hell .pc-scroll, .hell .pc-zeige, .hell .fuss {
+  --teer: #F7F3EC; --fenster: #FFFFFF; --rauch: #E9E2D8; --rand: #CDC3B8;
+  --knochen: #1A1619; --asche: #5F565B; --kirsche: #F2577A; --kirsche-hell: #B02447; --kirsche-dunkel: #A83E54;
+  color: var(--knochen);
+}
+.hell .gE, .hell .pc-scroll #los { color: #1A1619; } /* dunkle Schrift auf Kirsche */
 .pc-regler { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 16px; color: var(--asche); }
 .pc-regler button { min-width: 44px; min-height: 44px; margin-left: 4px; font: 700 18px "Space Grotesk", sans-serif; color: var(--knochen); background: var(--rauch); border: 0; cursor: pointer; }
+.pc-regler #hell { min-width: 0; margin: 0; padding: 0 14px; font-size: 16px; }
 .pc-regler b { display: inline-block; min-width: 2ch; margin-left: 4px; text-align: center; color: var(--knochen); }
 .pc-griffe { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 24px; padding-bottom: 4px; }
 .pc-griffe:empty, .pc-legende:empty { display: none; }

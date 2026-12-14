@@ -6,6 +6,7 @@ permalink: /chords/
 <head>
 {% include head.html %}
 <meta name="robots" content="noindex">
+<script>try { if (localStorage.getItem("pc-hell") === "an") document.documentElement.classList.add("hell"); } catch (e) {}</script><!-- vor dem ersten Zeichnen, sonst blitzt es dunkel -->
 <title>Akkorde – Franky Four</title>
 </head>
 <body>
@@ -22,6 +23,7 @@ permalink: /chords/
       <button type="button" data-art="power">Power Chords</button>
     </div>
     <div class="pc-regler">
+      <button type="button" id="hell" aria-pressed="false">☀ Hell</button>
       <span id="kapo" role="group" aria-label="Kapo">Kapo <button type="button" data-k="-1" aria-label="Kapo tiefer">−</button><b id="kapowert">0</b><button type="button" data-k="1" aria-label="Kapo höher">+</button></span>
     </div>
     <p class="label" id="saiten"><span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
