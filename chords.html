@@ -1,0 +1,54 @@
+---
+permalink: /chords/
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>Akkorde – Franky Four</title>
+</head>
+<body>
+{% include leiste.html %}
+<main class="pc">
+  <section class="abschnitt">
+    <p class="label" id="kopf">Akkorde</p>
+    <h1 class="pc-song" id="song">Akkorde</h1>
+    <p><a class="knopf" id="holen" href="#" target="_blank" rel="noopener">Akkorde holen</a></p>
+    <label for="inp" class="label">Ganzes Akkord-Sheet hier einfügen. Es bleibt nur auf diesem Gerät.</label>
+    <textarea id="inp" spellcheck="false" placeholder="Akkord-Sheet hier einfügen …"></textarea>
+    <div id="art" class="pc-modus" role="group" aria-label="Darstellung">
+      <button type="button" data-art="akkorde">Akkorde</button>
+      <button type="button" data-art="power">Power Chords</button>
+    </div>
+    <div class="pc-regler">
+      <span id="kapo" role="group" aria-label="Kapo">Kapo <button type="button" data-k="-1" aria-label="Kapo tiefer">−</button><b id="kapowert">0</b><button type="button" data-k="1" aria-label="Kapo höher">+</button></span>
+      <span role="group" aria-label="Textgröße">Text <button type="button" data-g="text" data-d="-1" aria-label="Text kleiner">−</button><button type="button" data-g="text" data-d="1" aria-label="Text größer">+</button></span>
+      <span role="group" aria-label="Akkordgröße">Akkorde <button type="button" data-g="akk" data-d="-1" aria-label="Akkorde kleiner">−</button><button type="button" data-g="akk" data-d="1" aria-label="Akkorde größer">+</button></span>
+    </div>
+    <p class="label" id="saiten"><span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
+    <div id="modus" class="pc-modus" role="group" aria-label="Griffweise (Zahl = Handweg über den Song, ★ = am wenigsten)" hidden>
+      <button type="button" data-m="EA">E + A<small></small></button>
+      <button type="button" data-m="E">Nur E<small></small></button>
+      <button type="button" data-m="A">Nur A<small></small></button>
+      <button type="button" data-m="D">Drop D<small></small></button>
+    </div>
+    <ul id="legende" class="pc-legende" aria-label="Griffe"></ul>
+    <div id="griffe" class="pc-griffe" aria-label="Griffbilder"></div>
+    <p class="label" id="kapohinweis" hidden></p>
+    <div id="blatt" class="pc-blatt"></div>
+  </section>
+</main>
+<div id="zeige" class="pc-zeige" hidden></div>
+<div class="pc-scroll">
+  <button id="los" type="button">▶ Scrollen</button>
+  <button id="langsamer" type="button" aria-label="Langsamer">−</button>
+  <span id="tempo" aria-label="Tempo">20</span>
+  <button id="schneller" type="button" aria-label="Schneller">+</button>
+  <button id="textknopf" type="button" aria-pressed="true" hidden>Text</button>
+</div>
+<footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
+<script src="/assets/akkorde.js"></script>
+<script src="/assets/powerchords.js"></script>
+</body>
+</html>

@@ -155,17 +155,49 @@ if (typeof module !== "undefined") {
   const song = (q.get("song") || "").slice(0, 120);
   const ak = q.get("ak") || "";
   const KEY = "pc:" + song; // eingefügtes Sheet bleibt nur auf diesem Gerät
-  if (song) { $("song").textContent = song; document.title = `${song} – Power Chords – Franky Four`; }
+  if (song) { $("song").textContent = song; document.title = `${song} – Akkorde – Franky Four`; }
   if (ak.startsWith("https://")) $("holen").href = ak; // nur echte Links, kein javascript:
   else $("holen").hidden = true;
 
   let textAn = hol("pc-text") !== "aus";
   let modus = hol("pc-modus") || "EA";
-  const modusKnoepfe = [...document.querySelectorAll(".pc-modus button")];
+  const modusKnoepfe = [...document.querySelectorAll("#modus button")];
   if (!modusKnoepfe.some((b) => b.dataset.m === modus)) modus = "EA";
+  let art = hol("pc-art") === "power" ? "power" : "akkorde";
+  const KAPO = "pc-kapo:" + song;
+  let kapoN = Math.min(12, Math.max(0, Math.round(+hol(KAPO) || 0)));
+  const gr = { text: +hol("pc-text-gr") || 1, akk: +hol("pc-akk-gr") || 1 };
+  let db = null, laedt = false, r = null;
+  const ladeGriffe = () => { // Tabelle erst laden, wenn der Akkorde-Modus gebraucht wird
+    if (db || laedt) return;
+    laedt = true;
+    fetch("/assets/griffe.json").then((x) => x.json()).then((d) => { db = d; zeichnen(); }).catch(() => {}).finally(() => (laedt = false));
+  };
+  const variante = (name, n) => Math.min(n - 1, Math.max(0, +hol("pc-griff:" + name) || 0));
+  const karte = (name) => {
+    const g = griffe(db, name);
+    if (!g.pos.length) return `<div class="karte" data-a="${esc(name)}"><b>${esc(name)}</b></div>`;
+    const i = variante(name, g.pos.length);
+    return `<div class="karte" data-a="${esc(name)}"><b>${esc(name)}${g.ca ? ' <span title="ähnlicher Griff">≈</span>' : ""}</b>${svg(g.pos[i])}` +
+      (g.pos.length > 1 ? `<span class="var"><button type="button" data-v="-1" aria-label="Vorige Variante von ${esc(name)}">‹</button>${i + 1}/${g.pos.length}<button type="button" data-v="1" aria-label="Nächste Variante von ${esc(name)}">›</button></span>` : "") + "</div>";
+  };
+  let gezeigt = null; // Akkord im Einblend-Feld
+  const zeige = () => {
+    $("zeige").hidden = !gezeigt || !db || art !== "akkorde";
+    if (!$("zeige").hidden) $("zeige").innerHTML = karte(gezeigt) + '<button type="button" class="zu" aria-label="Griffbild schließen">✕</button>';
+  };
   const zeichnen = () => {
-    const r = render($("inp").value, modus);
+    if (art === "akkorde") ladeGriffe();
+    r = render($("inp").value, modus, art, art === "akkorde" ? kapoN : 0);
+    const power = art === "power";
+    for (const b of document.querySelectorAll("#art button")) b.setAttribute("aria-pressed", String(b.dataset.art === art));
+    $("kopf").textContent = power ? "Power Chords" : "Akkorde";
     $("modus").hidden = !r.wege;
+    $("saiten").hidden = !power;
+    $("kapo").hidden = power;
+    $("kapowert").textContent = kapoN;
+    $("kapohinweis").hidden = power || !kapoN;
+    $("kapohinweis").textContent = `Kapo ${kapoN}. Bund`;
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D)' : modus === "E" ? '<span class="gE">E</span>-Saite' : modus === "A" ? '<span class="gA">A</span>-Saite' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite';
     const min = r.wege && Math.min(...Object.values(r.wege));
     for (const b of modusKnoepfe) {
@@ -173,12 +205,41 @@ if (typeof module !== "undefined") {
       if (r.wege) b.querySelector("small").textContent = `${r.wege[b.dataset.m]} Bünde${r.wege[b.dataset.m] === min ? " ★" : ""}`;
     }
     $("legende").innerHTML = r.legende;
+    $("griffe").innerHTML = db && !power ? r.namen.map(karte).join("") : "";
     $("blatt").innerHTML = r.blatt;
     $("blatt").classList.toggle("ohne-text", !textAn);
+    for (const el of [$("blatt"), $("griffe"), $("zeige")]) { el.style.setProperty("--pc-text", gr.text); el.style.setProperty("--pc-akk", gr.akk); }
     $("textknopf").hidden = !r.text;
     $("textknopf").setAttribute("aria-pressed", String(textAn));
+    if (gezeigt && !r.namen.includes(gezeigt)) gezeigt = null;
+    zeige();
   };
   for (const b of modusKnoepfe) b.addEventListener("click", () => { modus = b.dataset.m; merk("pc-modus", modus); zeichnen(); });
+  for (const b of document.querySelectorAll("#art button")) b.addEventListener("click", () => { art = b.dataset.art; merk("pc-art", art); zeichnen(); });
+  for (const b of document.querySelectorAll("#kapo button")) b.addEventListener("click", () => { kapoN = Math.min(12, Math.max(0, kapoN + +b.dataset.k)); merk(KAPO, kapoN); gezeigt = null; zeichnen(); });
+  for (const b of document.querySelectorAll("[data-g]")) b.addEventListener("click", () => {
+    const k = b.dataset.g;
+    gr[k] = Math.round(Math.min(2, Math.max(0.7, gr[k] + 0.1 * b.dataset.d)) * 10) / 10;
+    merk(k === "text" ? "pc-text-gr" : "pc-akk-gr", gr[k]);
+    zeichnen();
+  });
+  $("blatt").addEventListener("click", (e) => { // Tippen auf einen Akkord zeigt den Griff
+    const a = e.target.closest(".akk");
+    if (!a) return;
+    gezeigt = gezeigt === a.dataset.a ? null : a.dataset.a;
+    zeige();
+  });
+  const blaettern = (e) => { // Varianten in Leiste und Einblendung
+    if (e.target.closest(".zu")) { gezeigt = null; return zeige(); }
+    const v = e.target.closest("[data-v]");
+    if (!v) return;
+    const name = v.closest(".karte").dataset.a;
+    const n = griffe(db, name).pos.length;
+    merk("pc-griff:" + name, (variante(name, n) + +v.dataset.v + n) % n);
+    zeichnen();
+  };
+  $("griffe").addEventListener("click", blaettern);
+  $("zeige").addEventListener("click", blaettern);
   $("textknopf").addEventListener("click", () => { textAn = !textAn; merk("pc-text", textAn ? "an" : "aus"); zeichnen(); });
   $("inp").value = hol(KEY) || $("inp").value;
   let t;
