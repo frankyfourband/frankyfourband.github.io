@@ -18,7 +18,9 @@ function pc(tok) {
 }
 const chords = (l) => l.trim().split(/\s+/).map((t) => pc(t) || t).join(" ");
 // Zeile → Tokens mit Spalte: {col, t: Grundton oder Original, c: ist Akkord}
-const toks = (line) => [...line.matchAll(/\S+/g)].map((m) => ({ col: m.index, t: pc(m[0]) || m[0], c: !!pc(m[0]) }));
+const ohneKlammer = (x) => x.replace(/^\((.*)\)$/, "$1");
+const toks = (line) => [...line.matchAll(/\S+/g)].map((m) => ({ col: m.index, t: pc(m[0]) || m[0], c: !!pc(m[0]), o: ohneKlammer(m[0]) }));
+const akk = typeof module !== "undefined" ? require("./akkorde.js") : { kapo }; // im Browser global aus akkorde.js
 // Sheet → Teile [{name, rows: [{akk: Tokens, text}]}]; Akkordzeile + folgende Textzeile werden eine Reihe.
 // Tabs und Kopf ohne Akkorde fallen weg.
 function parse(text) {
@@ -38,7 +40,7 @@ function parse(text) {
     const akk = [];
     for (const m of r.split(/(\[[^\]\s]+\])/)) { // ChordPro: [Am] mitten im Text
       const c = /^\[(.+)\]$/.exec(m);
-      if (c && pc(c[1])) akk.push({ col: t.length, t: pc(c[1]), c: true }); else t += m;
+      if (c && pc(c[1])) akk.push({ col: t.length, t: pc(c[1]), c: true, o: ohneKlammer(c[1]) }); else t += m;
     }
     if (akk.length) flush();
     rows().push({ akk: akk.length ? akk : wait || [], text: t });
@@ -103,14 +105,19 @@ function optimise(seq, modus = "EA") {
 const weg = (seq, res) => seq.reduce((t, r, i) => t + (i ? Math.abs(pos(res[r]) - pos(res[seq[i - 1]])) : 0), 0);
 // Sheet → HTML: Akkorde über dem Text wie bei Ultimate Guitar. Die Textzeile wird an den Akkordspalten
 // geteilt, jedes Stück steht unter seinem Akkord; so überlappt nichts und die Zeile darf umbrechen.
-function render(original, modus = "EA") {
+// art "akkorde": volle Namen (mit Kapo umgerechnet) als tippbare Chips statt Power Chords
+function render(original, modus = "EA", art = "power", kapoN = 0) {
   const teile = parse(original);
-  const seq = teile.flatMap((x) => x.rows.flatMap((r) => r.akk.filter((k) => k.c).map((k) => k.t)));
-  if (!seq.length) return { legende: "", blatt: "", text: false, wege: null };
-  const res = optimise(seq, modus);
-  const wege = Object.fromEntries(Object.keys(MODI).map((m) => [m, weg(seq, m === modus ? res : optimise(seq, m))]));
+  const alle = teile.flatMap((x) => x.rows.flatMap((r) => r.akk.filter((k) => k.c)));
+  const seq = alle.map((k) => k.t);
+  if (!seq.length) return { legende: "", blatt: "", text: false, wege: null, namen: [] };
+  const flats = alle.some((k) => /^[A-H]b/.test(k.o)); // Sheet schreibt b → Griffnamen mit b
+  const voll = art === "akkorde";
+  const name = (k) => akk.kapo(k.o, kapoN, flats);
+  const res = voll ? {} : optimise(seq, modus);
+  const wege = voll ? null : Object.fromEntries(Object.keys(MODI).map((m) => [m, weg(seq, m === modus ? res : optimise(seq, m))]));
   const chip = (r, bund) => `<b class="${res[r].s === "A" ? "gA" : "gE"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
-  const top = (k) => (k.c ? chip(k.t, true) : `<span class="x">${esc(k.t)}</span>`);
+  const top = (k) => (!k.c ? `<span class="x">${esc(k.t)}</span>` : voll ? `<button type="button" class="akk" data-a="${esc(name(k))}">${esc(name(k))}</button>` : chip(k.t, true));
   const seg = (k, w) => `<span class="s"><span class="k">${k}</span><span class="w">${esc(w)}</span></span>`;
   const reihe = ({ akk, text }) => {
     if (!akk.length) return `<p class="t">${esc(text)}</p>`;
@@ -130,10 +137,11 @@ function render(original, modus = "EA") {
     return `<p class="z">${gruppen.map((g) => (g.length > 1 ? `<span class="g">${g.join("")}</span>` : g[0])).join("")}</p>`;
   };
   return {
-    legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
+    legende: voll ? "" : [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
     blatt: teile.map((x) => `<section class="teil">${x.name ? `<h2>${esc(x.name)}</h2>` : ""}${x.rows.map(reihe).join("")}</section>`).join(""),
     text: teile.some((x) => x.rows.some((r) => r.text.trim())),
     wege,
+    namen: voll ? [...new Set(alle.map(name))] : [],
   };
 }
 
