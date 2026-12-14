@@ -213,7 +213,7 @@ main > .block:first-child { margin-top: 36px; }
 @media (hover: hover) { .pc-blatt .akk:hover { text-decoration: underline; } }
 .pc-blatt .x { color: var(--asche); }
 .pc-blatt .a { display: flex; flex-wrap: wrap; gap: 8px; }
-.pc-blatt small { margin-left: 3px; font-size: .6em; vertical-align: .5em; } /* Bund am Akkord */
+.pc-blatt small { font-size: 1em; } /* Bund am Akkord, gleich groß, mit Leerzeichen getrennt */
 /* Akkord über Textstück: jedes Stück ist ein Block, die Zeile bricht zwischen den Blöcken um */
 .pc-blatt .z { display: flex; flex-wrap: wrap; align-items: flex-end; }
 .pc-blatt .g { display: inline-flex; align-items: flex-end; } /* Wort mit Akkord mittendrin: nicht trennen */

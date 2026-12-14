@@ -32,16 +32,16 @@ test("optimise hält die Hand zusammen und bleibt unten", () => {
 
 test("render: Akkord über seinem Textstück, Bund am Akkord, escaped", () => {
   const r = render("[<x>]\nAm F x2");
-  assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2><p class="a"><b class="gA">A<small>0<\/small><\/b> <b class="gE">F<small>1<\/small><\/b> <span class="x">x2<\/span><\/p>/);
+  assert.match(r.blatt, /<h2>&lt;x&gt;<\/h2><p class="a"><b class="gA">A <small>0<\/small><\/b> <b class="gE">F <small>1<\/small><\/b> <span class="x">x2<\/span><\/p>/);
   assert.match(r.legende, /<li><b class="gA">A<\/b> A·0<\/li>/);
   assert.equal(r.text, false);
   const m = render("Am     F\nIch <lauf> weiter\nnur Text");
   assert.equal(m.text, true);
   const S = (k, w) => `<span class="s"><span class="k">${k}</span><span class="w">${w}</span></span>`;
-  const A0 = '<b class="gA">A<small>0</small></b>', F1 = '<b class="gE">F<small>1</small></b>';
+  const A0 = '<b class="gA">A <small>0</small></b>', F1 = '<b class="gE">F <small>1</small></b>';
   assert.ok(m.blatt.includes(`<p class="z">${S(A0, "Ich ")}<span class="g">${S("", "&lt;la")}${S(F1, "uf&gt; ")}</span>${S("", "weiter")}</p><p class="t">nur Text</p>`), m.blatt);
   const vorne = render("    C\nHallo du");
-  assert.ok(vorne.blatt.includes(`<span class="g">${S("", "Hall")}${S('<b class="gA">C<small>3</small></b>', "o ")}</span>${S("", "du")}`), vorne.blatt);
+  assert.ok(vorne.blatt.includes(`<span class="g">${S("", "Hall")}${S('<b class="gA">C <small>3</small></b>', "o ")}</span>${S("", "du")}`), vorne.blatt);
   assert.deepEqual(render(""), { legende: "", blatt: "", text: false, wege: null, namen: [] });
 });
 

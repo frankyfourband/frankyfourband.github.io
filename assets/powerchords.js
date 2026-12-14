@@ -116,7 +116,7 @@ function render(original, modus = "EA", art = "power", kapoN = 0) {
   const name = (k) => akk.kapo(k.o, kapoN, flats);
   const res = voll ? {} : optimise(seq, modus);
   const wege = voll ? null : Object.fromEntries(Object.keys(MODI).map((m) => [m, weg(seq, m === modus ? res : optimise(seq, m))]));
-  const chip = (r, bund) => `<b class="${res[r].s === "A" ? "gA" : "gE"}">${esc(r)}${bund ? `<small>${res[r].f}</small>` : ""}</b>`;
+  const chip = (r, bund) => `<b class="${res[r].s === "A" ? "gA" : "gE"}">${esc(r)}${bund ? ` <small>${res[r].f}</small>` : ""}</b>`;
   const top = (k) => (!k.c ? `<span class="x">${esc(k.t)}</span>` : voll ? `<button type="button" class="akk" data-a="${esc(name(k))}">${esc(name(k))}</button>` : chip(k.t, true));
   const seg = (k, w) => `<span class="s"><span class="k">${k}</span><span class="w">${esc(w)}</span></span>`;
   const reihe = ({ akk, text }) => {
