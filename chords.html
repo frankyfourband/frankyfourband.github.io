@@ -23,8 +23,6 @@ permalink: /chords/
     </div>
     <div class="pc-regler">
       <span id="kapo" role="group" aria-label="Kapo">Kapo <button type="button" data-k="-1" aria-label="Kapo tiefer">−</button><b id="kapowert">0</b><button type="button" data-k="1" aria-label="Kapo höher">+</button></span>
-      <span role="group" aria-label="Textgröße">Text <button type="button" data-g="text" data-d="-1" aria-label="Text kleiner">−</button><button type="button" data-g="text" data-d="1" aria-label="Text größer">+</button></span>
-      <span role="group" aria-label="Akkordgröße">Akkorde <button type="button" data-g="akk" data-d="-1" aria-label="Akkorde kleiner">−</button><button type="button" data-g="akk" data-d="1" aria-label="Akkorde größer">+</button></span>
     </div>
     <p class="label" id="saiten"><span class="gE">E</span>-Saite <span class="gA">A</span>-Saite</p>
     <div id="modus" class="pc-modus" role="group" aria-label="Griffweise (Zahl = Handweg über den Song, ★ = am wenigsten)" hidden>
@@ -41,11 +39,17 @@ permalink: /chords/
 </main>
 <div id="zeige" class="pc-zeige" hidden></div>
 <div class="pc-scroll">
+  <div class="zeile groesse">
+    <span role="group" aria-label="Textgröße"><span>Text</span><button type="button" data-g="text" data-d="-1" aria-label="Text kleiner">−</button><button type="button" data-g="text" data-d="1" aria-label="Text größer">+</button></span>
+    <span role="group" aria-label="Akkordgröße"><span>Akkorde</span><button type="button" data-g="akk" data-d="-1" aria-label="Akkorde kleiner">−</button><button type="button" data-g="akk" data-d="1" aria-label="Akkorde größer">+</button></span>
+  </div>
+  <div class="zeile">
   <button id="los" type="button">▶ Scrollen</button>
   <button id="langsamer" type="button" aria-label="Langsamer">−</button>
   <span id="tempo" aria-label="Tempo">20</span>
   <button id="schneller" type="button" aria-label="Schneller">+</button>
   <button id="textknopf" type="button" aria-pressed="true" hidden>Text</button>
+  </div>
 </div>
 <footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
 <script src="/assets/akkorde.js"></script>
