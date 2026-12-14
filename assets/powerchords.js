@@ -115,9 +115,19 @@ function render(original, modus = "EA") {
   const reihe = ({ akk, text }) => {
     if (!akk.length) return `<p class="t">${esc(text)}</p>`;
     if (!text.trim()) return `<p class="a">${akk.map(top).join(" ")}</p>`;
-    const teil = akk[0].col > 0 ? [seg("", text.slice(0, akk[0].col))] : [];
-    akk.forEach((k, j) => teil.push(seg(top(k), text.slice(k.col, j + 1 < akk.length ? akk[j + 1].col : undefined))));
-    return `<p class="z">${teil.join("")}</p>`;
+    const stuecke = akk[0].col > 0 ? [["", text.slice(0, akk[0].col)]] : [];
+    akk.forEach((k, j) => stuecke.push([top(k), text.slice(k.col, j + 1 < akk.length ? akk[j + 1].col : undefined)]));
+    // Umbruch nur zwischen Wörtern: jedes Wort ein Block; steht ein Akkord mitten im Wort, bleibt das Wort zusammen
+    const gruppen = [];
+    let offen = false; // letztes Stück endete mitten im Wort
+    for (const [k, w] of stuecke) {
+      w.split(/(?<=\s)(?=\S)/).forEach((x, i) => {
+        const s = seg(i ? "" : k, x);
+        if (offen && x && /^\S/.test(x)) gruppen[gruppen.length - 1].push(s); else gruppen.push([s]);
+        offen = /\S$/.test(x);
+      });
+    }
+    return `<p class="z">${gruppen.map((g) => (g.length > 1 ? `<span class="g">${g.join("")}</span>` : g[0])).join("")}</p>`;
   };
   return {
     legende: [...new Set(seq)].map((r) => `<li>${chip(r)} ${res[r].s}·${res[r].f}</li>`).join(""),
