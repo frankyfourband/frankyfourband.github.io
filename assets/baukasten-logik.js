@@ -130,6 +130,49 @@
     };
   }
 
-  const api = { N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  // Fremde Daten (Link, Speicher): neues Objekt nur aus bekannten Feldern; zu groß → null
+  const tonOk = (t) => (t && N.includes(t.r) ? { r: t.r, moll: !!t.moll } : null);
+  function pruefe(o) {
+    if (!o || o.v !== 1 || typeof o.teile !== "object" || !Array.isArray(o.ablauf)) return null;
+    const ton = tonOk(o.ton);
+    const ids = Object.keys(o.teile);
+    if (!ton || ids.length > 40 || o.ablauf.length > 100) return null;
+    const teile = {};
+    for (const id of ids) {
+      const t = o.teile[id];
+      if (!/^[a-z0-9]{1,12}$/i.test(id) || !t || !Array.isArray(t.zeilen) || t.zeilen.length > 64) return null;
+      const zeilen = [];
+      for (const z of t.zeilen) {
+        if (!z || !Array.isArray(z.el) || z.el.length > 32 || (z.notiz && (!Array.isArray(z.notiz) || z.notiz.length > 8))) return null;
+        zeilen.push({ notiz: (z.notiz || []).filter((n) => typeof n === "string").map((n) => kurz(n, 24)).filter(Boolean), el: z.el.map(element).filter(Boolean) });
+      }
+      teile[id] = { name: kurz(t.name, 24) || "Teil", ton: tonOk(t.ton), zeilen };
+    }
+    const ablauf = o.ablauf.filter((x) => x && teile[x.teil]).map((x) => (x.halb ? { teil: x.teil, halb: true } : { teil: x.teil }));
+    for (const id of Object.keys(teile)) if (!ablauf.some((x) => x.teil === id)) delete teile[id];
+    const takte = Number.isInteger(o.takte) && o.takte >= 1 && o.takte <= 16 ? o.takte : 4;
+    return { v: 1, id: /^[a-z0-9]{1,12}$/i.test(o.id) ? o.id : neueId(), titel: kurz(o.titel, 120) || "Ohne Titel", ton, takte, teile, ablauf };
+  }
+  const strom = (daten, t) => new Response(new Blob([daten]).stream().pipeThrough(t)).arrayBuffer();
+  async function kodiere(song) {
+    const b = new Uint8Array(await strom(JSON.stringify(song), new CompressionStream("deflate-raw")));
+    let s = "";
+    for (const x of b) s += String.fromCharCode(x);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function dekodiere(code) {
+    try {
+      if (!code || code.length > 20000) return null;
+      const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+      const b = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const roh = await strom(b, new DecompressionStream("deflate-raw"));
+      if (roh.byteLength > 300000) return null;
+      return pruefe(JSON.parse(new TextDecoder().decode(roh)));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const api = { pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

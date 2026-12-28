@@ -166,3 +166,37 @@ test("verlauf: zurück/vor exakt, höchstens 50 Schritte", () => {
   let n = 0; while ((s = v.zurueck(s) || null)) n++;
   assert.equal(n, 50);
 });
+
+// Task 4: Link
+const { pruefe, kodiere, dekodiere } = B;
+
+test("kodiere/dekodiere: Rundreise mit Verweis, Hälfte, Teil-Tonart, Pause, Notiz", async () => {
+  const s = beispiel(); s.teile.a.zeilen[0].notiz = ["2x", "Muted"]; s.titel = "<script>alert(1)</script>";
+  const code = await kodiere(s);
+  assert.match(code, /^[A-Za-z0-9_-]+$/);
+  assert.deepEqual(await dekodiere(code), s);
+});
+
+test("dekodiere: kaputt, abgeschnitten, v:2 → null", async () => {
+  assert.equal(await dekodiere("kaputt"), null);
+  assert.equal(await dekodiere(""), null);
+  const code = await kodiere(beispiel());
+  assert.equal(await dekodiere(code.slice(0, code.length / 2)), null);
+  assert.equal(await dekodiere(await kodiere({ ...beispiel(), v: 2 })), null);
+});
+
+test("pruefe: Grenzen und ungültige Teile", () => {
+  const s = beispiel();
+  s.teile.a.zeilen[0].el.push({ a: "Hallo" }, { p: "H" }, { a: "G/B", x: "<b>" });
+  s.teile.a.zeilen[0].notiz = ["x".repeat(99), 5];
+  s.ablauf.push({ teil: "fehlt" }); s.takte = 99; s.boese = 1; s.titel = "t".repeat(500);
+  const p = pruefe(s);
+  assert.deepEqual(p.teile.a.zeilen[0].el, [{ p: "F" }, { p: "D#" }, { a: "G/B" }]);
+  assert.deepEqual(p.teile.a.zeilen[0].notiz, ["x".repeat(24)]);
+  assert.equal(p.ablauf.length, 4); assert.equal(p.takte, 4); assert.equal(p.boese, undefined); assert.equal(p.titel.length, 120);
+  const viel = beispiel(); for (let k = 0; k < 10000; k++) viel.teile["z" + k] = { name: "x", ton: null, zeilen: [] };
+  assert.equal(pruefe(viel), null);
+  assert.equal(pruefe({ ...beispiel(), ton: { r: "X", moll: true } }), null);
+  assert.equal(pruefe(null), null);
+  assert.equal(pruefe({ ...beispiel(), teile: { a: { name: "x", ton: { r: "Q" }, zeilen: [] } }, ablauf: [{ teil: "a" }] }).teile.a.ton, null);
+});
