@@ -35,6 +35,101 @@
   }
   const imSong = (song) => [...new Set(Object.values(song.teile).flatMap((t) => t.zeilen.flatMap((z) => z.el.filter((e) => e.a).map((e) => e.a))))];
 
-  const api = { N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege };
+  // Bearbeiten: ändert song direkt. Ort = {pos (Index im Ablauf), z (Zeile), i (Element)};
+  // ein Vorkommen bearbeiten heißt immer den Teil selbst bearbeiten (verknüpft).
+  const neueId = () => Math.random().toString(36).slice(2, 10);
+  const kurz = (s, n) => String(s ?? "").trim().slice(0, n);
+  const neuerSong = ({ titel, ton, takte = 4 }) => ({ v: 1, id: neueId(), titel: kurz(titel, 120), ton: { r: ton.r, moll: !!ton.moll }, takte, teile: {}, ablauf: [] });
+  const teilId = (song) => { let id; do id = "t" + neueId(); while (song.teile[id]); return id; };
+  const def = (song, pos) => song.teile[song.ablauf[pos].teil];
+  const tausche = (a, i, j) => { if (j < 0 || j >= a.length) return i; [a[i], a[j]] = [a[j], a[i]]; return j; };
+  const kopie = (x) => JSON.parse(JSON.stringify(x));
+
+  function teilNeu(song, pos, name, ton = null) {
+    const id = teilId(song);
+    song.teile[id] = { name: kurz(name, 24) || "Teil", ton, zeilen: [{ notiz: [], el: [] }] };
+    song.ablauf.splice(pos + 1, 0, { teil: id });
+    return pos + 1;
+  }
+  function teilVerweis(song, pos, id, halb = false) {
+    song.ablauf.splice(pos + 1, 0, halb ? { teil: id, halb: true } : { teil: id });
+    return pos + 1;
+  }
+  function freierName(song, name) {
+    const stamm = name.replace(/ \d+$/, "");
+    const belegt = new Set(Object.values(song.teile).map((t) => t.name));
+    let n = 2;
+    while (belegt.has(`${stamm} ${n}`)) n++;
+    return `${stamm} ${n}`;
+  }
+  function teil(song, pos, aktion) {
+    const a = song.ablauf, x = a[pos];
+    if (!x) return pos;
+    if (aktion === "hoch") return tausche(a, pos, pos - 1);
+    if (aktion === "runter") return tausche(a, pos, pos + 1);
+    if (aktion === "loeschen") {
+      a.splice(pos, 1);
+      if (!a.some((y) => y.teil === x.teil)) delete song.teile[x.teil];
+      return Math.min(pos, a.length - 1);
+    }
+    if (aktion === "duplizieren" || aktion === "eigenstaendig") {
+      const t = song.teile[x.teil], id = teilId(song);
+      const zeilen = x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen;
+      song.teile[id] = { name: aktion === "duplizieren" ? freierName(song, t.name) : t.name, ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
+      if (aktion === "duplizieren") { a.splice(pos + 1, 0, { teil: id }); return pos + 1; }
+      a[pos] = { teil: id };
+      return pos;
+    }
+    return pos;
+  }
+  const teilName = (song, pos, name) => { const n = kurz(name, 24); if (n) def(song, pos).name = n; };
+  const teilTon = (song, pos, t) => { def(song, pos).ton = t ? { r: t.r, moll: !!t.moll } : null; };
+
+  function zeile(song, o, aktion) {
+    const zs = def(song, o.pos).zeilen, z = o.z;
+    const ort = (z) => ({ pos: o.pos, z, i: 0 });
+    if (aktion === "neu") { zs.splice(z + 1, 0, { notiz: [], el: [] }); return ort(z + 1); }
+    if (!zs[z]) return ort(z);
+    if (aktion === "hoch") return ort(tausche(zs, z, z - 1));
+    if (aktion === "runter") return ort(tausche(zs, z, z + 1));
+    if (aktion === "duplizieren") { zs.splice(z + 1, 0, kopie(zs[z])); return ort(z + 1); }
+    if (aktion === "loeschen") { zs.splice(z, 1); return ort(Math.max(0, z - 1)); }
+    return ort(z);
+  }
+  function notiz(song, o, text) {
+    const t = kurz(text, 24), n = def(song, o.pos).zeilen[o.z].notiz;
+    if (!t) return;
+    const k = n.indexOf(t);
+    if (k >= 0) n.splice(k, 1); else n.push(t);
+  }
+  // gültiges Element oder null; fremde Felder fallen weg
+  const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 12 && zerlege(w.a) ? { a: w.a } : null);
+  function el(song, o, aktion, wert) {
+    const e = def(song, o.pos).zeilen[o.z].el, i = o.i;
+    const ort = (i) => ({ pos: o.pos, z: o.z, i });
+    if (aktion === "einfuegen" || aktion === "ersetzen") {
+      const w = element(wert);
+      if (!w) return false;
+      if (aktion === "einfuegen") { e.splice(i, 0, w); return ort(i + 1); }
+      if (e[i]) e[i] = w;
+      return ort(i);
+    }
+    if (aktion === "links") return ort(tausche(e, i, i - 1));
+    if (aktion === "rechts") return ort(tausche(e, i, i + 1));
+    if (aktion === "loeschen") { e.splice(i, 1); return ort(Math.min(i, e.length)); }
+    return ort(i);
+  }
+  // Rückgängig: Stände als JSON, höchstens max Schritte
+  function verlauf(max = 50) {
+    const zurueckS = [], vorS = [];
+    const holen = (von, nach, song) => { if (!von.length) return null; nach.push(JSON.stringify(song)); return JSON.parse(von.pop()); };
+    return {
+      merke(song) { zurueckS.push(JSON.stringify(song)); if (zurueckS.length > max) zurueckS.shift(); vorS.length = 0; },
+      zurueck: (song) => holen(zurueckS, vorS, song),
+      vor: (song) => holen(vorS, zurueckS, song),
+    };
+  }
+
+  const api = { N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

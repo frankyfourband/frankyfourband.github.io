@@ -55,3 +55,114 @@ test("imSong eindeutig in erster Reihenfolge", () => {
   const s = beispiel(); s.teile.b.zeilen.push(Z({ a: "C#" }, { a: "Fm" }, { a: "Am7" }));
   assert.deepEqual(imSong(s), ["Fm", "C#", "Am7"]);
 });
+
+// Task 3: Bearbeiten
+const { neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf } = B;
+const namen = (s) => ablauf(s).map((x) => x.name);
+
+test("neuerSong: leer, mit id und Vorgabe 4 Takte", () => {
+  const s = neuerSong({ titel: "A", ton: { r: "E", moll: false } });
+  assert.equal(s.v, 1); assert.equal(s.takte, 4); assert.ok(s.id.length >= 6);
+  assert.deepEqual(s.ablauf, []); assert.deepEqual(s.teile, {});
+  assert.notEqual(neuerSong({ titel: "A", ton: s.ton }).id, s.id);
+});
+
+test("teilNeu und teilVerweis setzen hinter pos", () => {
+  const s = neuerSong({ titel: "A", ton: { r: "E", moll: false } });
+  assert.equal(teilNeu(s, -1, "Verse"), 0);
+  assert.equal(teilNeu(s, 0, "Chorus", { r: "G", moll: false }), 1);
+  assert.equal(teilNeu(s, -1, "Intro"), 0);
+  assert.deepEqual(namen(s), ["Intro", "Verse", "Chorus"]);
+  assert.equal(s.teile[s.ablauf[1].teil].zeilen.length, 1);
+  assert.equal(teilVerweis(s, 2, s.ablauf[1].teil, true), 3);
+  assert.deepEqual(ablauf(s).map((x) => [x.name, x.ref, x.halb]).at(-1), ["Verse", true, true]);
+});
+
+test("duplizieren zweimal: Verse 2, Verse 3, Kopie unabhängig", () => {
+  const s = beispiel(); s.teile.a.name = "Verse";
+  teil(s, 0, "duplizieren"); teil(s, 0, "duplizieren");
+  assert.deepEqual(namen(s).slice(0, 3), ["Verse", "Verse 3", "Verse 2"]);
+  el(s, { pos: 1, z: 0, i: 0 }, "ersetzen", { p: "G" });
+  assert.equal(s.teile.a.zeilen[0].el[0].p, "F");
+});
+
+test("eigenstaendig an halb-Verweis: 2 Zeilen, kein halb, Original bleibt", () => {
+  const s = beispiel();
+  teil(s, 2, "eigenstaendig");
+  const x = s.ablauf[2];
+  assert.notEqual(x.teil, "a"); assert.ok(!x.halb);
+  assert.equal(s.teile[x.teil].zeilen.length, 2);
+  assert.equal(s.teile.a.zeilen.length, 3);
+  assert.equal(ablauf(s)[2].ref, false);
+});
+
+test("loeschen: erste Stelle weg → nächste ist Original; letzte weg → Teil weg", () => {
+  const s = beispiel();
+  teil(s, 0, "loeschen");
+  assert.equal(ablauf(s)[1].id, "a"); assert.equal(ablauf(s)[1].ref, false);
+  assert.ok(s.teile.a);
+  teil(s, 1, "loeschen");
+  assert.ok(!s.teile.a);
+});
+
+test("hoch/runter für Teile und Zeilen, Ränder ändern nichts", () => {
+  const s = beispiel();
+  teil(s, 0, "hoch"); assert.equal(s.ablauf[0].teil, "a");
+  teil(s, 0, "runter"); assert.deepEqual(s.ablauf.map((x) => x.teil), ["b", "a", "a", "c"]);
+  zeile(s, { pos: 1, z: 0 }, "runter");
+  assert.deepEqual(s.teile.a.zeilen.map((z) => z.el[0]), [{ p: "C#" }, { p: "F" }, { a: "Fm" }]);
+  zeile(s, { pos: 1, z: 2 }, "runter"); assert.deepEqual(s.teile.a.zeilen[2].el[0], { a: "Fm" });
+});
+
+test("zeile neu, duplizieren, loeschen", () => {
+  const s = beispiel();
+  assert.deepEqual(zeile(s, { pos: 0, z: 0 }, "neu"), { pos: 0, z: 1, i: 0 });
+  assert.deepEqual(s.teile.a.zeilen[1], { notiz: [], el: [] });
+  zeile(s, { pos: 0, z: 0 }, "duplizieren");
+  assert.equal(s.teile.a.zeilen.length, 5);
+  s.teile.a.zeilen[1].el.push({ p: "E" });
+  assert.equal(s.teile.a.zeilen[0].el.length, 2);
+  zeile(s, { pos: 0, z: 0 }, "loeschen"); assert.equal(s.teile.a.zeilen.length, 4);
+});
+
+test("el einfuegen, links/rechts, loeschen, ungültiger Akkord", () => {
+  const s = beispiel();
+  const o = { pos: 0, z: 0, i: 1 };
+  assert.deepEqual(el(s, o, "einfuegen", { a: "Am7" }), { pos: 0, z: 0, i: 2 });
+  assert.deepEqual(s.teile.a.zeilen[0].el, [{ p: "F" }, { a: "Am7" }, { p: "D#" }]);
+  el(s, { pos: 0, z: 0, i: 0 }, "links"); assert.deepEqual(s.teile.a.zeilen[0].el[0], { p: "F" });
+  assert.deepEqual(el(s, { pos: 0, z: 0, i: 0 }, "rechts"), { pos: 0, z: 0, i: 1 });
+  assert.deepEqual(s.teile.a.zeilen[0].el.map((e) => e.p || e.a), ["Am7", "F", "D#"]);
+  assert.equal(el(s, { pos: 0, z: 0, i: 0 }, "ersetzen", { a: "Hallo" }), false);
+  assert.equal(el(s, { pos: 0, z: 0, i: 0 }, "einfuegen", { p: "H" }), false);
+  el(s, { pos: 0, z: 0, i: 0 }, "loeschen"); assert.equal(s.teile.a.zeilen[0].el.length, 2);
+});
+
+test("notiz an/aus, gekürzt, leer ignoriert", () => {
+  const s = beispiel(); const o = { pos: 0, z: 0 };
+  notiz(s, o, "2x"); assert.deepEqual(s.teile.a.zeilen[0].notiz, ["2x"]);
+  notiz(s, o, " 2x "); assert.deepEqual(s.teile.a.zeilen[0].notiz, []);
+  notiz(s, o, "x".repeat(40)); assert.equal(s.teile.a.zeilen[0].notiz[0].length, 24);
+  notiz(s, o, "   "); assert.equal(s.teile.a.zeilen[0].notiz.length, 1);
+});
+
+test("teilName, teilTon", () => {
+  const s = beispiel();
+  teilName(s, 2, "  Intro neu  "); assert.equal(s.teile.a.name, "Intro neu");
+  teilName(s, 2, ""); assert.equal(s.teile.a.name, "Intro neu");
+  teilTon(s, 0, { r: "A", moll: false }); assert.deepEqual(ablauf(s)[0].ton, { r: "A", moll: false });
+  teilTon(s, 0, null); assert.deepEqual(ablauf(s)[0].ton, s.ton);
+});
+
+test("verlauf: zurück/vor exakt, höchstens 50 Schritte", () => {
+  let s = beispiel(); const v = verlauf();
+  const vorher = JSON.stringify(s);
+  v.merke(s); teil(s, 0, "loeschen");
+  const nachher = JSON.stringify(s);
+  s = v.zurueck(s); assert.equal(JSON.stringify(s), vorher);
+  s = v.vor(s); assert.equal(JSON.stringify(s), nachher);
+  assert.equal(v.vor(s), null);
+  for (let k = 0; k < 51; k++) { v.merke(s); notiz(s, { pos: 0, z: 0 }, "n" + k); }
+  let n = 0; while ((s = v.zurueck(s) || null)) n++;
+  assert.equal(n, 50);
+});
