@@ -4,7 +4,7 @@
   const N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const node = typeof module !== "undefined";
   const { optimise } = node ? require("./powerchords.js") : window;
-  const { zerlege } = node ? require("./akkorde.js") : window;
+  const { zerlege, kapo } = node ? require("./akkorde.js") : window;
   const ton = (r, d) => N[(N.indexOf(r) + d + 120) % 12];
   const DUR = [[0, ""], [2, "m"], [4, "m"], [5, ""], [7, ""], [9, "m"], [11, "dim"]];
   const MOLL = [[0, "m"], [2, "dim"], [3, ""], [5, "m"], [7, "m"], [8, ""], [10, ""]];
@@ -26,7 +26,7 @@
       const t = song.teile[x.teil];
       const ref = gesehen.has(x.teil);
       gesehen.add(x.teil);
-      return { pos, id: x.teil, name: t.name, ton: t.ton || song.ton, zeilen: x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen, ref, halb: !!x.halb };
+      return { pos, id: x.teil, name: t.name, ton: t.ton || song.ton, zeilen: x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen, ref, halb: !!x.halb, notiz: x.notiz || [] };
     });
   }
   function lagen(song, modus) {
@@ -82,10 +82,16 @@
       const zeilen = x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen;
       song.teile[id] = { name: aktion === "duplizieren" ? freierName(song, t.name) : t.name, ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
       if (aktion === "duplizieren") { a.splice(pos + 1, 0, { teil: id }); return pos + 1; }
-      a[pos] = { teil: id };
+      a[pos] = x.notiz?.length ? { teil: id, notiz: x.notiz } : { teil: id };
       return pos;
     }
     return pos;
+  }
+  // Akkorde und Tonart eines Teils um d Halbtöne verschieben (z. B. letzter Chorus höher); Schreibweise mit #
+  function transponiere(song, pos, d) {
+    const t = def(song, pos);
+    for (const z of t.zeilen) z.el = z.el.map((x) => (x.p ? { p: ton(x.p, d) } : x.a ? { a: kapo(x.a, -d, false) } : x));
+    t.ton = verschiebe(t.ton || song.ton, d);
   }
   const teilName = (song, pos, name) => { const n = kurz(name, 24); if (n) def(song, pos).name = n; };
   const teilTon = (song, pos, t) => { def(song, pos).ton = t ? { r: t.r, moll: !!t.moll } : null; };
@@ -102,12 +108,15 @@
     if (aktion === "loeschen") { zs.splice(z, 1); return ort(Math.max(0, z - 1)); }
     return ort(z);
   }
-  function notiz(song, o, text) {
-    const t = kurz(text, 24), n = def(song, o.pos).zeilen[o.z].notiz;
+  function umschalten(n, text) {
+    const t = kurz(text, 24);
     if (!t) return;
     const k = n.indexOf(t);
     if (k >= 0) n.splice(k, 1); else if (n.length < G.notiz) n.push(t); else return false;
   }
+  const notiz = (song, o, text) => umschalten(def(song, o.pos).zeilen[o.z].notiz, text);
+  // Notiz am Vorkommen eines Teils (z. B. letzter Chorus „2x“), nicht am Teil selbst
+  const teilNotiz = (song, pos, text) => { const x = song.ablauf[pos]; const r = umschalten((x.notiz ||= []), text); if (!x.notiz.length) delete x.notiz; return r; };
   // gültiges Element oder null; fremde Felder fallen weg
   const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 12 && zerlege(w.a) ? { a: w.a } : null);
   function el(song, o, aktion, wert) {
@@ -155,7 +164,12 @@
       }
       teile[id] = { name: kurz(t.name, 24) || "Teil", ton: tonOk(t.ton), zeilen };
     }
-    const ablauf = o.ablauf.filter((x) => x && typeof x.teil === "string" && Object.hasOwn(teile, x.teil)).map((x) => (x.halb ? { teil: x.teil, halb: true } : { teil: x.teil }));
+    const ablauf = o.ablauf.filter((x) => x && typeof x.teil === "string" && Object.hasOwn(teile, x.teil)).map((x) => {
+      const y = x.halb ? { teil: x.teil, halb: true } : { teil: x.teil };
+      const n = Array.isArray(x.notiz) ? x.notiz.filter((t) => typeof t === "string").map((t) => kurz(t, 24)).filter(Boolean).slice(0, G.notiz) : [];
+      if (n.length) y.notiz = n;
+      return y;
+    });
     for (const id of Object.keys(teile)) if (!ablauf.some((x) => x.teil === id)) delete teile[id];
     const takte = Number.isInteger(o.takte) && o.takte >= 1 && o.takte <= 16 ? o.takte : 4;
     return { v: 1, id: typeof o.id === "string" && /^[a-z0-9]{1,12}$/i.test(o.id) ? o.id : neueId(), titel: kurz(o.titel, 120) || "Ohne Titel", ton, takte, teile, ablauf };
@@ -180,6 +194,6 @@
     }
   }
 
-  const api = { pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

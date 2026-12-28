@@ -168,7 +168,7 @@ test("verlauf: zurück/vor exakt, höchstens 50 Schritte", () => {
 });
 
 // Task 4: Link
-const { pruefe, kodiere, dekodiere } = B;
+const { pruefe, kodiere, dekodiere, transponiere } = B;
 
 test("kodiere/dekodiere: Rundreise mit Verweis, Hälfte, Teil-Tonart, Pause, Notiz", async () => {
   const s = beispiel(); s.teile.a.zeilen[0].notiz = ["2x", "Muted"]; s.titel = "<script>alert(1)</script>";
@@ -231,4 +231,30 @@ test("I1: Namen von Objekt-Eigenschaften und Nicht-Texte als Teil-Verweis", asyn
   assert.equal(pruefe({ v: 1, ton: { r: "C" }, teile: null, ablauf: [] }), null);
   assert.notEqual(pruefe({ ...beispiel(), id: ["abc"] }).id, "abc");
   assert.equal(typeof pruefe({ ...beispiel(), id: ["abc"] }).id, "string");
+});
+
+test("transponiere: Akkorde und Tonart eines Teils verschieben", () => {
+  const s = beispiel();
+  s.teile.a.zeilen.push(Z({ a: "Bbmaj7" }, { a: "G/B" }, { pause: 1 }, { p: "B" }));
+  transponiere(s, 0, 1);
+  assert.deepEqual(s.teile.a.zeilen.map((z) => z.el.map((e) => e.p || e.a || "P").join(" ")), ["F# E", "D", "F#m", "Bmaj7 G#/C P C"]);
+  assert.deepEqual(s.teile.a.ton, { r: "F#", moll: true }); // Teil bekommt eigene Tonart
+  transponiere(s, 0, -1);
+  assert.deepEqual(s.teile.a.zeilen[0].el, [{ p: "F" }, { p: "D#" }]);
+  assert.equal(s.teile.a.zeilen[3].el[0].a, "A#maj7");
+});
+
+test("teilNotiz: am Vorkommen, an/aus, Grenzen, bleibt bei Eigenständig, übersteht Link", async () => {
+  const s = beispiel();
+  B.teilNotiz(s, 2, "2x");
+  assert.deepEqual(ablauf(s).map((x) => x.notiz), [[], [], ["2x"], []]);
+  B.teilNotiz(s, 2, " 2x "); assert.deepEqual(ablauf(s)[2].notiz, []);
+  for (let k = 0; k < 10; k++) B.teilNotiz(s, 0, "n" + k);
+  assert.equal(ablauf(s)[0].notiz.length, 8);
+  assert.equal(B.teilNotiz(s, 0, "zu viel"), false);
+  B.teilNotiz(s, 2, "Laut"); teil(s, 2, "eigenstaendig");
+  assert.deepEqual(ablauf(s)[2].notiz, ["Laut"]);
+  const r = await dekodiere(await kodiere(s));
+  assert.deepEqual(ablauf(r).map((x) => x.notiz), ablauf(s).map((x) => x.notiz));
+  assert.deepEqual(pruefe({ ...beispiel(), ablauf: [{ teil: "a", notiz: ["x".repeat(40), 3] }] }).ablauf[0].notiz, ["x".repeat(24)]);
 });

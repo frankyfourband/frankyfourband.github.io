@@ -1,6 +1,6 @@
 // Song-Baukasten: Oberfläche. Logik in baukasten-logik.js (window.BK), Bünde aus powerchords.js, Griffe aus akkorde.js.
 {
-  const { N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
+  const { teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
   const $ = (id) => document.getElementById(id);
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const merk = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (x) { return false; } };
@@ -60,8 +60,10 @@
     const pc = (r) => { const g = res[r]; return `<b class="${g.s === "A" ? "gA" : "gE"}">${e(r)} ${g.f}</b>`; };
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
     const teile = ablauf(song).map((t) => {
-      const kopf = `${t.halb ? "½ " : ""}${e(t.name)}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}`;
+      const tn = t.notiz.map((x) => ` <span class="bk-n${/^\d+x$/i.test(x) ? " mal" : ""}">${e(x)}</span>`).join("");
+      const kopf = `${t.halb ? "½ " : ""}${e(t.name)}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}`;
       const h = bearbeiten ? `<h2><button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button></h2>` : `<h2>${kopf}</h2>`;
+      const mitNotiz = t.zeilen.some((z) => z.notiz.length);
       const zeilen = t.zeilen.map((z, zi) => {
         const n = z.notiz.map((x) => `<span class="bk-n${/^\d+x$/i.test(x) ? " mal" : ""}">${e(x)}</span>`).join("");
         let inhalt;
@@ -72,10 +74,11 @@
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
           return `<div class="bk-z${zs}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>`;
         }
+        if (!z.el.length && !z.notiz.length) return "";
         inhalt = z.el.map((x) => (x.a ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
         return `<div class="bk-z"><div class="bk-nn">${n}</div><div class="bk-e">${inhalt}</div></div>`;
       }).join("");
-      return `<section class="bk-teil${t.ref ? " ref" : ""}">${h}${zeilen}</section>`;
+      return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz ? " mit-notiz" : ""}">${h}${zeilen}</section>`;
     }).join("");
     return teile || `<p class="bk-leer">${bearbeiten ? "Noch leer. Mit „+ Teil“ anfangen." : "Noch keine Teile."}</p>`;
   }
@@ -95,17 +98,21 @@
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
       const tt = d.ton || song.ton;
       kontext = `<div class="bk-reihe">${k('data-tu="thoch"', "▲")}${k('data-tu="trunter"', "▼")}${k('data-tu="tname"', "Umbenennen")}${k('data-tu="tdup"', "⧉ Duplizieren")}${a.ref || a.halb ? k('data-tu="teigen"', "Eigenständig machen") : ""}${k('data-tu="tweg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "Fertig")}</div>
-        <p class="bk-lab">Tonart dieses Teils${d.ton ? "" : " (wie Song)"}</p><div class="bk-reihe">${k('data-tu="ttief"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="thoch1"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}${d.ton ? k('data-tu="tsong"', "Wie Song") : ""}</div>`;
+        <p class="bk-lab">Tonart dieses Teils${d.ton ? "" : " (wie Song)"}</p><div class="bk-reihe">${k('data-tu="ttief"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="thoch1"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}${d.ton ? k('data-tu="tsong"', "Wie Song") : ""}</div>
+        <p class="bk-lab">Notiz für dieses Vorkommen</p><div class="bk-band">${[...new Set([...NOTIZEN, ...a.notiz])].map((n) => k(`data-tnotiz="${e(n)}" aria-pressed="${a.notiz.includes(n)}"`, e(n), "bk-nk" + (/^\d+x$/i.test(n) ? " mal" : ""))).join("")}${k('data-tu="tnotizeigen"', "✎ Eigene", "leer")}</div>
+        <p class="bk-lab">Akkorde und Tonart mitverschieben</p><div class="bk-reihe">${k('data-tu="trrunter"', "−1 Halbton")}${k('data-tu="trhoch"', "+1 Halbton")}</div>`;
       return `<div class="bk-kontext">${kontext}</div>`;
     }
+    const hier = ort && ablauf(song)[ort.pos];
+    const hinweis = hier && (hier.ref || hier.halb) ? `<p class="bk-hinweis">Verknüpft mit „${e(hier.name)}“ – Änderungen gelten überall, wo er vorkommt. ${k('data-tu="orteigen"', "Eigenständig machen")}</p>` : "";
     const band = art === "p"
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}</div>
          <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
-    return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}
+    return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}${hinweis}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      <div class="bk-reihe bk-akt">${k('data-tu="zneu"', "↵ Zeile", "hi")}${k('data-tu="pause"', "Pause")}${k('data-tu="teil"', "+ Teil")}${k('data-tu="loesch"', "⌫", "", )}</div>
+      <div class="bk-reihe bk-akt">${k('data-tu="zneu"', "↵ Zeile", "hi")}${k('data-tu="zwie"', "↵ wie vorige")}${k('data-tu="pause"', "Pause")}${k('data-tu="teil"', "+ Teil")}${k('data-tu="loesch"', "⌫", "", )}</div>
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -124,7 +131,7 @@
       $("dlg").innerHTML = `<form class="bk-form" data-form="song"><label class="label" for="ftitel">Titel</label><input id="ftitel" maxlength="120" value="${e(s.titel)}" required>
         <label class="label" for="fton">Tonart</label><div class="bk-reihe"><select id="fton">${N.map((r) => `<option${r === s.ton.r ? " selected" : ""}>${r}</option>`).join("")}</select>
         <select id="fmoll" aria-label="Dur oder Moll"><option value="0">Dur</option><option value="1"${s.ton.moll ? " selected" : ""}>Moll</option></select></div>
-        <label class="label" for="ftakte">Takte pro Zeile</label><input id="ftakte" type="number" min="1" max="16" value="${s.takte}">
+        ${dlg.s ? `<label class="label" for="ftakte">Takte pro Zeile</label><input id="ftakte" type="number" min="1" max="16" value="${s.takte}">` : ""}
         <div class="bk-reihe"><button type="submit" class="bk-t hi">OK</button><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></form>`;
       $("ftitel").focus();
     } else if (dlg.typ === "teil") {
@@ -170,7 +177,8 @@
       $("tasten").innerHTML = tasten();
       // Markierung bzw. Schreibmarke nicht hinter der Leiste verschwinden lassen (Handy)
       const m = $("blatt").querySelector(".sel, .bk-l.an"), unten = $("tasten").getBoundingClientRect().top;
-      if (m && innerWidth < 900 && (m.getBoundingClientRect().bottom > unten || m.getBoundingClientRect().top < 0)) m.scrollIntoView({ block: "center" });
+      const r = m?.getBoundingClientRect();
+      if (r && innerWidth < 900 && (r.bottom > unten || r.top < 60)) scrollBy({ top: r.top - unten / 2, behavior: "instant" }); // in die Mitte des freien Bereichs über der Leiste
     }
     if (!bearbeiten && imSong(song).length) ladeGriffe();
     const zg = !bearbeiten && gezeigt && db;
@@ -214,6 +222,11 @@
     zu: () => { dlg = null; zeigeDlg(); },
     teil: () => { dlg = { typ: "teil" }; zeigeDlg(); },
     teileigen: () => frage("Name des Teils", "", (n) => { neuerTeil(n); }),
+    tnotizeigen: () => { const p = sel.pos; frage("Eigene Notiz", "", (t) => aendere(() => voll(teilNotiz(song, p, t)))); },
+    zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
+    orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
+    trrunter: () => { const p = sel.pos; aendere(() => transponiere(song, p, -1)); },
+    trhoch: () => { const p = sel.pos; aendere(() => transponiere(song, p, 1)); },
     fertig: () => { sel = null; zeichne(); },
     zneu: () => { if (!song.ablauf.length) return TU.teil(); ortOk(); aendere(() => (ort = voll(zeile(song, ort, "neu"), ort))); },
     pause: () => setze({ pause: 1 }),
@@ -263,7 +276,7 @@
     },
   };
   const neuerTeil = (name) => {
-    const p = ort?.pos ?? song.ablauf.length - 1;
+    const p = song.ablauf.length - 1; // immer ans Ende; verschieben geht mit ▲
     dlg = null;
     aendere(() => { const q = voll(teilNeu(song, Math.min(p, song.ablauf.length - 1), name)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; sel = null; });
   };
@@ -283,8 +296,9 @@
     if (d.p) return setze({ p: d.p });
     if (d.a && t.classList.contains("bk-t")) return setze({ a: d.a });
     if (d.a) { gezeigt = gezeigt === d.a ? null : d.a; ladeGriffe(); return zeichne(); } // Akkord im Spielen
+    if (d.tnotiz) { const p = sel.pos; return aendere(() => voll(teilNotiz(song, p, d.tnotiz))); }
     if (d.notiz) { const s = sel; return aendere(() => voll(notiz(song, s, d.notiz))); }
-    if (d.verweis) { const p = ort?.pos ?? song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; }); }
+    if (d.verweis) { const p = song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; }); }
     if (d.neu) return neuerTeil(d.neu);
     if (d.teil !== undefined) { sel = sel?.typ === "teil" && sel.pos === +d.teil ? null : { typ: "teil", pos: +d.teil }; return zeichne(); }
     if (t.classList.contains("bk-rand")) { const s = { typ: "zeile", pos: +d.pos, z: +d.z }; sel = sel?.typ === "zeile" && sel.pos === s.pos && sel.z === s.z ? null : s; ort = { pos: s.pos, z: s.z, i: 0 }; return zeichne(); }
@@ -313,7 +327,7 @@
     if (f === "song") {
       const titel = $("ftitel").value.trim().slice(0, 120) || "Ohne Titel";
       const ton = { r: $("fton").value, moll: $("fmoll").value === "1" };
-      const takte = Math.min(16, Math.max(1, Math.round(+$("ftakte").value) || 4));
+      const takte = $("ftakte") ? Math.min(16, Math.max(1, Math.round(+$("ftakte").value) || 4)) : 4;
       const alt = dlg.s; dlg = null;
       if (alt) return aendere(() => Object.assign(song, { titel, ton, takte }));
       const s = neuerSong({ titel, ton, takte });
