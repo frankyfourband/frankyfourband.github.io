@@ -378,3 +378,4 @@ html.hell { background: #F7F3EC; }
   .bk-kbd { display: block; }
   .bk-dlg { inset: 10vh auto auto 50%; width: min(720px, 90vw); translate: -50% 0; border: 2px solid var(--kirsche); }
 }
+.bk-wege { display: flex; flex-wrap: wrap; gap: 0 12px; }
