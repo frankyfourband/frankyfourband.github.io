@@ -147,7 +147,7 @@ function render(original, modus = "EA", art = "power", kapoN = 0) {
 
 if (typeof module !== "undefined") {
   module.exports = { pc, isChordLine, parse, optimise, render };
-} else {
+} else if (document.getElementById("inp")) { // nur auf /chords/; der Baukasten nutzt nur die Funktionen oben
   const $ = (id) => document.getElementById(id);
   const merk = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const hol = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };

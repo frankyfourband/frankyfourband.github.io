@@ -1,0 +1,74 @@
+---
+permalink: /baukasten/
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+{% include head.html %}
+<meta name="robots" content="noindex">
+<title>Song-Baukasten – Franky Four</title>
+</head>
+<body>
+{% include leiste.html %}
+<main class="pc bk" id="bk">
+  <section class="abschnitt">
+    <p class="label" id="meldung" role="status" aria-live="polite"></p>
+
+    <div id="liste">
+      <h1 class="pc-song">Song-Baukasten</h1>
+      <p><button type="button" class="knopf" data-tu="neu">+ Neuer Song</button></p>
+      <ul id="songs" class="bk-songs"></ul>
+      <p id="wieder" hidden><button type="button" class="bk-k" data-tu="wieder">↶ Gelöschten Song zurückholen</button></p>
+      <p class="label" id="ohnespeicher" hidden>Wird auf diesem Gerät nicht gespeichert.</p>
+    </div>
+
+    <div id="song" hidden>
+      <p><button type="button" class="bk-k" data-tu="zurliste">‹ Meine Songs</button></p>
+      <div class="bk-kopf">
+        <h1 class="pc-song" id="titel"></h1>
+        <p class="label" id="info"></p>
+      </div>
+      <div class="pc-modus" id="tabs" role="group" aria-label="Ansicht">
+        <button type="button" data-ansicht="bearbeiten">Bearbeiten</button>
+        <button type="button" data-ansicht="spielen">Spielen</button>
+        <button type="button" data-tu="teilen">Teilen</button>
+        <button type="button" data-tu="uebernehmen" hidden>Übernehmen</button>
+      </div>
+      <div class="pc-regler" id="regler">
+        <button type="button" id="zurueck" data-tu="zurueck" aria-label="Rückgängig">↶</button>
+        <button type="button" id="vor" data-tu="vor" aria-label="Wiederholen">↷</button>
+        <button type="button" id="einst" data-tu="kopf">✎ Titel, Tonart, Takte</button>
+        <button type="button" id="hell" aria-pressed="false">☀ Hell</button>
+      </div>
+      <div id="modus" class="pc-modus" role="group" aria-label="Griffweise">
+        <button type="button" data-m="EA">E + A</button>
+        <button type="button" data-m="E">Nur E</button>
+        <button type="button" data-m="A">Nur A</button>
+        <button type="button" data-m="D">Drop D</button>
+      </div>
+      <p class="label" id="saiten"></p>
+      <div class="bk-arbeit">
+        <div id="blatt" class="bk-blatt"></div>
+        <div id="tasten" class="bk-tasten" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="dlg" class="bk-dlg" hidden></div>
+<div id="zeige" class="pc-zeige" hidden></div>
+<div class="pc-scroll" id="scroller" hidden>
+  <div class="zeile">
+  <button id="los" type="button">▶ Scrollen</button>
+  <button id="langsamer" type="button" aria-label="Langsamer">−</button>
+  <span id="tempo" aria-label="Tempo">20</span>
+  <button id="schneller" type="button" aria-label="Schneller">+</button>
+  </div>
+</div>
+<footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
+<script src="/assets/akkorde.js"></script>
+<script src="/assets/powerchords.js"></script>
+<script src="/assets/autoscroll.js"></script>
+<script src="/assets/baukasten-logik.js"></script>
+<script src="/assets/baukasten.js"></script>
+</body>
+</html>
