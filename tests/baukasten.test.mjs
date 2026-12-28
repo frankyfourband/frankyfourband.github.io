@@ -200,3 +200,35 @@ test("pruefe: Grenzen und ungültige Teile", () => {
   assert.equal(pruefe(null), null);
   assert.equal(pruefe({ ...beispiel(), teile: { a: { name: "x", ton: { r: "Q" }, zeilen: [] } }, ablauf: [{ teil: "a" }] }).teile.a.ton, null);
 });
+
+// Abschluss-Review
+test("C1: Editor hält die Grenzen ein, Song bleibt gültig", () => {
+  const s = neuerSong({ titel: "G", ton: { r: "E", moll: false } });
+  teilNeu(s, -1, "Verse");
+  let o = { pos: 0, z: 0, i: 0 };
+  for (let k = 0; k < 40; k++) o = el(s, o, "einfuegen", { p: "E" }) || o;
+  assert.equal(s.teile[s.ablauf[0].teil].zeilen[0].el.length, 32);
+  assert.equal(el(s, o, "einfuegen", { p: "E" }), false);
+  for (let k = 0; k < 12; k++) notiz(s, { pos: 0, z: 0 }, "n" + k);
+  assert.equal(s.teile[s.ablauf[0].teil].zeilen[0].notiz.length, 8);
+  for (let k = 0; k < 70; k++) zeile(s, { pos: 0, z: 0 }, k % 2 ? "neu" : "duplizieren");
+  assert.equal(s.teile[s.ablauf[0].teil].zeilen.length, 64);
+  for (let k = 0; k < 50; k++) teilNeu(s, 0, "T" + k);
+  assert.equal(Object.keys(s.teile).length, 40);
+  for (let k = 0; k < 120; k++) teilVerweis(s, 0, s.ablauf[0].teil);
+  assert.equal(s.ablauf.length, 100);
+  assert.equal(teil(s, 0, "duplizieren"), false);
+  assert.ok(pruefe(JSON.parse(JSON.stringify(s))));
+});
+
+test("I1: Namen von Objekt-Eigenschaften und Nicht-Texte als Teil-Verweis", async () => {
+  for (const teil of ["toString", "constructor", "__proto__", ["t1"]]) {
+    const p = pruefe({ v: 1, ton: { r: "C" }, teile: {}, ablauf: [{ teil }] });
+    assert.ok(p === null || p.ablauf.length === 0, String(teil));
+    if (p) assert.doesNotThrow(() => { ablauf(p); lagen(p, "EA"); });
+  }
+  assert.equal(pruefe({ v: 1, ton: { r: "C" }, teile: { __proto__: null, ["__proto__"]: { name: "x", zeilen: [] } }, ablauf: [] })?.teile.__proto__?.name, undefined);
+  assert.equal(pruefe({ v: 1, ton: { r: "C" }, teile: null, ablauf: [] }), null);
+  assert.notEqual(pruefe({ ...beispiel(), id: ["abc"] }).id, "abc");
+  assert.equal(typeof pruefe({ ...beispiel(), id: ["abc"] }).id, "string");
+});

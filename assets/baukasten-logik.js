@@ -37,6 +37,8 @@
 
   // Bearbeiten: ändert song direkt. Ort = {pos (Index im Ablauf), z (Zeile), i (Element)};
   // ein Vorkommen bearbeiten heißt immer den Teil selbst bearbeiten (verknüpft).
+  // Grenzen gelten im Editor wie beim Prüfen fremder Daten, sonst fiele ein großer Song beim Laden weg
+  const G = { teile: 40, ablauf: 100, zeilen: 64, el: 32, notiz: 8 };
   const neueId = () => Math.random().toString(36).slice(2, 10);
   const kurz = (s, n) => String(s ?? "").trim().slice(0, n);
   const neuerSong = ({ titel, ton, takte = 4 }) => ({ v: 1, id: neueId(), titel: kurz(titel, 120), ton: { r: ton.r, moll: !!ton.moll }, takte, teile: {}, ablauf: [] });
@@ -46,12 +48,14 @@
   const kopie = (x) => JSON.parse(JSON.stringify(x));
 
   function teilNeu(song, pos, name, ton = null) {
+    if (Object.keys(song.teile).length >= G.teile || song.ablauf.length >= G.ablauf) return false;
     const id = teilId(song);
     song.teile[id] = { name: kurz(name, 24) || "Teil", ton, zeilen: [{ notiz: [], el: [] }] };
     song.ablauf.splice(pos + 1, 0, { teil: id });
     return pos + 1;
   }
   function teilVerweis(song, pos, id, halb = false) {
+    if (song.ablauf.length >= G.ablauf) return false;
     song.ablauf.splice(pos + 1, 0, halb ? { teil: id, halb: true } : { teil: id });
     return pos + 1;
   }
@@ -73,6 +77,7 @@
       return Math.min(pos, a.length - 1);
     }
     if (aktion === "duplizieren" || aktion === "eigenstaendig") {
+      if (Object.keys(song.teile).length >= G.teile || (aktion === "duplizieren" && a.length >= G.ablauf)) return false;
       const t = song.teile[x.teil], id = teilId(song);
       const zeilen = x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen;
       song.teile[id] = { name: aktion === "duplizieren" ? freierName(song, t.name) : t.name, ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
@@ -88,6 +93,7 @@
   function zeile(song, o, aktion) {
     const zs = def(song, o.pos).zeilen, z = o.z;
     const ort = (z) => ({ pos: o.pos, z, i: 0 });
+    if ((aktion === "neu" || aktion === "duplizieren") && zs.length >= G.zeilen) return false;
     if (aktion === "neu") { zs.splice(z + 1, 0, { notiz: [], el: [] }); return ort(z + 1); }
     if (!zs[z]) return ort(z);
     if (aktion === "hoch") return ort(tausche(zs, z, z - 1));
@@ -100,7 +106,7 @@
     const t = kurz(text, 24), n = def(song, o.pos).zeilen[o.z].notiz;
     if (!t) return;
     const k = n.indexOf(t);
-    if (k >= 0) n.splice(k, 1); else n.push(t);
+    if (k >= 0) n.splice(k, 1); else if (n.length < G.notiz) n.push(t); else return false;
   }
   // gültiges Element oder null; fremde Felder fallen weg
   const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 12 && zerlege(w.a) ? { a: w.a } : null);
@@ -110,6 +116,7 @@
     if (aktion === "einfuegen" || aktion === "ersetzen") {
       const w = element(wert);
       if (!w) return false;
+      if (aktion === "einfuegen" && e.length >= G.el) return false;
       if (aktion === "einfuegen") { e.splice(i, 0, w); return ort(i + 1); }
       if (e[i]) e[i] = w;
       return ort(i);
@@ -133,25 +140,25 @@
   // Fremde Daten (Link, Speicher): neues Objekt nur aus bekannten Feldern; zu groß → null
   const tonOk = (t) => (t && N.includes(t.r) ? { r: t.r, moll: !!t.moll } : null);
   function pruefe(o) {
-    if (!o || o.v !== 1 || typeof o.teile !== "object" || !Array.isArray(o.ablauf)) return null;
+    if (!o || o.v !== 1 || !o.teile || typeof o.teile !== "object" || !Array.isArray(o.ablauf)) return null;
     const ton = tonOk(o.ton);
     const ids = Object.keys(o.teile);
-    if (!ton || ids.length > 40 || o.ablauf.length > 100) return null;
+    if (!ton || ids.length > G.teile || o.ablauf.length > G.ablauf) return null;
     const teile = {};
     for (const id of ids) {
       const t = o.teile[id];
-      if (!/^[a-z0-9]{1,12}$/i.test(id) || !t || !Array.isArray(t.zeilen) || t.zeilen.length > 64) return null;
+      if (!/^[a-z0-9]{1,12}$/i.test(id) || !t || !Array.isArray(t.zeilen) || t.zeilen.length > G.zeilen) return null;
       const zeilen = [];
       for (const z of t.zeilen) {
-        if (!z || !Array.isArray(z.el) || z.el.length > 32 || (z.notiz && (!Array.isArray(z.notiz) || z.notiz.length > 8))) return null;
+        if (!z || !Array.isArray(z.el) || z.el.length > G.el || (z.notiz && (!Array.isArray(z.notiz) || z.notiz.length > G.notiz))) return null;
         zeilen.push({ notiz: (z.notiz || []).filter((n) => typeof n === "string").map((n) => kurz(n, 24)).filter(Boolean), el: z.el.map(element).filter(Boolean) });
       }
       teile[id] = { name: kurz(t.name, 24) || "Teil", ton: tonOk(t.ton), zeilen };
     }
-    const ablauf = o.ablauf.filter((x) => x && teile[x.teil]).map((x) => (x.halb ? { teil: x.teil, halb: true } : { teil: x.teil }));
+    const ablauf = o.ablauf.filter((x) => x && typeof x.teil === "string" && Object.hasOwn(teile, x.teil)).map((x) => (x.halb ? { teil: x.teil, halb: true } : { teil: x.teil }));
     for (const id of Object.keys(teile)) if (!ablauf.some((x) => x.teil === id)) delete teile[id];
     const takte = Number.isInteger(o.takte) && o.takte >= 1 && o.takte <= 16 ? o.takte : 4;
-    return { v: 1, id: /^[a-z0-9]{1,12}$/i.test(o.id) ? o.id : neueId(), titel: kurz(o.titel, 120) || "Ohne Titel", ton, takte, teile, ablauf };
+    return { v: 1, id: typeof o.id === "string" && /^[a-z0-9]{1,12}$/i.test(o.id) ? o.id : neueId(), titel: kurz(o.titel, 120) || "Ohne Titel", ton, takte, teile, ablauf };
   }
   const strom = (daten, t) => new Response(new Blob([daten]).stream().pipeThrough(t)).arrayBuffer();
   async function kodiere(song) {
