@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-const { zerlege, kapo, griffe, svg } = createRequire(import.meta.url)("../assets/akkorde.js");
+const { zerlege, kapo, griffe, svg, karte } = createRequire(import.meta.url)("../assets/akkorde.js");
 const db = JSON.parse(readFileSync(new URL("../assets/griffe.json", import.meta.url)));
 
 test("zerlege trennt Grundton, Zusatz und Bass", () => {
@@ -41,4 +41,13 @@ test("svg zeichnet ein Griffbild", () => {
 test("svg: zweistellige Bundzahl ragt nicht ins Griffbild", () => {
   const t = /<text x="([\d.]+)"[^>]*text-anchor="end"[^>]*>12<\/text>/.exec(svg({ f: [1, 3, 3, 2, 1, 1], g: [], b: 12, r: [1] }));
   assert.ok(t && +t[1] <= 13, "Bundzahl rechtsbündig vor den Punkten der tiefen E-Saite (ab x=15)");
+});
+
+test("karte zeigt Name, SVG und Variante 1/n", () => {
+  const k = karte(db, "Am", 0);
+  assert.ok(k.includes('data-a="Am"') && k.includes("<svg") && k.includes("1/"));
+  assert.ok(karte(db, "Am", 99).includes(`${griffe(db, "Am").pos.length}/`)); // Index wird begrenzt
+  const x = karte(db, "Xyz", 0);
+  assert.ok(x.includes("<b>Xyz</b>") && !x.includes("<svg"));
+  assert.ok(!karte(db, "<b>", 0).includes("<b><b>"));
 });

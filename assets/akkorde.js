@@ -68,4 +68,14 @@ function svg(p) {
   return `<svg class="griffbild" viewBox="0 0 92 102" width="92" height="102" role="img" aria-label="Griffbild" stroke="currentColor" fill="currentColor">${teile.join("")}</svg>`;
 }
 
-if (typeof module !== "undefined") module.exports = { zerlege, kapo, griffe, svg };
+const akEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Griffkarte: Name, Griffbild der Variante i (begrenzt), Blätter-Knöpfe data-v; ohne Griff nur der Name
+function karte(db, name, i) {
+  const g = griffe(db, name), n = akEsc(name);
+  if (!g.pos.length) return `<div class="karte" data-a="${n}"><b>${n}</b></div>`;
+  i = Math.min(g.pos.length - 1, Math.max(0, i | 0));
+  return `<div class="karte" data-a="${n}"><b>${n}${g.ca ? ' <span title="ähnlicher Griff">≈</span>' : ""}</b>${svg(g.pos[i])}` +
+    (g.pos.length > 1 ? `<span class="var"><button type="button" data-v="-1" aria-label="Vorige Variante von ${n}">‹</button>${i + 1}/${g.pos.length}<button type="button" data-v="1" aria-label="Nächste Variante von ${n}">›</button></span>` : "") + "</div>";
+}
+
+if (typeof module !== "undefined") module.exports = { zerlege, kapo, griffe, svg, karte };

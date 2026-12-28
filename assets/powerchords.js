@@ -174,17 +174,11 @@ if (typeof module !== "undefined") {
     fetch("/assets/griffe.json").then((x) => x.json()).then((d) => { db = d; zeichnen(); }).catch(() => {}).finally(() => (laedt = false));
   };
   const variante = (name, n) => Math.min(n - 1, Math.max(0, +hol("pc-griff:" + name) || 0));
-  const karte = (name) => {
-    const g = griffe(db, name);
-    if (!g.pos.length) return `<div class="karte" data-a="${esc(name)}"><b>${esc(name)}</b></div>`;
-    const i = variante(name, g.pos.length);
-    return `<div class="karte" data-a="${esc(name)}"><b>${esc(name)}${g.ca ? ' <span title="ähnlicher Griff">≈</span>' : ""}</b>${svg(g.pos[i])}` +
-      (g.pos.length > 1 ? `<span class="var"><button type="button" data-v="-1" aria-label="Vorige Variante von ${esc(name)}">‹</button>${i + 1}/${g.pos.length}<button type="button" data-v="1" aria-label="Nächste Variante von ${esc(name)}">›</button></span>` : "") + "</div>";
-  };
+  const karteVon = (name) => karte(db, name, variante(name, griffe(db, name).pos.length));
   let gezeigt = null; // Akkord im Einblend-Feld
   const zeige = () => {
     $("zeige").hidden = !gezeigt || !db || art !== "akkorde";
-    if (!$("zeige").hidden) $("zeige").innerHTML = karte(gezeigt) + '<button type="button" class="zu" aria-label="Griffbild schließen">✕</button>';
+    if (!$("zeige").hidden) $("zeige").innerHTML = karteVon(gezeigt) + '<button type="button" class="zu" aria-label="Griffbild schließen">✕</button>';
   };
   const zeichnen = () => {
     if (art === "akkorde") ladeGriffe();
@@ -205,7 +199,7 @@ if (typeof module !== "undefined") {
       if (r.wege) b.querySelector("small").textContent = `${r.wege[b.dataset.m]} Bünde${r.wege[b.dataset.m] === min ? " ★" : ""}`;
     }
     $("legende").innerHTML = r.legende;
-    $("griffe").innerHTML = db && !power ? r.namen.map(karte).join("") : "";
+    $("griffe").innerHTML = db && !power ? r.namen.map(karteVon).join("") : "";
     $("blatt").innerHTML = r.blatt;
     $("blatt").classList.toggle("ohne-text", !textAn);
     for (const el of [$("blatt"), $("griffe"), $("zeige")]) { el.style.setProperty("--pc-text", gr.text); el.style.setProperty("--pc-akk", gr.akk); }
@@ -253,28 +247,5 @@ if (typeof module !== "undefined") {
   $("inp").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { merk(KEY, $("inp").value); zeichnen(); }, 300); });
   zeichnen();
 
-  // Autoscroller
-  let v = Math.min(100, Math.max(5, +hol("pc-tempo") || 20)), an = false, last = null, acc = 0, lock = null;
-  const tempo = () => { $("tempo").textContent = v; merk("pc-tempo", v); };
-  const stop = () => { an = false; $("los").textContent = "▶ Scrollen"; lock?.release().catch(() => {}); lock = null; };
-  const step = (ts) => {
-    if (!an) return;
-    if (last !== null) {
-      acc += (v * (ts - last)) / 1000;
-      const d = Math.floor(acc);
-      if (d) { window.scrollBy({ top: d, behavior: "instant" }); acc -= d; }
-    }
-    last = ts;
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 1) return stop();
-    requestAnimationFrame(step);
-  };
-  $("los").addEventListener("click", () => {
-    if (an) return stop();
-    an = true; last = null; acc = 0; $("los").textContent = "❚❚ Stopp";
-    navigator.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {}); // Bildschirm bleibt an
-    requestAnimationFrame(step);
-  });
-  $("langsamer").addEventListener("click", () => { v = Math.max(5, v - 5); tempo(); });
-  $("schneller").addEventListener("click", () => { v = Math.min(100, v + 5); tempo(); });
-  tempo();
+  autoscroll({ los: $("los"), langsamer: $("langsamer"), schneller: $("schneller"), tempo: $("tempo"), merk, hol });
 }
