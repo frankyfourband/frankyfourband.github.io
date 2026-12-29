@@ -447,7 +447,7 @@ html.hell { background: #F7F3EC; }
 .bk #meldung:empty { display: none; }
 .bk .abschnitt { padding-top: 24px; }
 @media (min-width: 900px) { .bk-reihe.bk-akt { position: static; margin: 8px 0; padding: 8px 0 0; } } /* PC: Leiste scrollt nicht in sich, Tastenhinweis bleibt frei */
-.bk-svg { width: 22px; height: 22px; vertical-align: middle; fill: currentColor; stroke: currentColor; stroke-width: 2; }
+.bk-svg { width: 22px; height: 22px; vertical-align: middle; }
 .bk-t.bk-pz { gap: 2px; color: var(--asche); }
 .bk-t.bk-pz small { font-size: 10px; }
 .bk-akt .bk-t small { hyphens: manual; overflow-wrap: normal; }

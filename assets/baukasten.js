@@ -124,7 +124,7 @@
     }
     const hier = ort && ablauf(song)[ort.pos];
     const hinweis = hier && (hier.ref || hier.halb) && !sel ? `<p class="bk-hinweis klein">🔗 Verknüpft mit „${e(hier.name)}“ ${k('data-tu="orteigen"', "✂ Eigenständig")}</p>` : "";
-    const pause = k('data-tu="pause" aria-label="Pause einfügen" title="Pause"', '<svg class="bk-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none"/></svg><small>Pause</small>', "bk-pz");
+    const pause = k('data-tu="pause" aria-label="Pause einfügen" title="Pause"', '<svg class="bk-svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none"/></svg><small>Pause</small>', "bk-pz");
     const band = art === "p"
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}${pause}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${pause}</div>
