@@ -110,7 +110,7 @@
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
-        ${unten(ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), ik("zdup", "⧉", "Kopie", "Zeile duplizieren"), weg("zweg"), fertig)}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
+        ${unten(ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), ik("zdup", "⧉", "Dupli&shy;zieren", "Zeile duplizieren"), weg("zweg"), fertig)}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
     }
     if (sel?.typ === "teil") {
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
@@ -120,18 +120,19 @@
         <div class="bk-reihe bk-feld"><span class="bk-lab">Name</span>${k('data-tu="tname"', `✎ ${e(d.name)} ▾`)}</div>
         <div class="bk-reihe bk-feld"><span class="bk-lab">Tonart</span>${k('data-tu="trrunter" aria-label="Halbton tiefer, Akkorde mit"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="trhoch" aria-label="Halbton höher, Akkorde mit"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}</div>
         <p class="bk-lab">Notiz für dieses Vorkommen</p>${notizen("data-tnotiz", a.notiz, a.notiz, "tnotizeigen")}</div>
-        ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Kopie", "Teil duplizieren"), weg("tweg"), fertig)}`;
+        ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), weg("tweg"), fertig)}`;
     }
     const hier = ort && ablauf(song)[ort.pos];
     const hinweis = hier && (hier.ref || hier.halb) && !sel ? `<p class="bk-hinweis klein">🔗 Verknüpft mit „${e(hier.name)}“ ${k('data-tu="orteigen"', "✂ Eigenständig")}</p>` : "";
+    const pause = k('data-tu="pause" aria-label="Pause einfügen" title="Pause"', '<svg class="bk-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none"/></svg><small>Pause</small>', "bk-pz");
     const band = art === "p"
-      ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
-      : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}</div>
+      ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}${pause}</div>`
+      : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${pause}</div>
          <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).filter((a) => !vo.akkorde.includes(a)).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
     return `${sel?.typ === "el" ? '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg"), fertig) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("pause", "<span class=\"bk-ps\">❚❚</span>", "Pause", "Pause einfügen")}${ik("zwie", "⧉", "Kopie", "Zeile wie vorige")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
+      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg"), fertig) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
