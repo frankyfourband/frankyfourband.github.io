@@ -94,6 +94,7 @@ test("eigenstaendig an halb-Verweis: 2 Zeilen, kein halb, Original bleibt", () =
   assert.equal(s.teile[x.teil].zeilen.length, 2);
   assert.equal(s.teile.a.zeilen.length, 3);
   assert.equal(ablauf(s)[2].ref, false);
+  assert.equal(s.teile[x.teil].name, s.teile.a.name + " 2"); // eigener Teil, eigener Name
 });
 
 test("loeschen: erste Stelle weg → nächste ist Original; letzte weg → Teil weg", () => {

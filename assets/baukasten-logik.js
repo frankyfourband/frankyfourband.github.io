@@ -111,7 +111,7 @@
       if (Object.keys(song.teile).length >= G.teile || (aktion === "duplizieren" && a.length >= G.ablauf)) return false;
       const t = song.teile[x.teil], id = teilId(song);
       const zeilen = x.halb ? halbe(t.zeilen) : t.zeilen;
-      song.teile[id] = { name: aktion === "duplizieren" ? freierName(song, t.name) : t.name, ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
+      song.teile[id] = { name: freierName(song, t.name), ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
       if (aktion === "duplizieren") { a.splice(pos + 1, 0, { teil: id }); return pos + 1; }
       a[pos] = x.notiz?.length ? { teil: id, notiz: x.notiz } : { teil: id };
       return pos;

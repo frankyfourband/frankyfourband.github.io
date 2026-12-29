@@ -353,7 +353,7 @@
     zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); if (halbEnde()) return; aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
     sichern: () => { speichere(); sel = null; ansicht = "spielen"; ruhe = false; melde("Gespeichert ✓"); scrollTo({ top: 0, behavior: "instant" }); zeichne(); },
     tippweg: () => { merk("bk-tipp2", "1"); zeichne(); },
-    orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
+    orteigen: () => { const p = ort.pos; let ok = false; aendere(() => (ok = voll(teil(song, p, "eigenstaendig"), false) !== false)); if (ok) eigenName(p); },
     thalb: () => { const p = sel.pos; aendere(() => teilHalb(song, p)); },
     trrunter: () => { const p = sel.pos; aendere(() => transponiere(song, p, -1)); },
     trhoch: () => { const p = sel.pos; aendere(() => transponiere(song, p, 1)); },
@@ -402,7 +402,7 @@
     maleigen: () => { const z = dlg.ziel; frage("Wie oft? (Zahl)", "", (w) => { const n = parseInt(w, 10); if (!(n >= 2 && n <= 99)) return "Bitte eine Zahl von 2 bis 99."; setzeMal(z, n + "x"); }, 2); },
     nameeigen: () => { const p = dlg.pos; frage("Neuer Name", song.teile[song.ablauf[p].teil].name, (n) => benenne(p, n)); },
     tdup: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: voll(teil(song, p, "duplizieren"), p) }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
-    teigen: () => { const p = sel.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
+    teigen: () => { const p = sel.pos; let ok = false; aendere(() => (ok = voll(teil(song, p, "eigenstaendig"), false) !== false)); if (ok) eigenName(p); },
     tweg: () => { const p = sel.pos; sel = null; aendere(() => { teil(song, p, "loeschen"); ort = endeVon(p - 1); }); }, // Marke ans Ende des vorigen Teils
     tmoll: () => { const p = sel.pos, t = tonBei(p); aendere(() => teilTon(song, p, { r: t.r, moll: !t.moll })); },
     teilen: async () => {
@@ -424,6 +424,7 @@
     aendere(() => { if (alt) um(alt); if (neu && neu !== alt) voll(um(neu)); });
   };
   const nimm = (s, text) => { songs.unshift(s); song = s; fremd = false; speichere(); history.replaceState(null, "", location.pathname); melde(text); zeichne(); };
+  const eigenName = (p) => melde(`Eigenständig – heißt jetzt „${song.teile[song.ablauf[p].teil].name}“. Umbenennen: Überschrift antippen.`);
   const endeVon = (p) => { const t = ablauf(song)[p]; if (!t) return null; const l = t.zeilen.length - 1; return { pos: p, z: l, i: l >= 0 ? t.zeilen[l].el.length : 0 }; };
   const umbenennen = (p) => { dlg = { typ: "name", pos: p }; zeigeDlg(); };
   const benenne = (p, n) => {
