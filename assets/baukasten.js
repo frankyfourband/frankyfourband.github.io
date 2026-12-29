@@ -27,6 +27,7 @@
   let song = null, fremd = false, ansicht = "liste";
   let modus = ["EA", "E", "A", "D"].includes(hol("pc-modus")) ? hol("pc-modus") : "EA";
   let art = hol("bk-art") === "a" ? "a" : "p";
+  let aus = hol("bk-aus") !== "nein"; // Wiederholungen ausschreiben oder nur als Hinweis
   let ruhe = false; // nichts ausgewählt, Werkzeugleiste ausgeblendet
   let ort = null, sel = null, zuletzt = null, dlg = null, gezeigt = null;
   const zu = new WeakSet(); // eingeklappte Vorkommen (Einträge in song.ablauf)
@@ -73,7 +74,7 @@
     const pc = (r) => { const g = res[r]; return `<b class="${g.s === "A" ? "gA" : "gE"}">${e(r)} ${g.f}</b>`; };
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
     // Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2); beim Bearbeiten sind die Kopien blass und nicht antippbar
-    const mal = (liste) => Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
+    const mal = (liste) => !aus ? 1 : Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
     const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}">${e(w)}</span>`; }).join("");
     const teile = ablauf(song).map((t) => {
       const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
@@ -204,7 +205,7 @@
     const a = document.activeElement;
     if (!a || !$("bk").contains(a) || a.tagName !== "BUTTON") return null;
     const d = a.dataset;
-    for (const k of ["tu", "klapp", "p", "a", "art", "ansicht", "notiz", "tnotiz", "m", "teil", "oeffne"]) if (d[k] !== undefined) return `button[data-${k}="${CSS.escape(d[k])}"]`;
+    for (const k of ["tu", "klapp", "p", "a", "art", "wdh", "ansicht", "notiz", "tnotiz", "m", "teil", "oeffne"]) if (d[k] !== undefined) return `button[data-${k}="${CSS.escape(d[k])}"]`;
     if (d.pos !== undefined) return `button.${a.classList[0]}[data-pos="${d.pos}"][data-z="${d.z}"]${d.i !== undefined ? `[data-i="${d.i}"]` : ""}`;
     return a.id ? "#" + a.id : null;
   };
@@ -245,6 +246,7 @@
     $("tabs").querySelector('[data-ansicht="spielen"]').hidden ||= bearbeiten; // beim Bearbeiten ersetzt Speichern den Wechsel
     $("hell").hidden = bearbeiten;
     for (const b of $("modus").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === modus));
+    for (const b of $("wdh").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.wdh === "ja") === aus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
     $("blatt").innerHTML = blatt(bearbeiten);
     if (!song.ablauf.length) ruhe = false;
@@ -525,6 +527,7 @@
     if (d.loesche) { geloescht.push({ s: songs.splice(+d.loesche, 1)[0], i: +d.loesche }); speichere(); return zeichne(); }
     if (d.ansicht) { ansicht = d.ansicht; sel = null; ruhe = false; return zeichne(); }
     if (d.m) { modus = d.m; merk("pc-modus", modus); return zeichne(); }
+    if (d.wdh) { aus = d.wdh === "ja"; merk("bk-aus", aus ? "ja" : "nein"); return zeichne(); }
     if (d.art) { art = d.art; merk("bk-art", art); return zeichne(); }
     if (d.p) return setze({ p: d.p });
     if (d.a && t.classList.contains("bk-t")) return setze({ a: d.a });
