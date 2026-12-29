@@ -271,8 +271,8 @@
     }
     const bearbeiten = ansicht === "bearbeiten";
     if (bearbeiten) ortOk();
-    $("titel").textContent = song.titel;
-    $("info").textContent = `Tonart ${tonName(song.ton)} · 1 Zeile = ${song.takte} Takte${fremd ? " · per Link geöffnet" : ""}`;
+    $("titel").innerHTML = `${e(song.titel)} <span class="bk-tonart" title="Tonart">${e(tonName(song.ton))}</span>`;
+    $("info").textContent = `1 Zeile = ${song.takte} Takte${fremd ? " · per Link geöffnet" : ""}`;
     for (const b of $("tabs").querySelectorAll("[data-ansicht]")) b.hidden = b.dataset.ansicht === ansicht || (fremd && b.dataset.ansicht === "bearbeiten"); // nur der Wechsel zur anderen Ansicht
     $("tabs").querySelector('[data-tu="uebernehmen"]').hidden = !fremd;
     $("fremd").hidden = !fremd;
