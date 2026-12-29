@@ -7,7 +7,8 @@
   const hol = (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } };
   const KEY = "bk:songs";
   const VORLAGEN = ["Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Solo", "Outro", "Interlude"];
-  const NOTIZEN = ["2x", "3x", "4x", "Muted", "Picking", "Stop", "Palm"];
+  const NOTIZEN = ["Muted", "Picking", "Stop", "Palm"];
+  const MAL = /^\d+x$/i; // Wiederholungen: eine Taste „×“, Zahl über Auswahl
   const ZU = '<button type="button" class="bk-zu" data-tu="zu" aria-label="Schließen">✕</button>';
   const tonName = (t) => t.r + (t.moll ? "m" : "");
 
@@ -106,7 +107,7 @@
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
     const fertig = ik("fertig", "✓", "Fertig", "Auswahl beenden", "hi");
     const weg = (tu) => ik(tu, "✕", "Löschen", "Löschen", "weg");
-    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${[...new Set([...NOTIZEN, ...liste])].map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
+    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "×", "bk-nk"); })()}${[...new Set([...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
@@ -171,6 +172,10 @@
         <div class="bk-band wrap">${ids.map((id) => `<button type="button" class="bk-t" data-verweis="${id}">${e(song.teile[id].name)}<small>${song.teile[id].zeilen.length} Zeilen</small></button>`).join("") || '<span class="bk-lab">noch keine</span>'}</div>
         <p class="label">Neuer Teil</p><div class="bk-band wrap">${VORLAGEN.map((n) => `<button type="button" class="bk-t" data-neu="${n}">${n}</button>`).join("")}<button type="button" class="bk-t leer" data-tu="teileigen">✎ Eigener</button></div>
         <div class="bk-reihe"><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></div>`;
+    } else if (dlg.typ === "mal") {
+      const alt = malListe(dlg.ziel).find((x) => MAL.test(x));
+      $("dlg").innerHTML = ZU + `<div class="bk-form"><p class="label">Wie oft?</p>
+        <div class="bk-band wrap">${["2x", "3x", "4x", "5x", "6x", "8x"].map((n) => `<button type="button" class="bk-t" data-malwahl="${n}" aria-pressed="${n === alt}">${n}</button>`).join("")}<button type="button" class="bk-t leer" data-tu="maleigen">✎ Eigene</button>${alt ? '<button type="button" class="bk-t" data-malwahl="">Keine</button>' : ""}</div></div>`;
     } else if (dlg.typ === "name") {
       const alt = song.teile[song.ablauf[dlg.pos].teil].name;
       $("dlg").innerHTML = ZU + `<div class="bk-form"><p class="label">„${e(alt)}“ umbenennen</p>
@@ -336,6 +341,7 @@
     thoch: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: teil(song, p, "hoch") }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     trunter: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: teil(song, p, "runter") }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     tname: () => umbenennen(sel.pos),
+    maleigen: () => { const z = dlg.ziel; frage("Wie oft? (Zahl)", "", (w) => { const n = parseInt(w, 10); if (!(n >= 2 && n <= 99)) return "Bitte eine Zahl von 2 bis 99."; setzeMal(z, n + "x"); }, 2); },
     nameeigen: () => { const p = dlg.pos; frage("Neuer Name", song.teile[song.ablauf[p].teil].name, (n) => benenne(p, n)); },
     tdup: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: voll(teil(song, p, "duplizieren"), p) }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     teigen: () => { const p = sel.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
@@ -359,6 +365,12 @@
       history.replaceState(null, "", location.pathname);
       melde("Übernommen."); zeichne();
     },
+  };
+  // Wiederholung setzen: alte Zahl raus, neue rein (leer = keine)
+  const malListe = (ziel) => (ziel === "zeile" ? song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z].notiz : song.ablauf[sel.pos].notiz || []);
+  const setzeMal = (ziel, neu) => {
+    const s = sel, alt = malListe(ziel).find((x) => MAL.test(x)), um = (t) => (ziel === "zeile" ? notiz(song, s, t) : teilNotiz(song, s.pos, t));
+    aendere(() => { if (alt) um(alt); if (neu && neu !== alt) voll(um(neu)); });
   };
   const umbenennen = (p) => { dlg = { typ: "name", pos: p }; zeigeDlg(); };
   const benenne = (p, n) => {
@@ -501,6 +513,8 @@
     if (d.p) return setze({ p: d.p });
     if (d.a && t.classList.contains("bk-t")) return setze({ a: d.a });
     if (d.a) { gezeigt = gezeigt === d.a ? null : d.a; ladeGriffe(); return zeichne(); } // Akkord im Spielen
+    if (d.mal) { dlg = { typ: "mal", ziel: d.mal }; return zeigeDlg(); }
+    if (d.malwahl !== undefined) { const z = dlg.ziel; dlg = null; setzeMal(z, d.malwahl); return zeichne(); }
     if (d.tnotiz) { const p = sel.pos; return aendere(() => voll(teilNotiz(song, p, d.tnotiz))); }
     if (d.notiz) { const s = sel; return aendere(() => voll(notiz(song, s, d.notiz))); }
     if (d.verweis) { const p = song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) { ort = { pos: q, z: 0, i: 0 }; sel = { typ: "teil", pos: q }; } }); }
