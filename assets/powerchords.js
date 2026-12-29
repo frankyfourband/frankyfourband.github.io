@@ -61,7 +61,7 @@ function cands(r, modus = "EA") {
 }
 const pos = (g) => (g.f === 0 ? 1 : g.f); // Leersaite ≈ 1. Lage
 const cost = (a, b) => Math.abs(pos(a) - pos(b)) + (a.s !== b.s ? 0.4 : 0);
-const high = (g) => (g.f > 5 ? g.f - 5 : 0) + pos(g) * 0.01; // Bünde über 5 sind teuer (so greift man meist), bei Gleichstand die tiefere
+const high = (g) => (g.f > 5 ? (g.f - 5) * 1.5 : 0) + pos(g) * 0.01; // Bünde über 5 sind teuer (so greift man meist), bei Gleichstand die tiefere
 // eine feste Lage pro Grundton, Summe der Handwege über den Song minimal
 function optimise(seq, modus = "EA") {
   const uniq = [...new Set(seq)];

@@ -84,3 +84,5 @@ test("optimise bevorzugt tiefe Lagen: F im Beispiel-Song auf E 1, nicht A 8", ()
   assert.deepEqual(r.F, { s: "E", f: 1 });
   for (const [t, g] of Object.entries(r)) assert.ok(g.f <= 7, `${t} auf Bund ${g.f}`);
 });
+
+test("optimise: auch kurze Folge F D# F C# → F auf E 1", () => assert.deepEqual(optimise(["F", "D#", "F", "C#"], "EA").F, { s: "E", f: 1 }));

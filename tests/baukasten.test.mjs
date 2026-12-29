@@ -258,3 +258,12 @@ test("teilNotiz: am Vorkommen, an/aus, Grenzen, bleibt bei Eigenständig, übers
   assert.deepEqual(ablauf(r).map((x) => x.notiz), ablauf(s).map((x) => x.notiz));
   assert.deepEqual(pruefe({ ...beispiel(), ablauf: [{ teil: "a", notiz: ["x".repeat(40), 3] }] }).ablauf[0].notiz, ["x".repeat(24)]);
 });
+
+test("zeile neu an der Marke teilt die Zeile, Notizen bleiben oben", () => {
+  const s = beispiel(); s.teile.a.zeilen[0].notiz = ["2x"];
+  assert.deepEqual(zeile(s, { pos: 0, z: 0, i: 1 }, "neu"), { pos: 0, z: 1, i: 0 });
+  assert.deepEqual(s.teile.a.zeilen[0], { notiz: ["2x"], el: [{ p: "F" }] });
+  assert.deepEqual(s.teile.a.zeilen[1], { notiz: [], el: [{ p: "D#" }] });
+  zeile(s, { pos: 0, z: 1, i: 1 }, "neu"); // am Ende: leere neue Zeile
+  assert.deepEqual(s.teile.a.zeilen[2], { notiz: [], el: [] });
+});

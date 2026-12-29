@@ -100,7 +100,11 @@
     const zs = def(song, o.pos).zeilen, z = o.z;
     const ort = (z) => ({ pos: o.pos, z, i: 0 });
     if ((aktion === "neu" || aktion === "duplizieren") && zs.length >= G.zeilen) return false;
-    if (aktion === "neu") { zs.splice(z + 1, 0, { notiz: [], el: [] }); return ort(z + 1); }
+    if (aktion === "neu") { // an der Marke teilen (wie Enter im Text); ohne Marke leere Zeile
+      const rest = zs[z] && o.i !== undefined ? zs[z].el.splice(o.i) : [];
+      zs.splice(z + 1, 0, { notiz: [], el: rest });
+      return ort(z + 1);
+    }
     if (!zs[z]) return ort(z);
     if (aktion === "hoch") return ort(tausche(zs, z, z - 1));
     if (aktion === "runter") return ort(tausche(zs, z, z + 1));

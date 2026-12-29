@@ -106,13 +106,13 @@
     const hier = ort && ablauf(song)[ort.pos];
     const hinweis = hier && (hier.ref || hier.halb) ? `<p class="bk-hinweis">Verknüpft mit „${e(hier.name)}“ – Änderungen gelten überall, wo er vorkommt. ${k('data-tu="orteigen"', "Eigenständig machen")}</p>` : "";
     const band = art === "p"
-      ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
+      ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}</div>
          <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
     return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}${hinweis}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      <div class="bk-reihe bk-akt">${k('data-tu="zneu"', "↵ Zeile", "hi")}${k('data-tu="zwie"', "↵ wie vorige")}${k('data-tu="pause"', "Pause")}${k('data-tu="teil"', "+ Teil")}${k('data-tu="loesch"', "⌫", "", )}</div>
+      <div class="bk-reihe bk-akt">${k('data-tu="teil"', "+ Teil")}${k('data-tu="pause"', "Pause")}${k('data-tu="zwie"', "↵ wie vorige")}${k('data-tu="zneu"', "↵ Zeile", "hi")}${k('data-tu="loesch"', "⌫", "weg2")}</div>
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -234,7 +234,12 @@
       if (sel?.typ === "el") return TU.weg();
       if (sel?.typ === "zeile") return TU.zweg();
       if (sel?.typ === "teil") return TU.tweg();
-      if (!ortOk() || ort.i === 0) return;
+      if (!ortOk()) return;
+      if (ort.i === 0) { // am Zeilenanfang: leere Zeile weg, Marke ans Ende der vorigen
+        const zs = song.teile[song.ablauf[ort.pos].teil].zeilen;
+        if (zs[ort.z]?.el.length || ort.z === 0 && zs.length === 1) return;
+        return aendere(() => { const o = zeile(song, ort, "loeschen"); ort = { ...o, i: zs[o.z]?.el.length || 0 }; });
+      }
       aendere(() => (ort = el(song, { ...ort, i: ort.i - 1 }, "loeschen")));
     },
     links: () => { zuletzt = null;  const s = sel; aendere(() => (sel = { typ: "el", ...el(song, s, "links") })); },

@@ -305,7 +305,7 @@ html.hell { background: #F7F3EC; }
 }
 
 /* Baukasten (/baukasten/) */
-.bk button { font-family: "Space Grotesk", sans-serif; color: var(--knochen); cursor: pointer; }
+.bk button, .bk-dlg button { font-family: "Space Grotesk", sans-serif; color: var(--knochen); cursor: pointer; }
 .bk button:focus-visible, .bk input:focus-visible, .bk select:focus-visible, .bk-dlg :focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 .bk-k { min-height: 44px; padding: 0 14px; font-weight: 700; font-size: 16px; background: var(--rauch); border: 0; }
 .bk-songs { list-style: none; margin: 24px 0; padding: 0; }
@@ -354,9 +354,17 @@ html.hell { background: #F7F3EC; }
 .bk-el.sel, .bk-z.sel, .bk-h.sel { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 .bk-l { align-self: stretch; width: 8px; min-height: 44px; padding: 0; background: none; border: 0; }
 .bk-l.an { background: linear-gradient(var(--kirsche), var(--kirsche)) center / 3px 70% no-repeat; }
+.bk-l.an:only-child { background-position: left center; } /* leere Zeile: Marke ganz links */
 .bk-l:only-child { width: 100%; }
 /* Tastenleiste: am Handy unten klebend, am PC rechts daneben */
-.bk-tasten { position: sticky; bottom: 0; z-index: 5; max-height: 50svh; overflow-y: auto; margin: 16px 0 0; padding: 10px 12px 14px; background: var(--fenster); border-top: 2px solid var(--kirsche-dunkel); }
+.bk-tasten { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 50svh; overflow-y: auto; margin: 0; padding: 10px 12px max(14px, env(safe-area-inset-bottom)); background: var(--fenster); border-top: 2px solid var(--kirsche-dunkel); }
+/* Tasten umbrechen statt scrollen: Leitertöne in einer Reihe, alles ohne Wischen erreichbar */
+.bk-tasten .bk-band { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); overflow: visible; }
+.bk-tasten .bk-band.sieben { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.bk-tasten .bk-band .bk-t { min-width: 0; padding: 6px 4px; overflow-wrap: anywhere; }
+.bk-reihe.bk-akt { flex-wrap: nowrap; gap: 4px; } /* eine Reihe, ↵ Zeile und ⌫ rechts unter dem Daumen */
+.bk-akt .bk-t { flex: 1 1 0; min-width: 0; padding: 4px; font-size: 14px; line-height: 1.15; }
+.bk-akt .bk-t.weg2 { flex: 0 0 52px; font-size: 18px; }
 .bk-reihe { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
 .bk-band { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-color: var(--kirsche-dunkel) var(--rauch); }
 .bk-band.wrap { flex-wrap: wrap; overflow: visible; }
@@ -384,7 +392,7 @@ html.hell { background: #F7F3EC; }
 .hell .bk-dlg { --teer: #F7F3EC; --fenster: #FFFFFF; --rauch: #E9E2D8; --rand: #CDC3B8; --knochen: #1A1619; --asche: #5F565B; --kirsche: #F2577A; --kirsche-hell: #B02447; color: var(--knochen); }
 @media (min-width: 900px) {
   .bk-bearbeiten .bk-arbeit { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-  .bk-tasten { top: 96px; bottom: auto; margin: 0; max-height: calc(100vh - 112px); overflow-y: auto; border: 1px solid var(--rand); border-top: 2px solid var(--kirsche-dunkel); }
+  .bk-tasten { position: sticky; top: 96px; bottom: auto; margin: 0; max-height: calc(100vh - 112px); overflow-y: auto; border: 1px solid var(--rand); border-top: 2px solid var(--kirsche-dunkel); }
   .bk-tasten .bk-band { flex-wrap: wrap; overflow: visible; }
   .bk-kbd { display: block; }
   .bk-dlg { inset: 10vh auto auto 50%; width: min(720px, 90vw); translate: -50% 0; border: 2px solid var(--kirsche); }
