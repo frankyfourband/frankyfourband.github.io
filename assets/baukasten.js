@@ -109,7 +109,7 @@
     const k = (attr, inhalt, cls = "") => `<button type="button" class="bk-t ${cls}" ${attr}>${inhalt}</button>`;
     const ik = (tu, icon, wort, label, cls = "") => k(`data-tu="${tu}" aria-label="${label}" title="${label}"`, `<span class="bk-ic">${icon}</span>${wort ? `<small>${wort}</small>` : ""}`, cls);
     const tipp = !hol("bk-tipp2") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp"><span><b>⋮</b> = Zeile · <b>Überschrift</b> = Teil · <b>lange drücken</b> = ziehen, Überschrift umbenennen</span> ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
-    // unten immer dieselbe Reihe: ↶ ↷, dann die Aktionen, rechts unter dem Daumen Löschen und Fertig
+    // unten immer dieselbe Reihe: ↶ ↷, dann die Aktionen, ganz rechts unter dem Daumen immer Löschen (wie ⌫)
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
     const fertig = ik("fertig", "✓", "Fertig", "Auswahl beenden", "hi");
     const weg = (tu) => ik(tu, "✕", "Löschen", "Löschen", "weg");
@@ -117,7 +117,7 @@
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
-        ${unten(ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), ik("zdup", "⧉", "Dupli&shy;zieren", "Zeile duplizieren"), weg("zweg"), fertig)}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
+        ${unten(ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), ik("zdup", "⧉", "Dupli&shy;zieren", "Zeile duplizieren"), fertig, weg("zweg"))}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
     }
     if (sel?.typ === "teil") {
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
@@ -127,7 +127,7 @@
         <div class="bk-reihe bk-feld"><span class="bk-lab">Name</span>${k('data-tu="tname"', `✎ ${e(d.name)} ▾`)}</div>
         <div class="bk-reihe bk-feld"><span class="bk-lab">Tonart</span>${k('data-tu="trrunter" aria-label="Halbton tiefer, Akkorde mit"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="trhoch" aria-label="Halbton höher, Akkorde mit"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}</div>
         <p class="bk-lab">Notiz für dieses Vorkommen</p>${notizen("data-tnotiz", a.notiz, a.notiz, "tnotizeigen", x.halb || song.ablauf.some((y, i) => i !== sel.pos && y.teil === x.teil && !y.halb) ? k(`data-tu="thalb" aria-pressed="${!!x.halb}" aria-label="Nur erste Hälfte" title="Nur erste Hälfte"`, "½", "bk-nk") : "")}</div>
-        ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), weg("tweg"), fertig)}`;
+        ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), fertig, weg("tweg"))}`;
     }
     const hier = ort && ablauf(song)[ort.pos];
     const hinweis = hier && (hier.ref || hier.halb) && !sel ? `<p class="bk-hinweis klein">🔗 Verknüpft mit „${e(hier.name)}“ ${k('data-tu="orteigen"', "✂ Eigenständig")}</p>` : "";
@@ -139,7 +139,7 @@
     return `${sel?.typ === "el" ? '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg"), fertig) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
+      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), fertig, weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -314,13 +314,11 @@
       if (!ortOk()) return;
       if (ort.i === 0) { // am Zeilenanfang: leere Zeile weg, Marke ans Ende der vorigen
         const zs = song.teile[song.ablauf[ort.pos].teil].zeilen, p = ort.pos, z = ort.z;
+        if (zs.every((x) => !x.el.length) && zs.length <= 1) { sel = { typ: "teil", pos: p }; return zeichne(); } // Teil ist leer: als Nächstes der Teil selbst, ⌫ löscht ihn
         if (!zs[z] || zs[z].el.length) return;
         return aendere(() => {
           zeile(song, ort, "loeschen");
-          if (z > 0) ort = { pos: p, z: z - 1, i: zs[z - 1].el.length };
-          else if (zs.length) ort = { pos: p, z: 0, i: 0 };
-          else if (p > 0) { const vz = ablauf(song)[p - 1].zeilen; ort = { pos: p - 1, z: vz.length - 1, i: vz.at(-1)?.el.length || 0 }; } // ans Ende des vorigen Teils
-          else ort = { pos: p, z: -1, i: 0 };
+          ort = z > 0 ? { pos: p, z: z - 1, i: zs[z - 1].el.length } : { pos: p, z: 0, i: 0 };
         });
       }
       aendere(() => (ort = el(song, { ...ort, i: ort.i - 1 }, "loeschen")));
@@ -351,7 +349,7 @@
     nameeigen: () => { const p = dlg.pos; frage("Neuer Name", song.teile[song.ablauf[p].teil].name, (n) => benenne(p, n)); },
     tdup: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: voll(teil(song, p, "duplizieren"), p) }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     teigen: () => { const p = sel.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
-    tweg: () => { const p = sel.pos; sel = null; zuletzt = null; aendere(() => { teil(song, p, "loeschen"); ort = null; }); },
+    tweg: () => { const p = sel.pos; sel = null; aendere(() => { teil(song, p, "loeschen"); ort = endeVon(p - 1); }); }, // Marke ans Ende des vorigen Teils
     tmoll: () => { const p = sel.pos, t = tonBei(p); aendere(() => teilTon(song, p, { r: t.r, moll: !t.moll })); },
     teilen: async () => {
       let url;
@@ -378,6 +376,7 @@
     const s = sel, alt = malListe(ziel).find((x) => MAL.test(x)), um = (t) => (ziel === "zeile" ? notiz(song, s, t) : teilNotiz(song, s.pos, t));
     aendere(() => { if (alt) um(alt); if (neu && neu !== alt) voll(um(neu)); });
   };
+  const endeVon = (p) => { const t = ablauf(song)[p]; if (!t) return null; const l = t.zeilen.length - 1; return { pos: p, z: l, i: l >= 0 ? t.zeilen[l].el.length : 0 }; };
   const umbenennen = (p) => { dlg = { typ: "name", pos: p }; zeigeDlg(); };
   const benenne = (p, n) => {
     aendere(() => teilName(song, p, n));

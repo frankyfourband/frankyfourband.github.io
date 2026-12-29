@@ -358,8 +358,12 @@ html.hell { background: #F7F3EC; }
 .bk-el { min-height: 44px; padding: 4px 0; font: inherit; background: none; border: 0; }
 .bk-el.sel, .bk-z.sel, .bk-h.sel { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
 .bk-l { align-self: stretch; width: 8px; min-height: 44px; padding: 0; background: none; border: 0; }
-.bk-l.an { background: linear-gradient(var(--kirsche), var(--kirsche)) center / 3px 70% no-repeat; }
-.bk-l.an:only-child { background-position: left center; } /* leere Zeile: Marke ganz links */
+/* Schreibmarke: breit, hell, leuchtend, blinkt sanft */
+.bk-l { position: relative; }
+.bk-l.an::after { content: ""; position: absolute; top: 4px; bottom: 4px; left: 50%; width: 4px; translate: -50% 0; border-radius: 2px; background: var(--kirsche-hell); box-shadow: 0 0 8px var(--kirsche); animation: bk-blink 1.1s ease-in-out infinite; }
+.bk-l.an:only-child::after { left: 2px; translate: 0 0; } /* leere Zeile: Marke ganz links */
+@keyframes bk-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bk-l.an::after { animation: none; } }
 .bk-l:only-child { width: 100%; }
 /* Tastenleiste: am Handy unten klebend, am PC rechts daneben */
 .bk-tasten { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 50svh; overflow-y: auto; margin: 0; padding: 10px 12px max(14px, env(safe-area-inset-bottom)); background: var(--fenster); border-top: 2px solid var(--kirsche-dunkel); }
