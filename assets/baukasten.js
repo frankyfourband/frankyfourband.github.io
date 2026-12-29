@@ -81,7 +81,9 @@
     const raster = (z, zellen, frei = "", ende = "") => {
       const L = laengen(z, song.takte), sp = (x) => Math.round(x * L.k), t = L.l.reduce((a, b) => a + b, 0) + L.frei;
       const titel = L.aus === "zuviel" ? `Mehr als ${L.T} Takte` : L.aus === "unklar" ? `${z.el.length} Akkorde in ${L.T} Takten – Länge festlegen` : "";
-      return `<div class="bk-e"><div class="bk-takte${L.aus === "ok" ? "" : " " + L.aus}" data-n="${sp(t)}" data-k="${L.k}" data-t="${t}" data-b="${Math.min(1, t / song.takte)}"${titel ? ` title="${titel}"` : ""}>${zellen.map((h, i) => `<div class="bk-c${L.l[i] < 1 ? " eng" : ""}" data-sp="${sp(L.l[i])}">${h}</div>`).join("")}${L.frei ? `<div class="bk-c frei" data-sp="${sp(L.frei)}">${frei}</div>` : ""}</div>${L.frei ? "" : ende}</div>`;
+      let pos = 0; // Taktposition, für Taktstriche
+      const zelle = (l, h, x = "") => { const c = `<div class="bk-c${x}${Math.abs(pos - Math.round(pos)) < 1e-6 ? " takt" : ""}" data-sp="${sp(l)}" data-h="${l * 2}" data-t="${Math.max(1, Math.round(l))}">${h}</div>`; pos += l; return c; };
+      return `<div class="bk-e"><div class="bk-takte${L.aus === "ok" ? "" : " " + L.aus}" data-n="${sp(t)}" data-k="${L.k}"${titel ? ` title="${titel}"` : ""}>${zellen.map((h, i) => zelle(L.l[i], h)).join("")}${L.frei ? zelle(L.frei, frei, " frei") : ""}</div>${L.frei ? "" : ende}</div>`;
     };
     const teile = ablauf(song).map((t) => {
       const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
@@ -263,8 +265,8 @@
     for (const b of $("wdh").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.wdh === "ja") === aus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
     $("blatt").innerHTML = blatt(bearbeiten);
-    for (const x of $("blatt").querySelectorAll(".bk-takte")) { x.style.setProperty("--n", x.dataset.n); x.style.setProperty("--t", x.dataset.t); x.style.width = `${x.dataset.b * 100}%`; }
-    for (const x of $("blatt").querySelectorAll("[data-sp]")) x.style.gridColumn = `span ${x.dataset.sp}`;
+    for (const x of $("blatt").querySelectorAll(".bk-takte")) x.style.setProperty("--n", x.dataset.n);
+    for (const x of $("blatt").querySelectorAll("[data-sp]")) { x.style.gridColumn = `span ${x.dataset.sp}`; x.style.setProperty("--t", x.dataset.t); x.style.setProperty("--sp", x.dataset.h); }
     if (!song.ablauf.length) ruhe = false;
     $("tasten").hidden = !bearbeiten || ruhe;
     $("bk").classList.toggle("bk-bearbeiten", bearbeiten);
@@ -495,7 +497,9 @@
     if (dh) { // Länge ziehen: rechten Rand des markierten Akkords
       ev.preventDefault(); ende();
       const c = dh.parentElement;
-      zug = { dehn: true, q: dh, c, g: c.parentElement, id: ev.pointerId, o: { ...sel } };
+      const g = c.parentElement;
+      let start = 0; for (let x = c.previousElementSibling; x; x = x.previousElementSibling) start += +x.dataset.sp;
+      zug = { dehn: true, q: dh, c, g, id: ev.pointerId, o: { ...sel }, start, k: +g.dataset.k, ws: getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat), links: c.getBoundingClientRect().left };
       return;
     }
     const q = ev.button === 0 && griff(ev.target);
@@ -507,8 +511,10 @@
   addEventListener("pointermove", (ev) => {
     if (!zug || ev.pointerId !== zug.id) return;
     if (zug.dehn) {
-      const g = zug.g, w = g.getBoundingClientRect().width / +g.dataset.n, k = +g.dataset.k;
-      const neu = Math.min(16, Math.max(0.5, Math.round(((ev.clientX - zug.c.getBoundingClientRect().left) / w / k) * 2) / 2));
+      const { ws, start, k } = zug, basis = ws[0] || 30; // hinter dem Raster: Mindestbreite
+      let x = zug.links, n = 0;
+      while (n < 32 * k && x + (ws[start + n] ?? basis) / 2 < ev.clientX) x += ws[start + n++] ?? basis;
+      const neu = Math.min(16, Math.max(0.5, Math.round((n / k) * 2) / 2));
       zug.neu = neu; zug.c.style.gridColumn = `span ${Math.round(neu * k)}`; zug.q.dataset.lab = bruch(neu);
       return;
     }
