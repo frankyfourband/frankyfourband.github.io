@@ -327,13 +327,18 @@ html.hell { background: #F7F3EC; }
 .bk-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; background: none; border: 0; }
 .bk-ton { padding: 3px 6px; font-size: 12px; letter-spacing: .04em; color: var(--teer); background: var(--kirsche-hell); }
 .bk-wdh { font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--asche); }
-.bk-z { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: center; margin: 0 0 8px; padding: 4px 0 4px 8px; border-left: 2px solid var(--rand); }
+/* Zeilen eines Teils teilen sich die Spalten (subgrid): Akkorde starten auf gleicher Höhe, egal wo Notizen stehen */
+.bk-teil { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; }
+.bk-teil:not(.mit-notiz):not(:has(.bk-rand)) { column-gap: 0; }
+.bk-teil > h2 { grid-column: 1 / -1; }
+.bk-z > .bk-nn, .bk-z > .bk-rand { grid-column: 1; }
+.bk-z > .bk-e { grid-column: 2; }
+.bk-z { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; margin: 0 0 8px; padding: 4px 0 4px 8px; border-left: 2px solid var(--rand); }
 .bk-nn, .bk-rand { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .bk-rand { min-height: 44px; justify-content: center; padding: 0; color: var(--asche); background: none; border: 0; }
 .bk-e { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; }
-.bk-teil.mit-notiz .bk-z { grid-template-columns: 56px minmax(0, 1fr); }
 .bk-teil:not(.mit-notiz) .bk-nn { display: none; }
-.bk-bearbeiten .bk-z, .bk-bearbeiten .bk-teil.mit-notiz .bk-z { grid-template-columns: minmax(28px, auto) minmax(0, 1fr); gap: 4px; }
+.bk-bearbeiten .bk-rand { min-width: 28px; }
 .bk-e .gE, .bk-e .gA { padding: 0 5px; }
 .bk-oben { display: flex; flex-wrap: wrap; gap: 0 8px; }
 .bk-oben .pc-modus, .bk-oben .pc-regler { margin-bottom: 12px; }
@@ -379,8 +384,7 @@ html.hell { background: #F7F3EC; }
 .bk-t.hi { color: var(--kirsche-hell); border: 1.5px solid var(--kirsche); }
 .bk-t.weg { color: #fff; background: var(--kirsche-dunkel); }
 .bk-t.bk-nk { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--kirsche); background: none; border: 1.5px solid var(--kirsche); }
-.bk-t.bk-nk.mal { color: var(--teer); background: var(--kirsche); }
-.bk-t.bk-nk[aria-pressed="true"] { outline: 3px solid var(--knochen); outline-offset: 1px; }
+.bk-t.bk-nk[aria-pressed="true"] { color: var(--teer); background: var(--kirsche); } /* gefüllt = gesetzt */
 .bk-tw { min-width: 3ch; text-align: center; font-size: 18px; }
 .bk-kontext { margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--rand); }
 .bk-kbd { display: none; margin: 4px 0 0; font-size: 13px; color: var(--asche); }
@@ -405,5 +409,41 @@ html.hell { background: #F7F3EC; }
 .bk-wege { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .bk-ps { font-size: 12px; letter-spacing: -2px; }
 .hell .bk-n, .hell .bk-t.bk-nk { color: var(--kirsche-dunkel); border-color: var(--kirsche-dunkel); } /* Kontrast auf hellem Grund */
-.hell .bk-n.mal, .hell .bk-t.bk-nk.mal { color: #1A1619; background: var(--kirsche); border-color: var(--kirsche); }
+.hell .bk-n.mal, .hell .bk-t.bk-nk[aria-pressed="true"] { color: #1A1619; background: var(--kirsche); border-color: var(--kirsche); }
 @media (max-width: 899px) { body:has(.bk-bearbeiten) .fuss { padding-bottom: 50svh; } } /* Impressum nicht unter der Leiste */
+/* Klappen, Ziehen, kleine Hinweise, Feldreihen */
+.bk-blatt h2 .bk-h { flex: 1; width: auto; }
+.bk-klapp { flex: none; align-self: stretch; min-width: 36px; padding: 0 0 0 6px; font-size: 16px; color: var(--asche); background: none; border: 0; }
+.bk-hk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px 8px 0; }
+.bk-bearbeiten #blatt { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.bk-halt { outline: 3px dashed var(--kirsche-hell); outline-offset: 2px; }
+.bk-geist { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; max-width: 70vw; padding: 6px 10px; font: 700 16px/1.2 "Space Grotesk", sans-serif; color: #1A1619; background: var(--kirsche); box-shadow: 0 6px 20px #000a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-zieht .bk-el, .bk-zieht .bk-rand, .bk-zieht .bk-h { cursor: grabbing; }
+.bk-l.bk-ziel { width: 14px; background: linear-gradient(var(--kirsche-hell), var(--kirsche-hell)) center / 4px 100% no-repeat; }
+.ziel-vor { box-shadow: 0 -4px 0 var(--kirsche-hell); }
+.ziel-nach { box-shadow: 0 4px 0 var(--kirsche-hell); }
+@media (max-width: 899px) { .bk-zieht #tasten { display: none; } } /* beim Ziehen das ganze Blatt frei */
+.bk-hinweis.klein { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 8px; font-size: 13px; }
+.bk-hinweis.klein .bk-t { flex: none; min-height: 36px; margin: 0; padding: 2px 10px; font-size: 13px; }
+.bk-feld { align-items: center; gap: 6px; margin-bottom: 6px; }
+.bk-feld .bk-lab { flex: 0 0 64px; margin: 0; }
+.bk-feld .bk-t { min-height: 44px; }
+/* Song-Leiste unten: nur Symbole, bleibt liegen, während das Blatt scrollt */
+.bk-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 4px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); background: var(--teer); border-top: 2px solid var(--kirsche-dunkel); }
+.bk-nav button { flex: 1 1 0; max-width: 72px; min-width: 0; min-height: 48px; padding: 0; font: 700 22px/1 "Space Grotesk", sans-serif; color: var(--knochen); background: var(--rauch); border: 0; cursor: pointer; }
+.bk-nav :focus-visible { outline: 3px solid var(--kirsche-hell); outline-offset: 2px; }
+.bk-scroll { display: flex; align-items: center; gap: 4px; flex: 3.6 1 0; max-width: 260px; margin-left: 8px; }
+.bk-scroll #tempo { min-width: 28px; text-align: center; font-weight: 700; color: var(--asche); }
+.bk-scroll #los { color: #1A1619; background: var(--kirsche); }
+.bk .pc-zeige { bottom: 76px; }
+@media (max-width: 899px) { .bk-tasten { bottom: calc(62px + env(safe-area-inset-bottom)); max-height: calc(50svh - 62px); } }
+.bk-kopf { margin-bottom: 8px; }
+/* Notiz-/Zeilenfeld links klar als eigenes Feld, damit man nicht aus Versehen statt der Akkordzeile dorthin tippt */
+.bk-bearbeiten .bk-rand { align-self: stretch; min-width: 34px; margin-right: 6px; padding: 4px; align-items: center; color: var(--asche); background: var(--rauch); border: 1.5px dashed var(--rand); }
+.bk-bearbeiten .bk-z:has(.bk-n) .bk-rand { align-items: flex-start; background: none; border: 1.5px solid var(--kirsche-dunkel); }
+.bk-bearbeiten .bk-e { min-height: 44px; }
+/* Meldungen schweben oben, sichtbar egal wo man gerade ist */
+.bk #meldung { position: fixed; top: 12px; left: 50%; z-index: 40; max-width: min(92vw, 520px); margin: 0; padding: 10px 14px; translate: -50% 0; font-size: 14px; letter-spacing: 0; text-transform: none; color: #1A1619; background: var(--knochen); box-shadow: 0 6px 24px #000a; }
+.bk #meldung:empty { display: none; }
+.bk .abschnitt { padding-top: 24px; }
+@media (min-width: 900px) { .bk-reihe.bk-akt { position: static; margin: 8px 0; padding: 8px 0 0; } } /* PC: Leiste scrollt nicht in sich, Tastenhinweis bleibt frei */

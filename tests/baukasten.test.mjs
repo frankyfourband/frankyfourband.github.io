@@ -295,3 +295,51 @@ test("teilenOk: zu große Songs erkennt die Seite vor dem Teilen", async () => {
   assert.equal(B.teilenOk(await kodiere(beispiel())), true);
   assert.equal(B.teilenOk("x".repeat(20001)), false);
 });
+
+// Ziehen und eindeutige Namen
+const kette = (s, id) => s.teile[id].zeilen.map((z) => z.el.map((x) => x.p || x.a || "P").join(" "));
+test("zieheEl: in derselben Zeile nach rechts, Index richtig", () => {
+  const s = beispiel();
+  assert.deepEqual(B.zieheEl(s, { pos: 0, z: 0, i: 0 }, { pos: 0, z: 0, i: 2 }), { pos: 0, z: 0, i: 1 });
+  assert.deepEqual(kette(s, "a")[0], "D# F");
+});
+test("zieheEl: in andere Zeile und anderen Teil", () => {
+  const s = beispiel();
+  assert.deepEqual(B.zieheEl(s, { pos: 0, z: 0, i: 1 }, { pos: 1, z: 0, i: 0 }), { pos: 1, z: 0, i: 0 });
+  assert.deepEqual(kette(s, "a")[0], "F"); assert.deepEqual(kette(s, "b")[0], "D# P");
+  // verknüpftes Vorkommen derselben Zeile zählt als dieselbe Zeile
+  assert.deepEqual(B.zieheEl(s, { pos: 0, z: 1, i: 0 }, { pos: 2, z: 1, i: 1 }), { pos: 2, z: 1, i: 0 });
+});
+test("zieheEl: volle Zeile lehnt ab", () => {
+  const s = beispiel(); s.teile.b.zeilen[0].el = Array(32).fill({ p: "C" });
+  assert.equal(B.zieheEl(s, { pos: 0, z: 0, i: 0 }, { pos: 1, z: 0, i: 0 }), false);
+  assert.deepEqual(kette(s, "a")[0], "F D#");
+});
+test("zieheZeile: innerhalb und in anderen Teil", () => {
+  const s = beispiel();
+  assert.deepEqual(B.zieheZeile(s, { pos: 0, z: 0 }, { pos: 0, z: 3 }), { pos: 0, z: 2 });
+  assert.deepEqual(kette(s, "a"), ["C#", "Fm", "F D#"]);
+  assert.deepEqual(B.zieheZeile(s, { pos: 0, z: 2 }, { pos: 3, z: 0 }), { pos: 3, z: 0 });
+  assert.deepEqual(kette(s, "c"), ["F D#"]); assert.equal(s.teile.a.zeilen.length, 2);
+});
+test("zieheTeil: Ablauf umsortieren", () => {
+  const s = beispiel();
+  assert.equal(B.zieheTeil(s, 0, 3), 2);
+  assert.deepEqual(s.ablauf.map((x) => x.teil), ["b", "a", "a", "c"]);
+  assert.equal(B.zieheTeil(s, 3, 0), 0);
+  assert.deepEqual(s.ablauf.map((x) => x.teil), ["c", "b", "a", "a"]);
+});
+test("Teilnamen sind eindeutig: neu und umbenennen", () => {
+  const s = beispiel();
+  const p = B.teilNeu(s, 3, "Intro");
+  assert.equal(s.teile[s.ablauf[p].teil].name, "Intro 2");
+  B.teilName(s, 1, "Intro");
+  assert.equal(s.teile.b.name, "Intro 3");
+  B.teilName(s, 0, "Intro"); // eigener Name bleibt
+  assert.equal(s.teile.a.name, "Intro");
+});
+test("transponiere zurück auf die Song-Tonart: Teil gilt wieder als „wie Song“", () => {
+  const s = beispiel();
+  transponiere(s, 0, 1); assert.deepEqual(s.teile.a.ton, { r: "F#", moll: true });
+  transponiere(s, 0, -1); assert.equal(s.teile.a.ton, null);
+});

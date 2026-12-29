@@ -23,22 +23,9 @@ permalink: /baukasten/
     </div>
 
     <div id="song" hidden>
-      <p><button type="button" class="bk-k" data-tu="zurliste">‹ Meine Songs</button></p>
       <div class="bk-kopf">
         <h1 class="pc-song" id="titel"></h1>
         <p class="label" id="info"></p>
-      </div>
-      <div class="bk-oben">
-      <div class="pc-modus" id="tabs" role="group" aria-label="Ansicht">
-        <button type="button" data-ansicht="bearbeiten">✎ Bearbeiten</button>
-        <button type="button" data-ansicht="spielen">▶ Spielen</button>
-        <button type="button" data-tu="teilen">⤴ Teilen</button>
-        <button type="button" data-tu="uebernehmen" hidden>Übernehmen</button>
-      </div>
-      <div class="pc-regler" id="regler">
-        <button type="button" id="einst" data-tu="kopf" aria-label="Titel, Tonart, Takte ändern">⚙ Song</button>
-        <button type="button" id="hell" aria-pressed="false">☀ Hell</button>
-      </div>
       </div>
       <div id="modus" class="pc-modus" role="group" aria-label="Griffweise">
         <button type="button" data-m="EA">E + A</button>
@@ -51,19 +38,27 @@ permalink: /baukasten/
         <div id="blatt" class="bk-blatt"></div>
         <div id="tasten" class="bk-tasten" hidden></div>
       </div>
+      <!-- immer unten, nur Symbole; der Rest scrollt -->
+      <nav class="bk-nav" id="tabs" aria-label="Song">
+        <button type="button" data-tu="zurliste" aria-label="Meine Songs" title="Meine Songs">‹</button>
+        <button type="button" data-ansicht="bearbeiten" aria-label="Bearbeiten" title="Bearbeiten">✎</button>
+        <button type="button" data-ansicht="spielen" aria-label="Spielen" title="Spielen">♫</button>
+        <button type="button" data-tu="teilen" aria-label="Teilen" title="Teilen">⤴</button>
+        <button type="button" data-tu="uebernehmen" aria-label="Auf dieses Gerät übernehmen" title="Übernehmen" hidden>⤓</button>
+        <button type="button" id="einst" data-tu="kopf" aria-label="Titel, Tonart, Takte ändern" title="Song-Einstellungen">⚙</button>
+        <button type="button" id="hell" aria-pressed="false" aria-label="Hell" title="Hell/Dunkel">☀</button>
+        <span class="bk-scroll" id="scroller" hidden>
+          <button id="langsamer" type="button" aria-label="Langsamer" title="Langsamer">−</button>
+          <span id="tempo" aria-label="Tempo">20</span>
+          <button id="schneller" type="button" aria-label="Schneller" title="Schneller">+</button>
+          <button id="los" type="button" aria-label="Automatisch scrollen" title="Automatisch scrollen">⇊</button>
+        </span>
+      </nav>
     </div>
   </section>
 </main>
 <div id="dlg" class="bk-dlg" role="dialog" aria-modal="true" aria-label="Auswahl" hidden></div>
 <div id="zeige" class="pc-zeige" hidden></div>
-<div class="pc-scroll" id="scroller" hidden>
-  <div class="zeile">
-  <button id="los" type="button">▶ Scrollen</button>
-  <button id="langsamer" type="button" aria-label="Langsamer">−</button>
-  <span id="tempo" aria-label="Tempo">20</span>
-  <button id="schneller" type="button" aria-label="Schneller">+</button>
-  </div>
-</div>
 <footer class="fuss"><a href="/impressum.html">Impressum</a></footer>
 <script src="/assets/akkorde.js"></script>
 <script src="/assets/powerchords.js"></script>

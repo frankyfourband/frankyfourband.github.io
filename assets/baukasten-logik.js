@@ -50,7 +50,7 @@
   function teilNeu(song, pos, name, ton = null) {
     if (Object.keys(song.teile).length >= G.teile || song.ablauf.length >= G.ablauf) return false;
     const id = teilId(song);
-    song.teile[id] = { name: kurz(name, 24) || "Teil", ton, zeilen: [{ notiz: [], el: [] }] };
+    song.teile[id] = { name: eindeutig(song, name), ton, zeilen: [{ notiz: [], el: [] }] };
     song.ablauf.splice(pos + 1, 0, { teil: id });
     return pos + 1;
   }
@@ -65,6 +65,35 @@
     let n = 2;
     while (belegt.has(`${stamm} ${n}`)) n++;
     return `${stamm} ${n}`;
+  }
+  // Namen von Teilen sind eindeutig: belegter Name bekommt eine Nummer („Verse 2“)
+  const eindeutig = (song, name, ohne) => {
+    const n = kurz(name, 24) || "Teil";
+    return Object.entries(song.teile).some(([id, t]) => id !== ohne && t.name === n) ? freierName(song, n).slice(0, 24) : n;
+  };
+  // Ziehen: nach.i / nach.z / nach = Einfügestelle vor dem Herausnehmen
+  function zieheEl(song, von, nach) {
+    const zv = def(song, von.pos).zeilen[von.z], zn = def(song, nach.pos).zeilen[nach.z];
+    if (!zv?.el[von.i] || !zn || (zv !== zn && zn.el.length >= G.el)) return false;
+    const x = zv.el.splice(von.i, 1)[0];
+    const i = Math.min(zv === zn && nach.i > von.i ? nach.i - 1 : nach.i, zn.el.length);
+    zn.el.splice(i, 0, x);
+    return { pos: nach.pos, z: nach.z, i };
+  }
+  function zieheZeile(song, von, nach) {
+    const zv = def(song, von.pos).zeilen, zn = def(song, nach.pos).zeilen;
+    if (!zv[von.z] || (zv !== zn && zn.length >= G.zeilen)) return false;
+    const x = zv.splice(von.z, 1)[0];
+    const z = Math.min(zv === zn && nach.z > von.z ? nach.z - 1 : nach.z, zn.length);
+    zn.splice(z, 0, x);
+    return { pos: nach.pos, z };
+  }
+  function zieheTeil(song, von, nach) {
+    const a = song.ablauf;
+    if (!a[von]) return von;
+    const x = a.splice(von, 1)[0], j = Math.min(nach > von ? nach - 1 : nach, a.length);
+    a.splice(j, 0, x);
+    return j;
   }
   function teil(song, pos, aktion) {
     const a = song.ablauf, x = a[pos];
@@ -92,8 +121,9 @@
     const t = def(song, pos);
     for (const z of t.zeilen) z.el = z.el.map((x) => (x.p ? { p: ton(x.p, d) } : x.a ? { a: kapo(x.a, -d, false) } : x));
     t.ton = verschiebe(t.ton || song.ton, d);
+    if (t.ton.r === song.ton.r && t.ton.moll === song.ton.moll) t.ton = null; // wieder wie der Song
   }
-  const teilName = (song, pos, name) => { const n = kurz(name, 24); if (n) def(song, pos).name = n; };
+  const teilName = (song, pos, name) => { if (kurz(name, 24)) def(song, pos).name = eindeutig(song, name, song.ablauf[pos].teil); };
   const teilTon = (song, pos, t) => { def(song, pos).ton = t ? { r: t.r, moll: !!t.moll } : null; };
 
   function zeile(song, o, aktion) {
@@ -204,6 +234,6 @@
     }
   }
 
-  const api = { teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();
