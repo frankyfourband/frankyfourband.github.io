@@ -267,3 +267,31 @@ test("zeile neu an der Marke teilt die Zeile, Notizen bleiben oben", () => {
   zeile(s, { pos: 0, z: 1, i: 1 }, "neu"); // am Ende: leere neue Zeile
   assert.deepEqual(s.teile.a.zeilen[2], { notiz: [], el: [] });
 });
+
+// Zweites Review
+test("transponiere: lange Akkordnamen bleiben gültig (bis 16 Zeichen) und überstehen pruefe", () => {
+  const s = beispiel(); s.teile.a.zeilen = [Z({ a: "Gmaj7sus4/G" })];
+  transponiere(s, 0, 1);
+  assert.equal(s.teile.a.zeilen[0].el[0].a, "G#maj7sus4/G#");
+  assert.equal(pruefe(JSON.parse(JSON.stringify(s))).teile.a.zeilen[0].el[0].a, "G#maj7sus4/G#");
+});
+
+test("verlauf.merke nimmt auch einen fertigen JSON-Stand", () => {
+  let s = beispiel(); const v = verlauf();
+  const vorher = JSON.stringify(s);
+  v.merke(vorher); teil(s, 0, "loeschen");
+  assert.equal(JSON.stringify(v.zurueck(s)), vorher);
+});
+
+test("dekodiere bricht riesig entpackte Links früh ab", async () => {
+  const roh = new Uint8Array(await new Response(new Blob([" ".repeat(3_000_000)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  let b = ""; for (const x of roh) b += String.fromCharCode(x);
+  const code = btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  assert.ok(code.length < 20000);
+  assert.equal(await dekodiere(code), null);
+});
+
+test("teilenOk: zu große Songs erkennt die Seite vor dem Teilen", async () => {
+  assert.equal(B.teilenOk(await kodiere(beispiel())), true);
+  assert.equal(B.teilenOk("x".repeat(20001)), false);
+});

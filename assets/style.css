@@ -362,7 +362,7 @@ html.hell { background: #F7F3EC; }
 .bk-tasten .bk-band { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); overflow: visible; }
 .bk-tasten .bk-band.sieben { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .bk-tasten .bk-band .bk-t { min-width: 0; min-height: 44px; padding: 4px; overflow-wrap: anywhere; }
-.bk-reihe.bk-akt { flex-wrap: nowrap; gap: 4px; position: sticky; bottom: max(-14px, calc(-1 * env(safe-area-inset-bottom))); z-index: 1; margin: 8px -12px -14px; padding: 8px 12px 14px; background: var(--fenster); border-top: 1px solid var(--rand); } /* bleibt sichtbar, wenn die Leiste in sich scrollt */ /* eine Reihe, ↵ Zeile und ⌫ rechts unter dem Daumen */
+.bk-reihe.bk-akt { flex-wrap: nowrap; gap: 4px; position: sticky; bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); z-index: 1; margin: 8px -12px -14px; padding: 8px 12px 14px; background: var(--fenster); border-top: 1px solid var(--rand); } /* bleibt sichtbar, wenn die Leiste in sich scrollt */ /* eine Reihe, ↵ Zeile und ⌫ rechts unter dem Daumen */
 .bk-akt .bk-t { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; line-height: 1.15; }
 .bk-akt .bk-t.weg2 .bk-ic { font-size: 22px; }
 .bk-reihe { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
@@ -404,3 +404,6 @@ html.hell { background: #F7F3EC; }
 }
 .bk-wege { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .bk-ps { font-size: 12px; letter-spacing: -2px; }
+.hell .bk-n, .hell .bk-t.bk-nk { color: var(--kirsche-dunkel); border-color: var(--kirsche-dunkel); } /* Kontrast auf hellem Grund */
+.hell .bk-n.mal, .hell .bk-t.bk-nk.mal { color: #1A1619; background: var(--kirsche); border-color: var(--kirsche); }
+@media (max-width: 899px) { body:has(.bk-bearbeiten) .fuss { padding-bottom: 50svh; } } /* Impressum nicht unter der Leiste */

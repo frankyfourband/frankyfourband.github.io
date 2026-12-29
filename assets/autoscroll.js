@@ -23,4 +23,5 @@ function autoscroll({ los, langsamer, schneller, tempo, merk, hol }) {
   langsamer.addEventListener("click", () => { v = Math.max(5, v - 5); zeigTempo(); });
   schneller.addEventListener("click", () => { v = Math.min(100, v + 5); zeigTempo(); });
   zeigTempo();
+  return { stop: () => an && stop() };
 }

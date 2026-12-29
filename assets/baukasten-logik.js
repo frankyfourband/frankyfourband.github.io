@@ -122,7 +122,7 @@
   // Notiz am Vorkommen eines Teils (z. B. letzter Chorus „2x“), nicht am Teil selbst
   const teilNotiz = (song, pos, text) => { const x = song.ablauf[pos]; const r = umschalten((x.notiz ||= []), text); if (!x.notiz.length) delete x.notiz; return r; };
   // gültiges Element oder null; fremde Felder fallen weg
-  const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 12 && zerlege(w.a) ? { a: w.a } : null);
+  const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 16 && zerlege(w.a) ? { a: w.a } : null);
   function el(song, o, aktion, wert) {
     const e = def(song, o.pos).zeilen[o.z].el, i = o.i;
     const ort = (i) => ({ pos: o.pos, z: o.z, i });
@@ -144,7 +144,7 @@
     const zurueckS = [], vorS = [];
     const holen = (von, nach, song) => { if (!von.length) return null; nach.push(JSON.stringify(song)); return JSON.parse(von.pop()); };
     return {
-      merke(song) { zurueckS.push(JSON.stringify(song)); if (zurueckS.length > max) zurueckS.shift(); vorS.length = 0; },
+      merke(song) { zurueckS.push(typeof song === "string" ? song : JSON.stringify(song)); if (zurueckS.length > max) zurueckS.shift(); vorS.length = 0; },
       zurueck: (song) => holen(zurueckS, vorS, song),
       vor: (song) => holen(vorS, zurueckS, song),
     };
@@ -179,6 +179,8 @@
     return { v: 1, id: typeof o.id === "string" && /^[a-z0-9]{1,12}$/i.test(o.id) ? o.id : neueId(), titel: kurz(o.titel, 120) || "Ohne Titel", ton, takte, teile, ablauf };
   }
   const strom = (daten, t) => new Response(new Blob([daten]).stream().pipeThrough(t)).arrayBuffer();
+  const MAXCODE = 20000, MAXROH = 300000;
+  const teilenOk = (code) => !!code && code.length <= MAXCODE;
   async function kodiere(song) {
     const b = new Uint8Array(await strom(JSON.stringify(song), new CompressionStream("deflate-raw")));
     let s = "";
@@ -187,17 +189,21 @@
   }
   async function dekodiere(code) {
     try {
-      if (!code || code.length > 20000) return null;
+      if (!teilenOk(code)) return null;
       const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
       const b = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      const roh = await strom(b, new DecompressionStream("deflate-raw"));
-      if (roh.byteLength > 300000) return null;
-      return pruefe(JSON.parse(new TextDecoder().decode(roh)));
+      const leser = new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+      const teile = []; let n = 0;
+      for (let x; !(x = await leser.read()).done; ) {
+        if ((n += x.value.byteLength) > MAXROH) { leser.cancel(); return null; } // nicht erst alles entpacken
+        teile.push(x.value);
+      }
+      return pruefe(JSON.parse(new TextDecoder().decode(await new Blob(teile).arrayBuffer())));
     } catch (e) {
       return null;
     }
   }
 
-  const api = { teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

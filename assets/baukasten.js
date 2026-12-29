@@ -1,6 +1,6 @@
 // Song-Baukasten: Oberfläche. Logik in baukasten-logik.js (window.BK), Bünde aus powerchords.js, Griffe aus akkorde.js.
 {
-  const { teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
+  const { teilenOk, teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
   const $ = (id) => document.getElementById(id);
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const merk = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (x) { return false; } };
@@ -36,10 +36,16 @@
   const ladeGriffe = () => {
     if (db || laedt) return;
     laedt = true;
-    fetch("/assets/griffe.json").then((x) => x.json()).then((d) => { db = d; zeichne(); }).catch(() => {}).finally(() => (laedt = false));
+    fetch("/assets/griffe.json").then((x) => x.json()).then((d) => { db = d; zeichne(); }).catch(() => melde("Griffbilder konnten nicht geladen werden.")); // laedt bleibt true: kein Neuversuch bei jedem Klick
   };
   // jede Änderung: Stand merken, ändern, speichern, neu zeichnen
-  const aendere = (f) => { v.merke(song); f(); speichere(); zeichne(); };
+  const aendere = (f) => {
+    const vorher = JSON.stringify(song);
+    zuletzt = null; // Indizes stimmen nach Umbauten nicht mehr; setze() setzt es neu
+    f();
+    if (JSON.stringify(song) !== vorher) { v.merke(vorher); speichere(); } // ↶ soll nie „nichts“ tun
+    zeichne();
+  };
   const ersetzeSong = (s) => { const i = songs.findIndex((x) => x.id === song.id); song = s; if (i >= 0) songs[i] = s; ort = null; sel = null; zuletzt = null; speichere(); zeichne(); };
   const voll = (x, alt) => { if (x !== false) return x; melde("Grenze erreicht – hier passt nichts mehr hinein."); return alt; };
 
@@ -55,9 +61,12 @@
     return ort;
   };
 
+  let lagenK = "", lagenR = null;
+  const lagenC = () => { const k = modus + JSON.stringify(song.teile) + JSON.stringify(song.ablauf); if (k !== lagenK) { lagenK = k; lagenR = lagen(song, modus); } return lagenR; };
+
   // Blatt
   function blatt(bearbeiten) {
-    const res = lagen(song, modus);
+    const res = lagenC();
     const pc = (r) => { const g = res[r]; return `<b class="${g.s === "A" ? "gA" : "gE"}">${e(r)} ${g.f}</b>`; };
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
     const teile = ablauf(song).map((t) => {
@@ -95,12 +104,14 @@
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       kontext = `<div class="bk-reihe">${k('data-tu="zhoch"', "▲")}${k('data-tu="zrunter"', "▼")}${k('data-tu="zdup"', "⧉ Duplizieren")}${k('data-tu="zweg"', "✕ Zeile", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div>
-        <p class="bk-lab">Notiz für diese Zeile</p><div class="bk-band">${[...new Set([...NOTIZEN, ...z.notiz])].map((x) => k(`data-notiz="${e(x)}" aria-pressed="${z.notiz.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k('data-tu="notizeigen"', "✎ Eigene", "leer")}</div>`;      return `<div class="bk-kontext">${kontext}</div>`; // Zeile: nur ihre Leiste, damit sie nicht das Blatt verdeckt
+        <p class="bk-lab">Notiz für diese Zeile</p><div class="bk-band">${[...new Set([...NOTIZEN, ...z.notiz])].map((x) => k(`data-notiz="${e(x)}" aria-pressed="${z.notiz.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k('data-tu="notizeigen"', "✎ Eigene", "leer")}</div>`;
+      return `<div class="bk-kontext">${kontext}</div>`; // Zeile: nur ihre Leiste, damit sie nicht das Blatt verdeckt
     }
     if (sel?.typ === "teil") {
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
       const tt = d.ton || song.ton;
-      kontext = `<div class="bk-reihe">${k('data-tu="thoch"', "▲")}${k('data-tu="trunter"', "▼")}${k('data-tu="tname"', "✎ Umbenennen")}${k('data-tu="tdup"', "⧉ Duplizieren")}${a.ref || a.halb ? k('data-tu="teigen"', "✂ Eigenständig") : ""}${k('data-tu="tweg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div>
+      const verkn = a.ref || a.halb || song.ablauf.filter((y) => y.teil === x.teil).length > 1 ? `<p class="bk-hinweis">Verknüpft – Tonart und Verschieben gelten für jedes „${e(d.name)}“. Nur hier? Erst „✂ Eigenständig“.</p>` : "";
+      kontext = `${verkn}<div class="bk-reihe">${k('data-tu="thoch"', "▲")}${k('data-tu="trunter"', "▼")}${k('data-tu="tname"', "✎ Umbenennen")}${k('data-tu="tdup"', "⧉ Duplizieren")}${a.ref || a.halb ? k('data-tu="teigen"', "✂ Eigenständig") : ""}${k('data-tu="tweg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div>
         <p class="bk-lab">Tonart dieses Teils${d.ton ? "" : " (wie Song)"}</p><div class="bk-reihe">${k('data-tu="ttief"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="thoch1"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}${d.ton ? k('data-tu="tsong"', "Wie Song") : ""}</div>
         <p class="bk-lab">Notiz für dieses Vorkommen</p><div class="bk-band">${[...new Set([...NOTIZEN, ...a.notiz])].map((n) => k(`data-tnotiz="${e(n)}" aria-pressed="${a.notiz.includes(n)}"`, e(n), "bk-nk" + (/^\d+x$/i.test(n) ? " mal" : ""))).join("")}${k('data-tu="tnotizeigen"', "✎ Eigene", "leer")}</div>
         <p class="bk-lab">Akkorde und Tonart mitverschieben</p><div class="bk-reihe">${k('data-tu="trrunter"', "−1 Halbton")}${k('data-tu="trhoch"', "+1 Halbton")}</div>`;
@@ -120,8 +131,13 @@
   }
 
   // Dialoge
+  let dlgGebaut = null, dlgVon = null;
   function zeigeDlg() {
     $("dlg").hidden = !dlg;
+    if (dlg === dlgGebaut) return;
+    if (!dlg && dlgGebaut) { dlgGebaut = null; return fokus(dlgVon); } // Fokus zurück zum Auslöser
+    if (!dlgGebaut) dlgVon = fokusKey();
+    dlgGebaut = dlg;
     if (!dlg) return;
     if (dlg.typ === "eingabe") {
       $("dlg").innerHTML = ZU + `<form class="bk-form" data-form="eingabe"><label class="label" for="eingabe">${e(dlg.label)}</label>
@@ -150,8 +166,21 @@
   }
   const frage = (label, wert, ok, max) => { dlg = { typ: "eingabe", label, wert, ok, max }; zeigeDlg(); };
 
+  // Fokus über Neuzeichnen retten (Tastatur, Screenreader)
+  const fokusKey = () => {
+    const a = document.activeElement;
+    if (!a || !$("bk").contains(a) || a.tagName !== "BUTTON") return null;
+    const d = a.dataset;
+    for (const k of ["tu", "p", "a", "art", "ansicht", "notiz", "tnotiz", "m", "teil", "oeffne"]) if (d[k] !== undefined) return `button[data-${k}="${CSS.escape(d[k])}"]`;
+    if (d.pos !== undefined) return `button.${a.classList[0]}[data-pos="${d.pos}"][data-z="${d.z}"]${d.i !== undefined ? `[data-i="${d.i}"]` : ""}`;
+    return a.id ? "#" + a.id : null;
+  };
+  const fokus = (k) => { const b = k && $("bk").querySelector(k); if (b && !b.closest("[hidden]")) b.focus({ preventScroll: true }); };
+
   // Zeichnen
   function zeichne() {
+    const fk = fokusKey();
+    if (ansicht !== "spielen") scroller.stop();
     $("liste").hidden = ansicht !== "liste";
     $("song").hidden = ansicht === "liste";
     $("scroller").hidden = ansicht !== "spielen";
@@ -160,7 +189,9 @@
       $("songs").innerHTML = songs.map((s, i) => `<li><button type="button" class="bk-oeffne" data-oeffne="${i}"><b>${e(s.titel)}</b><small>${e(tonName(s.ton))} · ${s.ablauf.length} Teile</small></button><button type="button" class="bk-k" data-loesche="${i}" aria-label="${e(s.titel)} löschen">✕</button></li>`).join("") || '<li class="bk-leer">Noch keine Songs.</li>';
       $("wieder").hidden = !geloescht.length;
       $("zeige").hidden = true;
-      return zeigeDlg();
+      zeigeDlg();
+      if (!dlg && fk) fokus(fk);
+      return;
     }
     const bearbeiten = ansicht === "bearbeiten";
     if (bearbeiten) ortOk();
@@ -188,6 +219,7 @@
     $("zeige").hidden = !zg;
     if (zg) $("zeige").innerHTML = karte(db, gezeigt, +hol("pc-griff:" + gezeigt) || 0) + '<button type="button" class="zu" aria-label="Griffbild schließen">✕</button>';
     zeigeDlg();
+    if (!dlg && fk && !$("bk").contains(document.activeElement)) fokus(fk);
   }
 
   // Bearbeiten-Aktionen
@@ -202,11 +234,18 @@
       if (o) ort = o; else { zuletzt = null; if (wert.p || wert.pause || zerlege(wert.a)) voll(false); }
     });
   };
-  const umEl = (f) => { // zuletzt gesetztes Element ändern (Tasten # und m)
-    if (!zuletzt) return;
-    const x = song.teile[song.ablauf[zuletzt.pos]?.teil]?.zeilen[zuletzt.z]?.el[zuletzt.i];
+  const umEl = (f) => { // markiertes oder zuletzt gesetztes Element ändern (Tasten # und m)
+    const o = sel?.typ === "el" ? sel : zuletzt;
+    if (!o) return;
+    const x = song.teile[song.ablauf[o.pos]?.teil]?.zeilen[o.z]?.el[o.i];
     const neu = x && f(x);
-    if (neu) aendere(() => el(song, zuletzt, "ersetzen", neu));
+    if (neu) { const z = { pos: o.pos, z: o.z, i: o.i }; aendere(() => el(song, z, "ersetzen", neu)); if (o === zuletzt) zuletzt = z; }
+  };
+  const halbEnde = () => { // ½ zeigt nur die erste Hälfte: neue Zeilen wären unsichtbar
+    const a = ort && ablauf(song)[ort.pos];
+    if (!a?.halb) return false;
+    melde("½ zeigt nur die erste Hälfte – für neue Zeilen erst „✂ Eigenständig machen“.");
+    return true;
   };
   const hoch = (x) => {
     const r = x.p || zerlege(x.a)?.root;
@@ -218,7 +257,7 @@
   const TU = {
     neu: () => { dlg = { typ: "song" }; zeigeDlg(); },
     wieder: () => { const g = geloescht.pop(); songs.splice(Math.min(g.i, songs.length), 0, g.s); speichere(); zeichne(); },
-    zurliste: () => { ansicht = "liste"; fremd = false; song = null; history.replaceState(null, "", location.pathname); zeichne(); },
+    zurliste: () => { if (history.state?.bk) return history.back(); zurListe(); }, // wie die Zurück-Taste
     zurueck: () => { const s = v.zurueck(song); if (s) ersetzeSong(s); },
     vor: () => { const s = v.vor(song); if (s) ersetzeSong(s); },
     kopf: () => { dlg = { typ: "song", s: song }; zeigeDlg(); },
@@ -226,13 +265,13 @@
     teil: () => { dlg = { typ: "teil" }; zeigeDlg(); },
     teileigen: () => frage("Name des Teils", "", (n) => { neuerTeil(n); }),
     tnotizeigen: () => { const p = sel.pos; frage("Eigene Notiz", "", (t) => aendere(() => voll(teilNotiz(song, p, t)))); },
-    zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
+    zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); if (halbEnde()) return; aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
     tippweg: () => { merk("bk-tipp", "1"); zeichne(); },
     orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
     trrunter: () => { const p = sel.pos; aendere(() => transponiere(song, p, -1)); },
     trhoch: () => { const p = sel.pos; aendere(() => transponiere(song, p, 1)); },
     fertig: () => { sel = null; zeichne(); },
-    zneu: () => { if (!song.ablauf.length) return TU.teil(); ortOk(); aendere(() => (ort = voll(zeile(song, ort, "neu"), ort))); },
+    zneu: () => { if (!song.ablauf.length) return TU.teil(); ortOk(); if (halbEnde()) return; aendere(() => (ort = voll(zeile(song, ort, "neu"), ort))); },
     pause: () => setze({ pause: 1 }),
     loesch: () => {
       if (sel?.typ === "el") return TU.weg();
@@ -246,8 +285,14 @@
       }
       aendere(() => (ort = el(song, { ...ort, i: ort.i - 1 }, "loeschen")));
     },
-    links: () => { zuletzt = null;  const s = sel; aendere(() => (sel = { typ: "el", ...el(song, s, "links") })); },
-    rechts: () => { zuletzt = null;  const s = sel; aendere(() => (sel = { typ: "el", ...el(song, s, "rechts") })); },
+    entf: () => { // wie im Text: löscht rechts von der Marke
+      if (sel) return TU.loesch();
+      if (!ortOk() || ort.z < 0) return;
+      const zs = song.teile[song.ablauf[ort.pos].teil].zeilen;
+      if (ort.i < zs[ort.z].el.length) { const o = { ...ort }; aendere(() => el(song, o, "loeschen")); }
+    },
+    links: () => { const s = sel; aendere(() => { const o = el(song, s, "links"); sel = { typ: "el", ...o }; ort = { ...o, i: o.i + 1 }; }); },
+    rechts: () => { const s = sel; aendere(() => { const o = el(song, s, "rechts"); sel = { typ: "el", ...o }; ort = { ...o, i: o.i + 1 }; }); },
     weg: () => { const s = sel; sel = null; zuletzt = null; aendere(() => (ort = el(song, s, "loeschen"))); },
     zhoch: () => { const s = sel; aendere(() => (sel = { typ: "zeile", ...zeile(song, s, "hoch") })); },
     zrunter: () => { const s = sel; aendere(() => (sel = { typ: "zeile", ...zeile(song, s, "runter") })); },
@@ -257,11 +302,11 @@
     akeigen: () => frage("Eigener Akkord (z. B. Am7, G/B)", "", (a) => {
       if (!zerlege(a)) return "Kein Akkord erkannt.";
       setze({ a });
-    }, 12),
-    thoch: () => { const p = sel.pos; aendere(() => (sel = { typ: "teil", pos: teil(song, p, "hoch") })); },
-    trunter: () => { const p = sel.pos; aendere(() => (sel = { typ: "teil", pos: teil(song, p, "runter") })); },
+    }, 16),
+    thoch: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: teil(song, p, "hoch") }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
+    trunter: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: teil(song, p, "runter") }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     tname: () => { const p = sel.pos; frage("Neuer Name", song.teile[song.ablauf[p].teil].name, (n) => aendere(() => teilName(song, p, n))); },
-    tdup: () => { const p = sel.pos; aendere(() => (sel = { typ: "teil", pos: voll(teil(song, p, "duplizieren"), p) })); },
+    tdup: () => { const p = sel.pos; aendere(() => { sel = { typ: "teil", pos: voll(teil(song, p, "duplizieren"), p) }; ort = { pos: sel.pos, z: 0, i: 0 }; }); },
     teigen: () => { const p = sel.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
     tweg: () => { const p = sel.pos; sel = null; zuletzt = null; aendere(() => { teil(song, p, "loeschen"); ort = null; }); },
     ttief: () => { const p = sel.pos; aendere(() => teilTon(song, p, verschiebe(tonBei(p), -1))); },
@@ -270,13 +315,16 @@
     tsong: () => { const p = sel.pos; aendere(() => teilTon(song, p, null)); },
     teilen: async () => {
       let url;
-      try { url = location.origin + "/baukasten/#s=" + (await kodiere(song)); } catch (x) { return melde("Teilen geht in diesem Browser nicht (zu alt)."); }
+      let code;
+      try { code = await kodiere(song); } catch (x) { return melde("Teilen geht in diesem Browser nicht (zu alt)."); }
+      if (!teilenOk(code)) return melde("Song zu groß für einen Link – teil ihn in zwei Songs auf.");
+      url = location.origin + "/baukasten/#s=" + code;
       try { await navigator.clipboard.writeText(url); melde("Link kopiert."); } catch (x) { dlg = { typ: "link", url }; zeigeDlg(); }
     },
     uebernehmen: () => {
       let s = song;
       if (songs.some((x) => x.id === s.id)) {
-        if (confirm("Diesen Song gibt es schon auf diesem Gerät. Ersetzen? (Abbrechen = als Kopie speichern)")) songs = songs.filter((x) => x.id !== s.id);
+        if (confirm("Diesen Song gibt es schon auf diesem Gerät. Ersetzen? (Abbrechen = als Kopie speichern)")) { const i = songs.findIndex((x) => x.id === s.id); geloescht.push({ s: songs[i], i }); songs.splice(i, 1); } // „Zurückholen“ in der Liste
         else s = { ...s, id: neuerSong({ titel: "", ton: s.ton }).id, titel: (s.titel + " (Kopie)").slice(0, 120) };
       }
       songs.unshift(s); song = s; fremd = false; speichere();
@@ -284,12 +332,13 @@
       melde("Übernommen."); zeichne();
     },
   };
+  const zurListe = () => { ansicht = "liste"; fremd = false; song = null; dlg = null; gezeigt = null; history.replaceState(null, "", location.pathname); zeichne(); };
   const neuerTeil = (name) => {
     const p = song.ablauf.length - 1; // immer ans Ende; verschieben geht mit ▲
     dlg = null;
-    aendere(() => { const q = voll(teilNeu(song, Math.min(p, song.ablauf.length - 1), name)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; sel = null; });
+    aendere(() => { const q = teilNeu(song, p, name); if (q === false) voll(false); else ort = { pos: q, z: 0, i: 0 }; sel = null; });
   };
-  const oeffne = (s, a) => { dlg = null; song = s; ansicht = a; ort = null; sel = null; zuletzt = null; gezeigt = null; v = verlauf(); scrollTo(0, 0); zeichne(); };
+  const oeffne = (s, a) => { if (ansicht === "liste" && !fremd) history.pushState({ bk: 1 }, ""); dlg = null; song = s; ansicht = a; ort = null; sel = null; zuletzt = null; gezeigt = null; v = verlauf(); scrollTo(0, 0); zeichne(); };
 
   // Was nicht mehr im Fokus ist, schließt sich: Fenster, Griffbild, Markierung
   document.addEventListener("click", (ev) => {
@@ -317,8 +366,11 @@
     if (d.verweis) { const p = song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; }); }
     if (d.neu) return neuerTeil(d.neu);
     if (d.teil !== undefined) { sel = sel?.typ === "teil" && sel.pos === +d.teil ? null : { typ: "teil", pos: +d.teil }; return zeichne(); }
-    if (t.classList.contains("bk-rand")) merk("bk-tipp", "1"); // Tipp hat sich erledigt
-    if (t.classList.contains("bk-rand")) { const s = { typ: "zeile", pos: +d.pos, z: +d.z }; sel = sel?.typ === "zeile" && sel.pos === s.pos && sel.z === s.z ? null : s; ort = { pos: s.pos, z: s.z, i: 0 }; return zeichne(); }
+    if (t.classList.contains("bk-rand")) {
+      merk("bk-tipp", "1"); // Tipp hat sich erledigt
+      const s = { typ: "zeile", pos: +d.pos, z: +d.z }; sel = sel?.typ === "zeile" && sel.pos === s.pos && sel.z === s.z ? null : s;
+      ort = { pos: s.pos, z: s.z, i: Infinity }; return zeichne(); // ortOk kürzt aufs Zeilenende
+    }
     if (t.classList.contains("bk-el")) { const s = { typ: "el", pos: +d.pos, z: +d.z, i: +d.i }; sel = sel?.typ === "el" && sel.pos === s.pos && sel.z === s.z && sel.i === s.i ? null : s; ort = { pos: s.pos, z: s.z, i: s.i + 1 }; return zeichne(); }
     if (t.classList.contains("bk-l")) { sel = null; ort = { pos: +d.pos, z: +d.z, i: +d.i }; return zeichne(); }
   });
@@ -336,9 +388,9 @@
     if (f === "eingabe") {
       const w = $("eingabe").value.trim();
       if (!w) return;
-      const ok = dlg.ok; dlg = null;
-      const fehler = ok(w);
-      if (typeof fehler === "string") { dlg = { typ: "eingabe", label: "Eigener Akkord (z. B. Am7, G/B)", wert: w, ok, max: 12 }; zeigeDlg(); $("eingabefehler").textContent = fehler; return; }
+      const alt = dlg; dlg = null;
+      const fehler = alt.ok(w);
+      if (typeof fehler === "string") { dlg = { ...alt, wert: w }; zeigeDlg(); $("eingabefehler").textContent = fehler; return; }
       return zeichne();
     }
     if (f === "song") {
@@ -356,8 +408,9 @@
 
   // Tastenkürzel am PC (nur Bearbeiten, nicht in Eingabefeldern)
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") { if (dlg) { dlg = null; return zeichne(); } if (sel) { sel = null; return zeichne(); } }
+    if (ev.key === "Escape") { if (dlg) { dlg = null; return zeichne(); } if (sel || gezeigt) { sel = null; gezeigt = null; return zeichne(); } }
     if (ansicht !== "bearbeiten" || dlg || /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("button:focus-visible, a:focus-visible")) return; // per Tastatur gewählten Knopf drücken; nach Mausklick bleibt Enter = Zeile
     const strg = ev.ctrlKey || ev.metaKey, k = ev.key;
     let tat = true;
     if (strg && k.toLowerCase() === "z") ev.shiftKey ? TU.vor() : TU.zurueck();
@@ -367,7 +420,8 @@
     else if (k === "#") umEl(hoch);
     else if (k === "m" && art === "a") umEl(moll);
     else if (k === "Enter") TU.zneu();
-    else if (k === "Delete" || k === "Backspace") TU.loesch();
+    else if (k === "Backspace") TU.loesch();
+    else if (k === "Delete") TU.entf();
     else if (ev.altKey && sel?.typ === "el" && (k === "ArrowLeft" || k === "ArrowRight")) TU[k === "ArrowLeft" ? "links" : "rechts"]();
     else if ((k === "ArrowLeft" || k === "ArrowRight") && ortOk()) { sel = null; ort.i += k === "ArrowLeft" ? -1 : 1; ortOk(); zeichne(); }
     else tat = false;
@@ -379,7 +433,7 @@
   const hellAnzeigen = () => { const an = document.documentElement.classList.contains("hell"); $("hell").setAttribute("aria-pressed", String(an)); $("hell").textContent = an ? "☾ Dunkel" : "☀ Hell"; };
   $("hell").addEventListener("click", () => { merk("pc-hell", document.documentElement.classList.toggle("hell") ? "an" : "aus"); hellAnzeigen(); });
   hellAnzeigen();
-  autoscroll({ los: $("los"), langsamer: $("langsamer"), schneller: $("schneller"), tempo: $("tempo"), merk, hol });
+  const scroller = autoscroll({ los: $("los"), langsamer: $("langsamer"), schneller: $("schneller"), tempo: $("tempo"), merk, hol });
 
   // Start: geteilter Link oder Liste
   // auch ohne Neuladen, wenn ein Link im offenen Tab eingefügt wird
@@ -394,9 +448,10 @@
   addEventListener("storage", (ev) => {
     if (ev.key !== KEY) return;
     songs = lade();
-    if (song && !fremd) { const s = songs.find((x) => x.id === song.id); if (s) song = s; else { ansicht = "liste"; song = null; } ort = null; sel = null; zuletzt = null; v = verlauf(); }
+    if (song && !fremd) { const s = songs.find((x) => x.id === song.id); if (s) song = s; else { ansicht = "liste"; song = null; } ort = null; sel = null; zuletzt = null; dlg = null; v = verlauf(); }
     zeichne();
   });
   addEventListener("hashchange", start);
+  addEventListener("popstate", () => { if (ansicht !== "liste" && !location.hash) zurListe(); });
   start();
 }
