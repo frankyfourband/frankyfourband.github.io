@@ -579,6 +579,22 @@
   });
 
   // Tastenkürzel am PC (nur Bearbeiten, nicht in Eingabefeldern)
+  // Pfeiltasten: Marke durch Zeilen und Teile (zugeklappte übersprungen), Pos1/Ende in der Zeile
+  const pfeil = (k) => {
+    if (sel?.typ === "el") { ort = { pos: sel.pos, z: sel.z, i: sel.i + (k === "ArrowLeft" ? 0 : 1) }; sel = null; if (/Left|Right/.test(k)) return zeichne(); }
+    sel = null; gezeigt = null;
+    const zl = ablauf(song).flatMap((t, pos) => zu.has(song.ablauf[pos]) ? [] : t.zeilen.length ? t.zeilen.map((z, i) => ({ pos, z: i, n: z.el.length })) : [{ pos, z: -1, n: 0 }]);
+    if (!zl.length) return zeichne();
+    let j = zl.findIndex((x) => x.pos === ort.pos && x.z === ort.z);
+    if (j < 0) j = Math.max(0, zl.findIndex((x) => x.pos > ort.pos)); // Marke in zugeklapptem Teil
+    const nach = (d, i) => { const x = zl[j + d]; if (x) ort = { pos: x.pos, z: x.z, i: Math.min(i, x.n) }; };
+    if (k === "ArrowLeft") ort.i > 0 ? ort.i-- : nach(-1, 99);
+    else if (k === "ArrowRight") ort.i < zl[j].n ? ort.i++ : nach(1, 0);
+    else if (k === "ArrowUp") nach(-1, ort.i);
+    else if (k === "ArrowDown") nach(1, ort.i);
+    else ort.i = k === "Home" ? 0 : zl[j].n;
+    zeichne(); sichtbar();
+  };
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") { if (dlg) { dlg = null; return zeichne(); } if (sel || gezeigt) { sel = null; gezeigt = null; return zeichne(); } }
     if (ansicht !== "bearbeiten" || dlg || /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -596,7 +612,7 @@
     else if (k === "Backspace") TU.loesch();
     else if (k === "Delete") TU.entf();
     else if (ev.altKey && sel?.typ === "el" && (k === "ArrowLeft" || k === "ArrowRight")) TU[k === "ArrowLeft" ? "links" : "rechts"]();
-    else if ((k === "ArrowLeft" || k === "ArrowRight") && ortOk()) { sel = null; ort.i += k === "ArrowLeft" ? -1 : 1; ortOk(); zeichne(); }
+    else if (/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(k) && ortOk()) pfeil(k);
     else tat = false;
     if (tat) ev.preventDefault();
   });
