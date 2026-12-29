@@ -361,8 +361,8 @@ html.hell { background: #F7F3EC; }
 /* Tasten umbrechen statt scrollen: Leitertöne in einer Reihe, alles ohne Wischen erreichbar */
 .bk-tasten .bk-band { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); overflow: visible; }
 .bk-tasten .bk-band.sieben { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.bk-tasten .bk-band .bk-t { min-width: 0; padding: 6px 4px; overflow-wrap: anywhere; }
-.bk-reihe.bk-akt { flex-wrap: nowrap; gap: 4px; } /* eine Reihe, ↵ Zeile und ⌫ rechts unter dem Daumen */
+.bk-tasten .bk-band .bk-t { min-width: 0; min-height: 44px; padding: 4px; overflow-wrap: anywhere; }
+.bk-reihe.bk-akt { flex-wrap: nowrap; gap: 4px; position: sticky; bottom: max(-14px, calc(-1 * env(safe-area-inset-bottom))); z-index: 1; margin: 8px -12px -14px; padding: 8px 12px 14px; background: var(--fenster); border-top: 1px solid var(--rand); } /* bleibt sichtbar, wenn die Leiste in sich scrollt */ /* eine Reihe, ↵ Zeile und ⌫ rechts unter dem Daumen */
 .bk-akt .bk-t { flex: 1 1 0; min-width: 0; padding: 4px 2px; font-size: 14px; line-height: 1.15; }
 .bk-akt .bk-t.weg2 .bk-ic { font-size: 22px; }
 .bk-reihe { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
@@ -389,7 +389,7 @@ html.hell { background: #F7F3EC; }
 .bk-zu { float: right; min-width: 44px; min-height: 44px; margin: -8px -8px 0 8px; font-size: 20px; background: none; border: 0; }
 .bk-ic { font-size: 20px; line-height: 1; }
 .bk-akt .bk-t small { font-size: 11px; color: inherit; opacity: .8; }
-.bk-tipp { display: flex; align-items: flex-start; gap: 8px; border-left-color: var(--kirsche); }
+.bk-tipp { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 8px; border-left-color: var(--kirsche); }
 .bk-tipp .bk-t { flex: none; min-width: 40px; min-height: 40px; margin: 0; padding: 0; }
 .bk-form { display: flex; flex-direction: column; gap: 8px; max-width: 720px; margin: 0 auto; }
 .bk-form input, .bk-form select { min-height: 48px; padding: 8px 12px; font: 400 17px "Space Grotesk", sans-serif; color: var(--knochen); background: var(--teer); border: 1px solid var(--rand); }

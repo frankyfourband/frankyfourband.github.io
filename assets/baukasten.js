@@ -89,7 +89,7 @@
     const t = tonBei(ort?.pos ?? 0), vo = vorschlaege(t);
     const k = (attr, inhalt, cls = "") => `<button type="button" class="bk-t ${cls}" ${attr}>${inhalt}</button>`;
     const ik = (tu, icon, wort, label, cls = "") => k(`data-tu="${tu}" aria-label="${label}" title="${label}"`, `<span class="bk-ic">${icon}</span>${wort ? `<small>${wort}</small>` : ""}`, cls);
-    const tipp = !hol("bk-tipp") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp">Tipp: <b>⋮</b> links neben einer Zeile antippen – für Notizen (2x, Muted …), Verschieben und Löschen. Überschrift antippen – für den ganzen Teil. ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
+    const tipp = !hol("bk-tipp") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp"><span><b>⋮</b> = Zeile: Notiz, verschieben, löschen · <b>Überschrift</b> = ganzer Teil</span> ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
     let kontext = "";
     if (sel?.typ === "el") kontext = `<div class="bk-reihe">${k('data-tu="links"', "◀")}${k('data-tu="rechts"', "▶")}${k('data-tu="weg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div><p class="bk-lab">Ersetzen durch …</p>`;
     if (sel?.typ === "zeile") {
@@ -111,7 +111,7 @@
     const band = art === "p"
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}</div>
-         <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
+         <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).filter((a) => !vo.akkorde.includes(a)).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
     return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
@@ -296,7 +296,7 @@
     const t = ev.target;
     if (dlg && !$("dlg").contains(t)) { dlg = null; zeigeDlg(); ev.stopPropagation(); ev.preventDefault(); return; } // nur schließen, nicht durchklicken
     if (gezeigt && !$("zeige").contains(t) && !t.closest("[data-a]")) { gezeigt = null; zeichne(); }
-    if (sel && !t.closest("#blatt, #tasten")) { sel = null; zeichne(); }
+    if (sel && !t.closest("#blatt, #tasten, #dlg")) { sel = null; zeichne(); } // Fenster aus der Leiste gehört noch dazu
   }, true);
   // Klicks (alles über Delegation)
   document.addEventListener("click", (ev) => {
