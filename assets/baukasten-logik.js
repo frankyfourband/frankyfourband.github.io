@@ -24,12 +24,16 @@
   const halbe = (zs) => { const h = Math.floor(zs.length / 2), r = zs.slice(0, h); if (zs.length % 2) r.push({ ...zs[h], el: zs[h].el.slice(0, Math.ceil(zs[h].el.length / 2)) }); return r; };
   function ablauf(song) {
     const gesehen = new Set();
-    return song.ablauf.map((x, pos) => {
+    const r = song.ablauf.map((x, pos) => {
       const t = song.teile[x.teil];
       const ref = gesehen.has(x.teil);
       gesehen.add(x.teil);
       return { pos, id: x.teil, name: t.name, ton: t.ton || song.ton, zeilen: x.halb ? halbe(t.zeilen) : t.zeilen, ref, halb: !!x.halb, notiz: x.notiz || [] };
     });
+    // Tonart nur zeigen, wenn sie von der Songtonart abweicht oder sich gegenüber dem Teil davor ändert
+    const gleich = (a, b) => a.r === b.r && !a.moll === !b.moll;
+    r.forEach((t, i) => { t.tonZeigen = !gleich(t.ton, song.ton) || !gleich(t.ton, i ? r[i - 1].ton : song.ton); });
+    return r;
   }
   function lagen(song, modus) {
     const seq = ablauf(song).flatMap((t) => t.zeilen.flatMap((z) => z.el.filter((e) => e.p).map((e) => e.p)));

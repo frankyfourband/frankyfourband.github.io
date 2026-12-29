@@ -399,3 +399,13 @@ test("el laenge: setzen, zurück auf automatisch, bleibt bei Ersetzen und Transp
   assert.equal(el(s, o, "laenge", 0.3), false);
   el(s, o, "laenge", null); assert.equal("t" in s.teile.a.zeilen[0].el[0], false);
 });
+
+test("Tonart in der Überschrift nur bei fremder Tonart oder beim Wechsel zurück", () => {
+  const s = beispiel(); // F-Moll-Song; Ablauf: Intro, Bridge (Gm), …
+  const T = (...t) => { s.ablauf = t.map((teil) => ({ teil })); return ablauf(s).map((x) => x.tonZeigen); };
+  s.teile.c = { name: "Verse", ton: { r: "F", moll: true }, zeilen: [] }; // ausdrücklich Songtonart
+  assert.deepEqual(T("a", "c"), [false, false]); // alles in Songtonart: nichts zeigen
+  assert.deepEqual(T("a", "b", "b", "a", "c"), [false, true, true, true, false]); // fremd zeigen, Rückwechsel einmal zeigen
+  s.teile.c.ton = { r: "F", moll: false };
+  assert.deepEqual(T("c"), [true]); // F-Dur ≠ F-Moll
+});

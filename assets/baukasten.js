@@ -101,7 +101,7 @@
       const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
       const tn = " " + noten(t.notiz, 1, 1); // Überschrift zeigt „2x“, die Zeilen stehen darunter mehrfach
       const offen = !zu.has(song.ablauf[t.pos]);
-      const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
+      const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${t.tonZeigen ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
       const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
       // Notizen am Teil (Muted, Picking …) bei jeder Zeile gespiegelt, blass; Wiederholungen nicht
