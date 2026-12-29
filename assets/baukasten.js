@@ -239,6 +239,8 @@
     $("tabs").querySelector('[data-tu="uebernehmen"]').hidden = !fremd;
     $("tabs").querySelector('[data-tu="teilen"]').hidden = fremd;
     $("einst").hidden = !bearbeiten;
+    $("sichern").hidden = !bearbeiten;
+    $("tabs").querySelector('[data-ansicht="spielen"]').hidden ||= bearbeiten; // beim Bearbeiten ersetzt Speichern den Wechsel
     $("hell").hidden = bearbeiten;
     for (const b of $("modus").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === modus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
@@ -303,6 +305,7 @@
     teileigen: () => frage("Name des Teils", "", (n) => { neuerTeil(n); }),
     tnotizeigen: () => { const p = sel.pos; frage("Eigene Notiz", "", (t) => aendere(() => voll(teilNotiz(song, p, t)))); },
     zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); if (halbEnde()) return; aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
+    sichern: () => { speichere(); sel = null; ansicht = "spielen"; ruhe = false; melde("Gespeichert ✓"); scrollTo({ top: 0, behavior: "instant" }); zeichne(); },
     tippweg: () => { merk("bk-tipp2", "1"); zeichne(); },
     orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
     thalb: () => { const p = sel.pos; aendere(() => teilHalb(song, p)); },

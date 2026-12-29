@@ -486,3 +486,4 @@ html.hell { background: #F7F3EC; }
 .bk-bearbeiten .bk-e > .bk-l.an:last-child:not(:only-child)::before { opacity: .5; }
 /* Im Song scrollt die Website-Kopfleiste am Handy mit: mehr Platz fürs Blatt */
 @media (max-width: 899px) { body:has(#song:not([hidden])) .leiste { position: static; } }
+.bk-nav button.bk-sichern { color: #1A1619; background: var(--kirsche); } /* Speichern = Hauptknopf beim Bearbeiten */
