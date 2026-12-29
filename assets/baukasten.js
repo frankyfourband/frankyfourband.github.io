@@ -75,7 +75,7 @@
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
     // Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2); beim Bearbeiten sind die Kopien blass und nicht antippbar
     const mal = (liste) => !aus ? 1 : Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
-    const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}">${e(w)}</span>`; }).join("");
+    const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}${x === "½" ? " halb" : ""}" ${x === "½" ? `title="Zeile hat nur die halbe Taktzahl"` : ""}>${e(w)}</span>`; }).join("");
     const teile = ablauf(song).map((t) => {
       const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
       const tn = " " + noten(t.notiz, 1, 1); // Überschrift zeigt „2x“, die Zeilen stehen darunter mehrfach
@@ -119,7 +119,7 @@
     // unten immer dieselbe Reihe: ↶ ↷, dann die Aktionen, ganz rechts unter dem Daumen immer Löschen (wie ⌫)
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
     const weg = (tu) => ik(tu, "⌫", "", "Löschen", "weg2"); // überall gleich und ganz rechts; Auswahl beenden: daneben tippen
-    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "× Wdh.", "bk-nk"); })()}${[...new Set([...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
+    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "× Wdh.", "bk-nk"); })()}${[...new Set([...(attr === "data-notiz" ? ["½"] : []), ...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
