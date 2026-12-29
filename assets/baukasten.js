@@ -27,6 +27,7 @@
   let song = null, fremd = false, ansicht = "liste";
   let modus = ["EA", "E", "A", "D"].includes(hol("pc-modus")) ? hol("pc-modus") : "EA";
   let art = hol("bk-art") === "a" ? "a" : "p";
+  let ruhe = false; // nichts ausgewählt, Werkzeugleiste ausgeblendet
   let ort = null, sel = null, zuletzt = null, dlg = null, gezeigt = null;
   const zu = new WeakSet(); // eingeklappte Vorkommen (Einträge in song.ablauf)
   const geloescht = []; // [{s, i}] zum Zurückholen an alter Stelle
@@ -87,7 +88,7 @@
         const n = noten(z.notiz, 1, 1);
         let inhalt;
         if (bearbeiten && !geist) {
-          const hier = (i) => ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
+          const hier = (i) => !ruhe && ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
           inhalt = luecke(0) + z.el.map((x, i) => `<button type="button" class="bk-el${sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${luecke(i + 1)}`).join("");
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
@@ -114,13 +115,12 @@
     const tipp = !hol("bk-tipp2") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp"><span><b>⋮</b> = Zeile · <b>Überschrift</b> = Teil · <b>lange drücken</b> = ziehen, Überschrift umbenennen</span> ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
     // unten immer dieselbe Reihe: ↶ ↷, dann die Aktionen, ganz rechts unter dem Daumen immer Löschen (wie ⌫)
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
-    const fertig = ik("fertig", "✓", "Fertig", "Auswahl beenden", "hi");
-    const weg = (tu) => ik(tu, "✕", "Löschen", "Löschen", "weg");
+    const weg = (tu) => ik(tu, "⌫", "", "Löschen", "weg2"); // überall gleich und ganz rechts; Auswahl beenden: daneben tippen
     const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "×", "bk-nk"); })()}${[...new Set([...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
-        ${unten(ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), ik("zdup", "⧉", "Dupli&shy;zieren", "Zeile duplizieren"), fertig, weg("zweg"))}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
+        ${unten(ik("zdup", "⧉", "Dupli&shy;zieren", "Zeile duplizieren"), ik("zhoch", "▲", "hoch", "Zeile hoch"), ik("zrunter", "▼", "runter", "Zeile runter"), weg("zweg"))}`; // nur ihre Leiste, damit sie nicht das Blatt verdeckt
     }
     if (sel?.typ === "teil") {
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
@@ -130,7 +130,7 @@
         <div class="bk-reihe bk-feld"><span class="bk-lab">Name</span>${k('data-tu="tname"', `✎ ${e(d.name)} ▾`)}</div>
         <div class="bk-reihe bk-feld"><span class="bk-lab">Tonart</span>${k('data-tu="trrunter" aria-label="Halbton tiefer, Akkorde mit"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="trhoch" aria-label="Halbton höher, Akkorde mit"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}</div>
         <p class="bk-lab">Notiz für dieses Vorkommen</p>${notizen("data-tnotiz", a.notiz, a.notiz, "tnotizeigen", x.halb || song.ablauf.some((y, i) => i !== sel.pos && y.teil === x.teil && !y.halb) ? k(`data-tu="thalb" aria-pressed="${!!x.halb}" aria-label="Nur erste Hälfte" title="Nur erste Hälfte"`, "½", "bk-nk") : "")}</div>
-        ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), fertig, weg("tweg"))}`;
+        ${unten(ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), weg("tweg"))}`;
     }
     const hier = ort && ablauf(song)[ort.pos];
     const hinweis = hier && (hier.ref || hier.halb) && !sel ? `<p class="bk-hinweis klein">🔗 Verknüpft mit „${e(hier.name)}“ ${k('data-tu="orteigen"', "✂ Eigenständig")}</p>` : "";
@@ -142,7 +142,7 @@
     return `${sel?.typ === "el" ? '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), fertig, weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
+      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -243,9 +243,10 @@
     for (const b of $("modus").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === modus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
     $("blatt").innerHTML = blatt(bearbeiten);
-    $("tasten").hidden = !bearbeiten;
+    if (!song.ablauf.length) ruhe = false;
+    $("tasten").hidden = !bearbeiten || ruhe;
     $("bk").classList.toggle("bk-bearbeiten", bearbeiten);
-    if (bearbeiten) {
+    if (bearbeiten && !ruhe) {
       $("tasten").innerHTML = tasten();
       if (!dlgGebaut) sichtbar(); // bei offenem Fenster (Tastatur!) stimmt die Höhe nicht; nach dem Schließen
     }
@@ -392,7 +393,7 @@
     dlg = null;
     aendere(() => { const q = teilNeu(song, p, name); if (q === false) voll(false); else ort = { pos: q, z: 0, i: 0 }; sel = null; });
   };
-  const oeffne = (s, a) => { if (ansicht === "liste" && !fremd) history.pushState({ bk: 1 }, ""); dlg = null; song = s; ansicht = a; ort = null; sel = null; zuletzt = null; gezeigt = null; v = verlauf(); scrollTo(0, 0); zeichne(); };
+  const oeffne = (s, a) => { ruhe = false; if (ansicht === "liste" && !fremd) history.pushState({ bk: 1 }, ""); dlg = null; song = s; ansicht = a; ort = null; sel = null; zuletzt = null; gezeigt = null; v = verlauf(); scrollTo(0, 0); zeichne(); };
 
   // Ziehen: Maus sofort, Finger nach langem Drücken (sonst scrollt die Seite).
   // Langes Drücken auf eine Überschrift ohne Ziehen = umbenennen.
@@ -501,21 +502,20 @@
   // Klicks (alles über Delegation)
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("button");
-    if (!t) { // ins Leere getippt: Auswahl zu, am Zeilenende Marke dorthin
-      if (ev.target.closest("#tasten, #dlg, #zeige, a, input, select, label")) return;
-      const z = ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-z[data-z]");
-      if (!sel && !z) return;
-      sel = null;
-      if (z) ort = { pos: +z.dataset.pos, z: +z.dataset.z, i: Infinity };
+    if (!t) { // ins Leere getippt: nichts ausgewählt, alle Menüs weg (auch die Werkzeugleiste)
+      if (ev.target.closest("#tasten, #dlg, #zeige, #tabs, a, input, select, label")) return;
+      if (!sel && !gezeigt && (ruhe || ansicht !== "bearbeiten")) return;
+      sel = null; gezeigt = null; ruhe = ansicht === "bearbeiten" && song.ablauf.length > 0;
       return zeichne();
     }
+    if (t.closest("#blatt")) ruhe = false; // Zeile, Akkord, Lücke, Überschrift: Leiste kommt zurück
     const d = t.dataset;
     if (d.klapp !== undefined) { const x = song.ablauf[+d.klapp]; zu.has(x) ? zu.delete(x) : zu.add(x); return zeichne(); }
     if (d.umbenenne) { const p = dlg.pos; dlg = null; return benenne(p, d.umbenenne); }
     if (d.tu && TU[d.tu]) return TU[d.tu]();
     if (d.oeffne) return oeffne(songs[+d.oeffne], "spielen");
     if (d.loesche) { geloescht.push({ s: songs.splice(+d.loesche, 1)[0], i: +d.loesche }); speichere(); return zeichne(); }
-    if (d.ansicht) { ansicht = d.ansicht; sel = null; return zeichne(); }
+    if (d.ansicht) { ansicht = d.ansicht; sel = null; ruhe = false; return zeichne(); }
     if (d.m) { modus = d.m; merk("pc-modus", modus); return zeichne(); }
     if (d.art) { art = d.art; merk("bk-art", art); return zeichne(); }
     if (d.p) return setze({ p: d.p });
@@ -572,6 +572,7 @@
     if (ev.key === "Escape") { if (dlg) { dlg = null; return zeichne(); } if (sel || gezeigt) { sel = null; gezeigt = null; return zeichne(); } }
     if (ansicht !== "bearbeiten" || dlg || /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("button:focus-visible, a:focus-visible")) return; // per Tastatur gewählten Knopf drücken; nach Mausklick bleibt Enter = Zeile
+    if (ruhe && !/^(Shift|Control|Alt|Meta|Escape|Tab)$/.test(ev.key)) { ruhe = false; zeichne(); } // Tippen holt die Leiste zurück
     const strg = ev.ctrlKey || ev.metaKey, k = ev.key;
     let tat = true;
     if (strg && k.toLowerCase() === "z") ev.shiftKey ? TU.vor() : TU.zurueck();
