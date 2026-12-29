@@ -213,8 +213,8 @@
 
   // Markierung bzw. Schreibmarke nicht hinter der Leiste verschwinden lassen (Handy)
   const sichtbar = () => {
-    if (ansicht !== "bearbeiten" || dlg || innerWidth >= 900) return;
-    const r = $("blatt").querySelector(".sel, .bk-l.an")?.getBoundingClientRect(), unten = $("tasten").getBoundingClientRect().top;
+    if (ansicht !== "bearbeiten" || dlg) return;
+    const r = $("blatt").querySelector(".sel, .bk-l.an")?.getBoundingClientRect(), unten = innerWidth >= 900 ? innerHeight : $("tasten").getBoundingClientRect().top;
     if (r && (r.bottom > unten || r.top < 60)) scrollBy({ top: r.top - unten / 2, behavior: "instant" }); // in die Mitte des freien Bereichs über der Leiste
   };
 
@@ -581,7 +581,8 @@
   // Tastenkürzel am PC (nur Bearbeiten, nicht in Eingabefeldern)
   // Pfeiltasten: Marke durch Zeilen und Teile (zugeklappte übersprungen), Pos1/Ende in der Zeile
   const pfeil = (k) => {
-    if (sel?.typ === "el") { ort = { pos: sel.pos, z: sel.z, i: sel.i + (k === "ArrowLeft" ? 0 : 1) }; sel = null; if (/Left|Right/.test(k)) return zeichne(); }
+    document.activeElement?.blur(); // sonst bleibt der zuletzt angeklickte Akkord hervorgehoben
+    if (sel?.typ === "el") { ort = { pos: sel.pos, z: sel.z, i: sel.i + (k === "ArrowLeft" ? 0 : 1) }; sel = null; gezeigt = null; if (/Left|Right/.test(k)) { zeichne(); return sichtbar(); } }
     sel = null; gezeigt = null;
     const zl = ablauf(song).flatMap((t, pos) => zu.has(song.ablauf[pos]) ? [] : t.zeilen.length ? t.zeilen.map((z, i) => ({ pos, z: i, n: z.el.length })) : [{ pos, z: -1, n: 0 }]);
     if (!zl.length) return zeichne();
