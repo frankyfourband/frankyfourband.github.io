@@ -137,12 +137,18 @@
   }
 
   // Dialoge
-  let dlgGebaut = null, dlgVon = null;
+  let dlgGebaut = null, dlgVon = null, dlgY = 0;
   function zeigeDlg() {
     $("dlg").hidden = !dlg;
     if (dlg === dlgGebaut) return;
-    if (!dlg && dlgGebaut) { dlgGebaut = null; return fokus(dlgVon); } // Fokus zurück zum Auslöser
-    if (!dlgGebaut) dlgVon = fokusKey();
+    if (!dlg && dlgGebaut) { // zu: Tastatur weg, Fokus zurück, Seite bleibt, wo sie war
+      dlgGebaut = null;
+      if ($("dlg").contains(document.activeElement)) document.activeElement.blur();
+      const y = dlgY, hin = () => scrollTo({ top: y, behavior: "instant" });
+      hin(); requestAnimationFrame(hin); setTimeout(() => { hin(); sichtbar(); }, 350); // nach dem Einfahren der Handy-Tastatur; neuer Teil wird so trotzdem gezeigt
+      return fokus(dlgVon);
+    }
+    if (!dlgGebaut) { dlgVon = fokusKey(); dlgY = scrollY; }
     dlgGebaut = dlg;
     if (!dlg) return;
     if (dlg.typ === "eingabe") {
@@ -150,7 +156,7 @@
         <input id="eingabe" maxlength="${dlg.max || 24}" value="${e(dlg.wert || "")}" autocomplete="off">
         <p class="bk-fehler" id="eingabefehler"></p>
         <div class="bk-reihe"><button type="submit" class="bk-t hi">OK</button><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></form>`;
-      $("eingabe").focus();
+      $("eingabe").focus({ preventScroll: true });
     } else if (dlg.typ === "song") {
       const s = dlg.s || { titel: "", ton: { r: "C", moll: false }, takte: 4 };
       $("dlg").innerHTML = ZU + `<form class="bk-form" data-form="song"><label class="label" for="ftitel">Titel</label><input id="ftitel" maxlength="120" value="${e(s.titel)}" required>
@@ -158,7 +164,7 @@
         <select id="fmoll" aria-label="Dur oder Moll"><option value="0">Dur</option><option value="1"${s.ton.moll ? " selected" : ""}>Moll</option></select></div>
         ${dlg.s ? `<label class="label" for="ftakte">Takte pro Zeile</label><input id="ftakte" type="number" min="1" max="16" value="${s.takte}">` : ""}
         <div class="bk-reihe"><button type="submit" class="bk-t hi">OK</button><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></form>`;
-      $("ftitel").focus();
+      $("ftitel").focus({ preventScroll: true });
     } else if (dlg.typ === "teil") {
       const ids = [...new Set(song.ablauf.map((x) => x.teil))];
       $("dlg").innerHTML = ZU + `<div class="bk-form"><p class="label">Schon im Song · wird verknüpft</p>
@@ -187,6 +193,13 @@
     return a.id ? "#" + a.id : null;
   };
   const fokus = (k) => { const b = k && $("bk").querySelector(k); if (b && !b.closest("[hidden]")) b.focus({ preventScroll: true }); };
+
+  // Markierung bzw. Schreibmarke nicht hinter der Leiste verschwinden lassen (Handy)
+  const sichtbar = () => {
+    if (ansicht !== "bearbeiten" || dlg || innerWidth >= 900) return;
+    const r = $("blatt").querySelector(".sel, .bk-l.an")?.getBoundingClientRect(), unten = $("tasten").getBoundingClientRect().top;
+    if (r && (r.bottom > unten || r.top < 60)) scrollBy({ top: r.top - unten / 2, behavior: "instant" }); // in die Mitte des freien Bereichs über der Leiste
+  };
 
   // Zeichnen
   function zeichne() {
@@ -220,10 +233,7 @@
     $("bk").classList.toggle("bk-bearbeiten", bearbeiten);
     if (bearbeiten) {
       $("tasten").innerHTML = tasten();
-      // Markierung bzw. Schreibmarke nicht hinter der Leiste verschwinden lassen (Handy)
-      const m = $("blatt").querySelector(".sel, .bk-l.an"), unten = $("tasten").getBoundingClientRect().top;
-      const r = m?.getBoundingClientRect();
-      if (r && innerWidth < 900 && (r.bottom > unten || r.top < 60)) scrollBy({ top: r.top - unten / 2, behavior: "instant" }); // in die Mitte des freien Bereichs über der Leiste
+      if (!dlgGebaut) sichtbar(); // bei offenem Fenster (Tastatur!) stimmt die Höhe nicht; nach dem Schließen
     }
     if (!bearbeiten && imSong(song).length) ladeGriffe();
     const zg = !bearbeiten && gezeigt && db;
