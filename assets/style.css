@@ -494,3 +494,29 @@ html.hell { background: #F7F3EC; }
 .bk-bearbeiten .bk-z:has(.spiegel):not(:has(.bk-n:not(.spiegel))) .bk-rand { align-items: flex-start; background: var(--rauch); border: 1.5px dashed var(--rand); }
 #wdh { margin-bottom: 12px; } #wdh button { min-height: 40px; font-size: 14px; }
 .bk-n.halb { font-size: 17px; line-height: 1; padding: 1px 5px; } /* ½ = Zeile mit halber Taktzahl */
+/* Takt-Raster: jede Zeile zeigt ihre Takte, Akkorde so breit wie ihre Länge */
+.bk-e { flex-wrap: nowrap; }
+.bk-takte { --n: 8; --t: 4; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: center; min-height: 40px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--asche) 45%, transparent) 0 1px, transparent 1px calc(100% / var(--t))); border-right: 1px solid color-mix(in srgb, var(--asche) 45%, transparent); }
+.bk-c { position: relative; display: flex; align-items: center; min-width: 0; min-height: 40px; padding-left: 5px; }
+.bk-c::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 3px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--asche) 35%, transparent); } /* Dauer */
+.bk-c.frei::after { display: none; }
+@media (max-width: 899px) {
+.bk-c.eng { font-size: 14px; padding-left: 3px; }
+.bk-c.eng .gE, .bk-c.eng .gA { padding: 0 1px; letter-spacing: -.02em; }
+}
+.bk-c > * { white-space: nowrap; }
+.bk-takte.zuviel { outline: 1.5px dashed var(--kirsche); outline-offset: 2px; }
+.bk-takte.unklar { outline: 1.5px dotted var(--asche); outline-offset: 2px; }
+/* Bearbeiten: Lücken liegen auf den Grenzen, rechts Platz fürs ＋ */
+.bk-bearbeiten .bk-e { position: relative; padding-right: 46px; }
+.bk-bearbeiten .bk-c > .bk-l { position: absolute; left: -6px; top: 0; bottom: 0; width: 12px; min-height: 0; z-index: 1; }
+.bk-bearbeiten .bk-c.frei { padding: 3px; }
+.bk-bearbeiten .bk-c.frei > .bk-l { position: relative; left: 0; width: 100%; min-height: 34px; background: var(--rauch); border: 1.5px dashed var(--rand); }
+.bk-bearbeiten .bk-c.frei:not(:only-child) > .bk-l::before { content: "＋"; left: 50%; translate: -50% -50%; }
+.bk-bearbeiten .bk-e > .bk-l:last-child:not(:only-child) { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; }
+.bk-bearbeiten .bk-el { padding: 2px 0; min-height: 40px; }
+/* Ziehgriff am rechten Rand des markierten Akkords */
+.bk-dehn { position: absolute; right: -7px; top: 50%; translate: 0 -50%; z-index: 2; width: 14px; height: 32px; border-radius: 7px; background: var(--kirsche-hell); box-shadow: 0 0 0 2px var(--teer); cursor: ew-resize; touch-action: none; }
+.bk-dehn::after { content: "⋮"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 sans-serif; color: #1A1619; }
+.bk-dehn[data-lab]::before { content: attr(data-lab) " T."; position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; padding: 2px 6px; font: 700 13px/1.2 "Space Grotesk", sans-serif; color: #1A1619; background: var(--kirsche-hell); white-space: nowrap; }

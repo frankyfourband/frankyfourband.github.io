@@ -1,12 +1,13 @@
 // Song-Baukasten: Oberfläche. Logik in baukasten-logik.js (window.BK), Bünde aus powerchords.js, Griffe aus akkorde.js.
 {
-  const { teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
+  const { laengen, teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
   const $ = (id) => document.getElementById(id);
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const merk = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (x) { return false; } };
   const hol = (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } };
   const KEY = "bk:songs";
   const VORLAGEN = ["Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Solo", "Outro", "Interlude"];
+  const bruch = (w) => (Number.isInteger(w * 2) ? `${Math.floor(w) || ""}${w % 1 ? "½" : ""}` : `≈${w.toFixed(1).replace(".", ",")}`);
   const NOTIZEN = ["Muted", "Picking", "Stop", "Palm"];
   const MAL = /^\d+x$/i; // Wiederholungen: eine Taste „×“, Zahl über Auswahl
   const ZU = '<button type="button" class="bk-zu" data-tu="zu" aria-label="Schließen">✕</button>';
@@ -76,6 +77,12 @@
     // Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2); beim Bearbeiten sind die Kopien blass und nicht antippbar
     const mal = (liste) => !aus ? 1 : Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
     const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}${x === "½" ? " halb" : ""}" ${x === "½" ? `title="Zeile hat nur die halbe Taktzahl"` : ""}>${e(w)}</span>`; }).join("");
+    // Takt-Raster: blasse Taktstriche, jeder Akkord so breit wie seine Länge; ½-Zeilen sind halb so breit
+    const raster = (z, zellen, frei = "", ende = "") => {
+      const L = laengen(z, song.takte), sp = (x) => Math.round(x * L.k), t = L.l.reduce((a, b) => a + b, 0) + L.frei;
+      const titel = L.aus === "zuviel" ? `Mehr als ${L.T} Takte` : L.aus === "unklar" ? `${z.el.length} Akkorde in ${L.T} Takten – Länge festlegen` : "";
+      return `<div class="bk-e"><div class="bk-takte${L.aus === "ok" ? "" : " " + L.aus}" data-n="${sp(t)}" data-k="${L.k}" data-t="${t}" data-b="${Math.min(1, t / song.takte)}"${titel ? ` title="${titel}"` : ""}>${zellen.map((h, i) => `<div class="bk-c${L.l[i] < 1 ? " eng" : ""}" data-sp="${sp(L.l[i])}">${h}</div>`).join("")}${L.frei ? `<div class="bk-c frei" data-sp="${sp(L.frei)}">${frei}</div>` : ""}</div>${L.frei ? "" : ende}</div>`;
+    };
     const teile = ablauf(song).map((t) => {
       const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
       const tn = " " + noten(t.notiz, 1, 1); // Überschrift zeigt „2x“, die Zeilen stehen darunter mehrfach
@@ -93,15 +100,16 @@
         if (bearbeiten && !geist) {
           const hier = (i) => !ruhe && ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
-          inhalt = luecke(0) + z.el.map((x, i) => `<button type="button" class="bk-el${sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${luecke(i + 1)}`).join("");
+          const ist = (i) => sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i;
+          inhalt = raster(z, z.el.map((x, i) => `${luecke(i)}<button type="button" class="bk-el${ist(i) ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${ist(i) ? '<span class="bk-dehn" aria-hidden="true" title="Ziehen: Länge ändern"></span>' : ""}`), luecke(z.el.length), luecke(z.el.length));
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
-          const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}${sp}</div><div class="bk-e">${z.el.map(zeig).join("")}</div></div>`).join("");
-          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) + sp : n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>${kopien}`;
+          const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}${sp}</div>${raster(z, z.el.map(zeig))}</div>`).join("");
+          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) + sp : n || "⋮"}</button>${inhalt}</div>${kopien}`;
         }
         if (!z.el.length && !z.notiz.length) return "";
-        inhalt = z.el.map((x) => (x.a && !bearbeiten ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
+        inhalt = raster(z, z.el.map((x) => (x.a && !bearbeiten ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))));
         const m = mal(z.notiz);
-        return Array.from({ length: m }, (_, k) => `<div class="bk-z${bearbeiten ? " geist" : ""}"><div class="bk-nn">${noten(z.notiz, k + 1, m)}${sp}</div><div class="bk-e">${inhalt}</div></div>`).join("");
+        return Array.from({ length: m }, (_, k) => `<div class="bk-z${bearbeiten ? " geist" : ""}"><div class="bk-nn">${noten(z.notiz, k + 1, m)}${sp}</div>${inhalt}</div>`).join("");
       }).join("");
       const wdh = Array.from({ length: nT - 1 }, (_, k) => `<div class="bk-rep${bearbeiten ? " geist" : ""}"${bearbeiten ? ' aria-hidden="true"' : ""}><span class="bk-rep-lab">${k + 2}/${nT}</span>${zeilenVon(true)}</div>`).join("");
       const zeilen = !offen ? "" : zeilenVon(false) + wdh;
@@ -142,7 +150,13 @@
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}${pause}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${pause}</div>
          ${(() => { const mehr = imSong(song).filter((a) => !vo.akkorde.includes(a)); return `${mehr.length ? '<p class="bk-lab">Schon im Song</p>' : ""}<div class="bk-band">${mehr.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}`; })()}</div>`;
-    return `${sel?.typ === "el" ? '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
+    const laenge = sel?.typ !== "el" ? "" : (() => {
+      const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z], x = z.el[sel.i], L = laengen(z, song.takte);
+      if (!x) return "";
+      const auto = k(`data-laenge="auto" aria-pressed="${!x.t}" aria-label="Länge automatisch"`, `Auto${x.t ? "" : ` · ${bruch(L.l[sel.i])}`}`, "bk-nk");
+      return `<p class="bk-lab">Länge in Takten · rechten Rand ziehen</p><div class="bk-band">${auto}${[0.5, 1, 2, 3, 4].filter((w) => w <= Math.max(L.T, 1)).map((w) => k(`data-laenge="${w}" aria-pressed="${x.t === w}"`, bruch(w), "bk-nk")).join("")}</div>`;
+    })();
+    return `${sel?.typ === "el" ? laenge + '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
       ${sel?.typ === "el" ? unten(ik("edup", "⧉", "Dupli&shy;zieren", "Akkord duplizieren"), ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
@@ -205,7 +219,7 @@
     const a = document.activeElement;
     if (!a || !$("bk").contains(a) || a.tagName !== "BUTTON") return null;
     const d = a.dataset;
-    for (const k of ["tu", "klapp", "p", "a", "art", "wdh", "ansicht", "notiz", "tnotiz", "m", "teil", "oeffne"]) if (d[k] !== undefined) return `button[data-${k}="${CSS.escape(d[k])}"]`;
+    for (const k of ["tu", "klapp", "p", "a", "art", "wdh", "laenge", "ansicht", "notiz", "tnotiz", "m", "teil", "oeffne"]) if (d[k] !== undefined) return `button[data-${k}="${CSS.escape(d[k])}"]`;
     if (d.pos !== undefined) return `button.${a.classList[0]}[data-pos="${d.pos}"][data-z="${d.z}"]${d.i !== undefined ? `[data-i="${d.i}"]` : ""}`;
     return a.id ? "#" + a.id : null;
   };
@@ -249,6 +263,8 @@
     for (const b of $("wdh").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.wdh === "ja") === aus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
     $("blatt").innerHTML = blatt(bearbeiten);
+    for (const x of $("blatt").querySelectorAll(".bk-takte")) { x.style.setProperty("--n", x.dataset.n); x.style.setProperty("--t", x.dataset.t); x.style.width = `${x.dataset.b * 100}%`; }
+    for (const x of $("blatt").querySelectorAll("[data-sp]")) x.style.gridColumn = `span ${x.dataset.sp}`;
     if (!song.ablauf.length) ruhe = false;
     $("tasten").hidden = !bearbeiten || ruhe;
     $("bk").classList.toggle("bk-bearbeiten", bearbeiten);
@@ -475,6 +491,13 @@
     });
   };
   $("blatt").addEventListener("pointerdown", (ev) => {
+    const dh = ev.button === 0 && ansicht === "bearbeiten" && ev.target.closest?.("#blatt .bk-dehn");
+    if (dh) { // Länge ziehen: rechten Rand des markierten Akkords
+      ev.preventDefault(); ende();
+      const c = dh.parentElement;
+      zug = { dehn: true, q: dh, c, g: c.parentElement, id: ev.pointerId, o: { ...sel } };
+      return;
+    }
     const q = ev.button === 0 && griff(ev.target);
     if (!q) return;
     ende();
@@ -483,6 +506,12 @@
   });
   addEventListener("pointermove", (ev) => {
     if (!zug || ev.pointerId !== zug.id) return;
+    if (zug.dehn) {
+      const g = zug.g, w = g.getBoundingClientRect().width / +g.dataset.n, k = +g.dataset.k;
+      const neu = Math.min(16, Math.max(0.5, Math.round(((ev.clientX - zug.c.getBoundingClientRect().left) / w / k) * 2) / 2));
+      zug.neu = neu; zug.c.style.gridColumn = `span ${Math.round(neu * k)}`; zug.q.dataset.lab = bruch(neu);
+      return;
+    }
     zug.x = ev.clientX; zug.y = ev.clientY;
     if (!zug.zieht) {
       if (Math.hypot(zug.x - zug.sx, zug.y - zug.sy) < 8) return;
@@ -491,9 +520,10 @@
     }
     bewege();
   });
-  $("blatt").addEventListener("touchmove", (ev) => { if (zug?.an || zug?.zieht) ev.preventDefault(); }, { passive: false });
+  $("blatt").addEventListener("touchmove", (ev) => { if (zug?.an || zug?.zieht || zug?.dehn) ev.preventDefault(); }, { passive: false });
   addEventListener("pointerup", (ev) => {
     if (!zug || ev.pointerId !== zug.id) return;
+    if (zug.dehn) { geschluckt = performance.now(); const z = zug; ende(); if (z.neu) aendere(() => el(song, z.o, "laenge", z.neu)); return; }
     if (zug.zieht) { geschluckt = performance.now(); const z = zug; ende(); return lasse(z); }
     if (zug.an && zug.q.classList.contains("bk-h")) { geschluckt = performance.now(); const p = +zug.q.dataset.teil; ende(); return umbenennen(p); }
     ende();
@@ -512,6 +542,12 @@
   // Klicks (alles über Delegation)
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("button");
+    const zelle = !t && ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-c");
+    if (zelle) { // freie Fläche eines Takts: Marke hinter diesen Akkord
+      const b = zelle.querySelector(".bk-el") || zelle.querySelector(".bk-l"), d = b.dataset;
+      ort = { pos: +d.pos, z: +d.z, i: +d.i + (b.classList.contains("bk-el") ? 1 : 0) }; sel = null; gezeigt = null; ruhe = false;
+      return zeichne();
+    }
     if (!t) { // ins Leere getippt: nichts ausgewählt, alle Menüs weg (auch die Werkzeugleiste)
       if (ev.target.closest("#tasten, #dlg, #zeige, #tabs, a, input, select, label")) return;
       if (!sel && !gezeigt && (ruhe || ansicht !== "bearbeiten")) return;
@@ -527,6 +563,7 @@
     if (d.loesche) { geloescht.push({ s: songs.splice(+d.loesche, 1)[0], i: +d.loesche }); speichere(); return zeichne(); }
     if (d.ansicht) { ansicht = d.ansicht; sel = null; ruhe = false; return zeichne(); }
     if (d.m) { modus = d.m; merk("pc-modus", modus); return zeichne(); }
+    if (d.laenge) { const s = sel; return aendere(() => el(song, s, "laenge", d.laenge === "auto" ? null : +d.laenge)); }
     if (d.wdh) { aus = d.wdh === "ja"; merk("bk-aus", aus ? "ja" : "nein"); return zeichne(); }
     if (d.art) { art = d.art; merk("bk-art", art); return zeichne(); }
     if (d.p) return setze({ p: d.p });

@@ -1,5 +1,5 @@
 // Song-Baukasten: reine Logik (Node-Tests), im Browser als window.BK.
-// Song = { v:1, id, titel, ton:{r,moll}, takte, teile:{id:{name, ton, zeilen:[{notiz:[], el:[{p}|{a}|{pause:1}]}]}}, ablauf:[{teil, halb?}] }
+// Song = { v:1, id, titel, ton:{r,moll}, takte, teile:{id:{name, ton, zeilen:[{notiz:[], el:[{p}|{a}|{pause:1}, t?: Takte]}]}}, ablauf:[{teil, halb?}] }
 (() => {
   const N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const node = typeof module !== "undefined";
@@ -121,7 +121,7 @@
   // Akkorde und Tonart eines Teils um d Halbtöne verschieben (z. B. letzter Chorus höher); Schreibweise mit #
   function transponiere(song, pos, d) {
     const t = def(song, pos);
-    for (const z of t.zeilen) z.el = z.el.map((x) => (x.p ? { p: ton(x.p, d) } : x.a ? { a: kapo(x.a, -d, false) } : x));
+    for (const z of t.zeilen) z.el = z.el.map((x) => mitT(x.p ? { p: ton(x.p, d) } : x.a ? { a: kapo(x.a, -d, false) } : x, x));
     t.ton = verschiebe(t.ton || song.ton, d);
     if (t.ton.r === song.ton.r && t.ton.moll === song.ton.moll) t.ton = null; // wieder wie der Song
   }
@@ -155,7 +155,20 @@
   // Notiz am Vorkommen eines Teils (z. B. letzter Chorus „2x“), nicht am Teil selbst
   const teilNotiz = (song, pos, text) => { const x = song.ablauf[pos]; const r = umschalten((x.notiz ||= []), text); if (!x.notiz.length) delete x.notiz; return r; };
   // gültiges Element oder null; fremde Felder fallen weg
-  const element = (w) => (w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 16 && zerlege(w.a) ? { a: w.a } : null);
+  const laengeOk = (t) => typeof t === "number" && t >= 0.5 && t <= 16 && Number.isInteger(t * 2); // in halben Takten
+  const mitT = (x, w) => (x && laengeOk(w?.t) ? { ...x, t: w.t } : x);
+  const element = (w) => mitT(w?.pause ? { pause: 1 } : N.includes(w?.p) ? { p: w.p } : typeof w?.a === "string" && w.a.length <= 16 && zerlege(w.a) ? { a: w.a } : null, w);
+  // Takte einer Zeile: feste Längen (t) zuerst, der Rest gleichmäßig auf die übrigen Akkorde. k = Spalten pro Takt
+  function laengen(z, takte) {
+    const T = z.notiz.includes("½") ? takte / 2 : takte;
+    const fest = z.el.reduce((s, x) => s + (x.t || 0), 0), n = z.el.filter((x) => !x.t).length;
+    let je = n ? (T - fest) / n : 0, aus = fest > T ? "zuviel" : "ok";
+    if (n && je <= 0) { je = 0.5; aus = "zuviel"; }
+    if (aus === "ok" && n && !Number.isInteger(je * 2)) aus = "unklar"; // z. B. 3 Akkorde in 4 Takten
+    const l = z.el.map((x) => x.t || je), frei = n ? 0 : Math.max(0, T - fest);
+    const k = aus === "unklar" ? 2 * n : 2;
+    return { T, l, frei, k, aus };
+  }
   function el(song, o, aktion, wert) {
     const e = def(song, o.pos).zeilen[o.z].el, i = o.i;
     const ort = (i) => ({ pos: o.pos, z: o.z, i });
@@ -164,9 +177,10 @@
       if (!w) return false;
       if (aktion === "einfuegen" && e.length >= G.el) return false;
       if (aktion === "einfuegen") { e.splice(i, 0, w); return ort(i + 1); }
-      if (e[i]) e[i] = w;
+      if (e[i]) e[i] = mitT(w, e[i]); // Länge bleibt beim Ersetzen
       return ort(i);
     }
+    if (aktion === "laenge") { if (!e[i] || (wert !== null && !laengeOk(wert))) return false; if (wert === null) delete e[i].t; else e[i].t = wert; return ort(i); }
     if (aktion === "duplizieren") { if (!e[i] || e.length >= G.el) return false; e.splice(i + 1, 0, { ...e[i] }); return ort(i + 1); }
     if (aktion === "links") return ort(tausche(e, i, i - 1));
     if (aktion === "rechts") return ort(tausche(e, i, i + 1));
@@ -238,6 +252,6 @@
     }
   }
 
-  const api = { halbe, teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { laengen, halbe, teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

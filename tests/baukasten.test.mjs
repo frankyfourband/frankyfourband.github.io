@@ -369,3 +369,32 @@ test("el duplizieren: Kopie direkt dahinter, Grenze beachtet", () => {
   s.teile.a.zeilen[0].el = Array(32).fill({ p: "C" });
   assert.equal(el(s, { pos: 0, z: 0, i: 0 }, "duplizieren"), false);
 });
+
+// Takte: Länge der Akkorde in einer Zeile
+test("laengen: automatisch gleichmäßig verteilt", () => {
+  const L = (el, notiz = []) => B.laengen({ notiz, el }, 4);
+  assert.deepEqual(L([{ p: "C" }, { p: "G" }]).l, [2, 2]);
+  assert.deepEqual(L([{ p: "C" }]).l, [4]);
+  const acht = L(Array(8).fill({ p: "C" }));
+  assert.deepEqual([acht.l[0], acht.k, acht.aus], [0.5, 2, "ok"]);
+  assert.deepEqual(L([]), { T: 4, l: [], frei: 4, k: 2, aus: "ok" });
+  assert.deepEqual(L([{ p: "C" }, { p: "G" }], ["½"]).l, [1, 1]); // ½ = halbe Taktzahl
+});
+test("laengen: feste Längen, Rest automatisch, Fehler markiert", () => {
+  const L = (el) => B.laengen({ notiz: [], el }, 4);
+  assert.deepEqual(L([{ p: "C", t: 3 }, { p: "G" }]).l, [3, 1]);
+  assert.deepEqual(L([{ p: "C", t: 1 }, { p: "G", t: 1 }]).frei, 2);
+  const drei = L([{ p: "C" }, { p: "G" }, { p: "A" }]);
+  assert.equal(drei.aus, "unklar"); assert.equal(Math.round(drei.l[0] * drei.k), drei.l[0] * drei.k); // ganze Spalten
+  assert.equal(L([{ p: "C", t: 4 }, { p: "G", t: 2 }]).aus, "zuviel");
+  assert.equal(L([{ p: "C", t: 4 }, { p: "G" }]).aus, "zuviel");
+});
+test("el laenge: setzen, zurück auf automatisch, bleibt bei Ersetzen und Transponieren", () => {
+  const s = beispiel(), o = { pos: 0, z: 0, i: 0 };
+  el(s, o, "laenge", 3); assert.equal(s.teile.a.zeilen[0].el[0].t, 3);
+  el(s, o, "ersetzen", { p: "G" }); assert.deepEqual(s.teile.a.zeilen[0].el[0], { p: "G", t: 3 });
+  B.transponiere(s, 0, 2); assert.equal(s.teile.a.zeilen[0].el[0].t, 3);
+  assert.equal(B.pruefe(JSON.parse(JSON.stringify(s))).teile.a.zeilen[0].el[0].t, 3);
+  assert.equal(el(s, o, "laenge", 0.3), false);
+  el(s, o, "laenge", null); assert.equal("t" in s.teile.a.zeilen[0].el[0], false);
+});
