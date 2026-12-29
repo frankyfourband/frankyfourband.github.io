@@ -469,3 +469,8 @@ html.hell { background: #F7F3EC; }
 .bk-bearbeiten .geist { opacity: .45; pointer-events: none; }
 .bk-bearbeiten .bk-teil.geist h2 .bk-hk { padding-left: 10px; }
 .bk-bearbeiten .geist .bk-e { gap: 7px; } .bk-bearbeiten .bk-z.geist .bk-nn { min-width: 34px; margin-right: 4px; padding: 4px; }
+/* Wiederholung eines Teils im selben Teil: gestrichelte Trennlinie mit 2/2 */
+.bk-rep { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: 2px; padding-top: 6px; border-top: 1.5px dashed var(--rand); }
+.bk-rep > .bk-z { grid-column: 1 / -1; }
+.bk-rep-lab { grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 2px 6px; font: 700 11px/1 "Space Grotesk", sans-serif; color: var(--teer); background: var(--kirsche); }
+.bk-bearbeiten .bk-rep.geist .bk-z.geist { opacity: 1; } /* nicht doppelt blass */

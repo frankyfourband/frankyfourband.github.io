@@ -74,18 +74,19 @@
     // Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2); beim Bearbeiten sind die Kopien blass und nicht antippbar
     const mal = (liste) => Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
     const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}">${e(w)}</span>`; }).join("");
-    const teile = ablauf(song).flatMap((t) => { const nT = mal(t.notiz); return Array.from({ length: nT }, (_, kT) => {
-      const bearbeiten = nurBearbeiten && kT === 0, geist = nurBearbeiten && kT > 0;
-      const tn = " " + noten(t.notiz, kT + 1, nT);
+    const teile = ablauf(song).map((t) => {
+      const nT = mal(t.notiz), bearbeiten = nurBearbeiten;
+      const tn = " " + noten(t.notiz, 1, 1); // Überschrift zeigt „2x“, die Zeilen stehen darunter mehrfach
       const offen = !zu.has(song.ablauf[t.pos]);
       const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
-      const h = `<h2>${geist ? "" : klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
+      const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
       const mitNotiz = t.zeilen.some((z) => z.notiz.length);
-      const zeilen = !offen ? "" : t.zeilen.map((z, zi) => {
+      // Wiederholung (geist): beim Bearbeiten blass und nicht antippbar, beim Spielen normal
+      const zeilenVon = (geist) => t.zeilen.map((z, zi) => {
         const n = noten(z.notiz, 1, 1);
         let inhalt;
-        if (bearbeiten) {
+        if (bearbeiten && !geist) {
           const hier = (i) => ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
           inhalt = luecke(0) + z.el.map((x, i) => `<button type="button" class="bk-el${sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${luecke(i + 1)}`).join("");
@@ -94,12 +95,14 @@
           return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) : n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>${kopien}`;
         }
         if (!z.el.length && !z.notiz.length) return "";
-        inhalt = z.el.map((x) => (x.a && !geist ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
+        inhalt = z.el.map((x) => (x.a && !bearbeiten ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
         const m = mal(z.notiz);
-        return Array.from({ length: m }, (_, k) => `<div class="bk-z"><div class="bk-nn">${noten(z.notiz, k + 1, m)}</div><div class="bk-e">${inhalt}</div></div>`).join("");
+        return Array.from({ length: m }, (_, k) => `<div class="bk-z${bearbeiten ? " geist" : ""}"><div class="bk-nn">${noten(z.notiz, k + 1, m)}</div><div class="bk-e">${inhalt}</div></div>`).join("");
       }).join("");
-      return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz || geist ? " mit-notiz" : ""}${geist ? ' geist" aria-hidden="true' : `" data-pos="${t.pos}`}">${h}${zeilen}</section>`;
-    }); }).join("");
+      const wdh = Array.from({ length: nT - 1 }, (_, k) => `<div class="bk-rep${bearbeiten ? " geist" : ""}"${bearbeiten ? ' aria-hidden="true"' : ""}><span class="bk-rep-lab">${k + 2}/${nT}</span>${zeilenVon(true)}</div>`).join("");
+      const zeilen = !offen ? "" : zeilenVon(false) + wdh;
+      return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz || nT > 1 ? " mit-notiz" : ""}" data-pos="${t.pos}">${h}${zeilen}</section>`;
+    }).join("");
     return teile || `<p class="bk-leer">${nurBearbeiten ? "Noch leer. Mit „+ Teil“ anfangen." : "Noch keine Teile."}</p>`;
   }
 
