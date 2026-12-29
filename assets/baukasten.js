@@ -112,11 +112,11 @@
     const t = tonBei(ort?.pos ?? 0), vo = vorschlaege(t);
     const k = (attr, inhalt, cls = "") => `<button type="button" class="bk-t ${cls}" ${attr}>${inhalt}</button>`;
     const ik = (tu, icon, wort, label, cls = "") => k(`data-tu="${tu}" aria-label="${label}" title="${label}"`, `<span class="bk-ic">${icon}</span>${wort ? `<small>${wort}</small>` : ""}`, cls);
-    const tipp = !hol("bk-tipp2") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp"><span><b>⋮</b> = Zeile · <b>Überschrift</b> = Teil · <b>lange drücken</b> = ziehen, Überschrift umbenennen</span> ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
+    const tipp = !hol("bk-tipp2") && song.ablauf.length && !sel ? `<p class="bk-hinweis bk-tipp"><span><b>⋮</b> = Zeile · <b>Überschrift</b> = Teil · <b>lange drücken</b> = ziehen, Überschrift umbenennen</span> ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
     // unten immer dieselbe Reihe: ↶ ↷, dann die Aktionen, ganz rechts unter dem Daumen immer Löschen (wie ⌫)
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
     const weg = (tu) => ik(tu, "⌫", "", "Löschen", "weg2"); // überall gleich und ganz rechts; Auswahl beenden: daneben tippen
-    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "×", "bk-nk"); })()}${[...new Set([...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
+    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${(() => { const m = an.find((x) => MAL.test(x)); return k(`data-mal="${attr === "data-notiz" ? "zeile" : "teil"}" aria-pressed="${!!m}" aria-label="Wiederholen: wie oft?"`, m ? e(m) : "× Wdh.", "bk-nk"); })()}${[...new Set([...NOTIZEN, ...liste])].filter((x) => !MAL.test(x)).map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
@@ -138,11 +138,11 @@
     const band = art === "p"
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}${pause}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${pause}</div>
-         <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).filter((a) => !vo.akkorde.includes(a)).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
+         ${(() => { const mehr = imSong(song).filter((a) => !vo.akkorde.includes(a)); return `${mehr.length ? '<p class="bk-lab">Schon im Song</p>' : ""}<div class="bk-band">${mehr.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}`; })()}</div>`;
     return `${sel?.typ === "el" ? '<p class="bk-lab">Ersetzen durch …</p>' : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      ${sel?.typ === "el" ? unten(ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
+      ${sel?.typ === "el" ? unten(ik("edup", "⧉", "Dupli&shy;zieren", "Akkord duplizieren"), ik("links", "◀", "links", "Nach links"), ik("rechts", "▶", "rechts", "Nach rechts"), weg("weg")) : `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("zwie", "⧉", "Dupli&shy;zieren", "Zeile duplizieren")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>`}
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -336,6 +336,7 @@
     },
     links: () => { const s = sel; aendere(() => { const o = el(song, s, "links"); sel = { typ: "el", ...o }; ort = { ...o, i: o.i + 1 }; }); },
     rechts: () => { const s = sel; aendere(() => { const o = el(song, s, "rechts"); sel = { typ: "el", ...o }; ort = { ...o, i: o.i + 1 }; }); },
+    edup: () => { const s = sel; aendere(() => { const o = voll(el(song, s, "duplizieren"), false); if (o) { sel = { typ: "el", ...o }; ort = { ...o, i: o.i + 1 }; } }); }, // Kopie wird markiert, nochmal tippen = noch eine
     weg: () => { const s = sel; sel = null; zuletzt = null; aendere(() => (ort = el(song, s, "loeschen"))); },
     zhoch: () => { const s = sel; aendere(() => (sel = { typ: "zeile", ...zeile(song, s, "hoch") })); },
     zrunter: () => { const s = sel; aendere(() => (sel = { typ: "zeile", ...zeile(song, s, "runter") })); },

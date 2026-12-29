@@ -167,6 +167,7 @@
       if (e[i]) e[i] = w;
       return ort(i);
     }
+    if (aktion === "duplizieren") { if (!e[i] || e.length >= G.el) return false; e.splice(i + 1, 0, { ...e[i] }); return ort(i + 1); }
     if (aktion === "links") return ort(tausche(e, i, i - 1));
     if (aktion === "rechts") return ort(tausche(e, i, i + 1));
     if (aktion === "loeschen") { e.splice(i, 1); return ort(Math.min(i, e.length)); }

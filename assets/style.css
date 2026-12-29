@@ -475,6 +475,14 @@ html.hell { background: #F7F3EC; }
 .bk-rep-lab { grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 2px 6px; font: 700 11px/1 "Space Grotesk", sans-serif; color: var(--teer); background: var(--kirsche); }
 .bk-bearbeiten .bk-rep.geist .bk-z.geist { opacity: 1; } /* nicht doppelt blass */
 /* Leere Zeile: sichtbares Feld zum Antippen */
-.bk-bearbeiten .bk-l:only-child { width: 100%; min-height: 40px; background: var(--rauch); border: 1.5px dashed var(--rand); }
+.bk-bearbeiten .bk-l:only-child { width: 92px; min-height: 40px; background: var(--rauch); border: 1.5px dashed var(--rand); }
 .bk-bearbeiten .bk-l:only-child::before { content: "＋ Akkorde"; position: absolute; left: 14px; top: 50%; translate: 0 -50%; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .04em; color: var(--asche); white-space: nowrap; }
 .bk-bearbeiten .bk-l.an:only-child { border-color: var(--kirsche-hell); }
+/* Hinter dem letzten Akkord ein kleines „＋“-Feld (nicht bis zum Rand) */
+.bk-bearbeiten .bk-e > .bk-l:last-child:not(:only-child) { width: 40px; min-height: 36px; margin-left: 4px; background: var(--rauch); border: 1.5px dashed var(--rand); }
+.bk-bearbeiten .bk-e > .bk-l:last-child:not(:only-child)::before { content: "＋"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 16px/1 "Space Grotesk", sans-serif; color: var(--asche); }
+.bk-bearbeiten .bk-e > .bk-l.an:last-child:not(:only-child) { border-color: var(--kirsche-hell); }
+.bk-bearbeiten .bk-e > .bk-l.an:last-child:not(:only-child)::after { left: 3px; translate: 0 0; }
+.bk-bearbeiten .bk-e > .bk-l.an:last-child:not(:only-child)::before { opacity: .5; }
+/* Im Song scrollt die Website-Kopfleiste am Handy mit: mehr Platz fürs Blatt */
+@media (max-width: 899px) { body:has(#song:not([hidden])) .leiste { position: static; } }

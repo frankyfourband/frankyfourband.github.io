@@ -362,3 +362,10 @@ test("eigenständig aus ½ einer Zeile kopiert nur die halbe Zeile", () => {
   teil(s, 2, "eigenstaendig");
   assert.equal(s.teile[s.ablauf[2].teil].zeilen[0].el.length, 2);
 });
+test("el duplizieren: Kopie direkt dahinter, Grenze beachtet", () => {
+  const s = beispiel();
+  assert.deepEqual(el(s, { pos: 0, z: 0, i: 0 }, "duplizieren"), { pos: 0, z: 0, i: 1 });
+  assert.deepEqual(s.teile.a.zeilen[0].el.map((x) => x.p), ["F", "F", "D#"]);
+  s.teile.a.zeilen[0].el = Array(32).fill({ p: "C" });
+  assert.equal(el(s, { pos: 0, z: 0, i: 0 }, "duplizieren"), false);
+});
