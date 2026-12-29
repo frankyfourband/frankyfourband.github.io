@@ -82,7 +82,16 @@
       const L = laengen(z, song.takte), sp = (x) => Math.round(x * L.k), t = L.l.reduce((a, b) => a + b, 0) + L.frei;
       const titel = L.aus === "zuviel" ? `Mehr als ${L.T} Takte` : L.aus === "unklar" ? `${z.el.length} Akkorde in ${L.T} Takten – Länge festlegen` : "";
       let pos = 0; // Taktposition, für Taktstriche
-      const zelle = (l, h, x = "") => { const c = `<div class="bk-c${x}${Math.abs(pos - Math.round(pos)) < 1e-6 ? " takt" : ""}" data-sp="${sp(l)}" data-h="${l * 2}" data-t="${Math.max(1, Math.round(l))}">${h}</div>`; pos += l; return c; };
+      const eins = (l, h, x) => { const c = `<div class="bk-c${x}${Math.abs(pos - Math.round(pos)) < 1e-6 ? " takt" : ""}" data-sp="${sp(l)}" data-h="${l * 2}" data-t="${Math.max(1, Math.round(l))}">${h}</div>`; pos += l; return c; };
+      // Lange Akkorde an den Taktgrenzen teilen: der erste Teil wächst mit dem Inhalt, die weiteren halten nur (Linie);
+      // so liegt kein Taktstrich im Akkord. Der Ziehgriff (nach \u0001) sitzt am Ende des letzten Teils.
+      const zelle = (l, h, x = "") => {
+        if (x) return eins(l, h, x);
+        const [inh, griff = ""] = h.split("\u0001"), teile = [];
+        let rest = l;
+        while (rest > 1e-6) { const bis = Math.min(rest, Math.floor(pos + 1e-6) + 1 - pos); teile.push(bis); rest -= bis; }
+        return teile.map((t, j) => eins(t, (j ? "" : inh) + (j === teile.length - 1 ? griff : ""), j ? " weiter" : "")).join("");
+      };
       return `<div class="bk-e"><div class="bk-takte${L.aus === "ok" ? "" : " " + L.aus}" data-n="${sp(t)}" data-k="${L.k}"${titel ? ` title="${titel}"` : ""}>${zellen.map((h, i) => zelle(L.l[i], h)).join("")}${L.frei ? zelle(L.frei, frei, " frei") : ""}</div>${L.frei ? "" : ende}</div>`;
     };
     const teile = ablauf(song).map((t) => {
@@ -103,7 +112,7 @@
           const hier = (i) => !ruhe && ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
           const ist = (i) => sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i;
-          inhalt = raster(z, z.el.map((x, i) => `${luecke(i)}<button type="button" class="bk-el${ist(i) ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${ist(i) ? '<span class="bk-dehn" aria-hidden="true" title="Ziehen: Länge ändern"></span>' : ""}`), luecke(z.el.length), luecke(z.el.length));
+          inhalt = raster(z, z.el.map((x, i) => `${luecke(i)}<button type="button" class="bk-el${ist(i) ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${ist(i) ? '\u0001<span class="bk-dehn" aria-hidden="true" title="Ziehen: Länge ändern"></span>' : ""}`), luecke(z.el.length), luecke(z.el.length));
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
           const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}${sp}</div>${raster(z, z.el.map(zeig))}</div>`).join("");
           return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) + sp : n || "⋮"}</button>${inhalt}</div>${kopien}`;
@@ -256,6 +265,7 @@
     $("info").textContent = `Tonart ${tonName(song.ton)} · 1 Zeile = ${song.takte} Takte${fremd ? " · per Link geöffnet" : ""}`;
     for (const b of $("tabs").querySelectorAll("[data-ansicht]")) b.hidden = b.dataset.ansicht === ansicht || (fremd && b.dataset.ansicht === "bearbeiten"); // nur der Wechsel zur anderen Ansicht
     $("tabs").querySelector('[data-tu="uebernehmen"]').hidden = !fremd;
+    $("fremd").hidden = !fremd;
     $("tabs").querySelector('[data-tu="teilen"]').hidden = fremd;
     $("einst").hidden = !bearbeiten;
     $("sichern").hidden = !bearbeiten;
@@ -267,6 +277,10 @@
     $("blatt").innerHTML = blatt(bearbeiten);
     for (const x of $("blatt").querySelectorAll(".bk-takte")) x.style.setProperty("--n", x.dataset.n);
     for (const x of $("blatt").querySelectorAll("[data-sp]")) { x.style.gridColumn = `span ${x.dataset.sp}`; x.style.setProperty("--t", x.dataset.t); x.style.setProperty("--sp", x.dataset.h); }
+    for (const x of $("blatt").querySelectorAll(".bk-takte")) { // passt die Zeile nicht, wird nur sie dichter
+      const e = x.parentElement, platz = e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight);
+      if (x.getBoundingClientRect().right > platz + 1) x.classList.add("dicht");
+    }
     if (!song.ablauf.length) ruhe = false;
     $("tasten").hidden = !bearbeiten || ruhe;
     $("bk").classList.toggle("bk-bearbeiten", bearbeiten);
@@ -496,7 +510,10 @@
     const dh = ev.button === 0 && ansicht === "bearbeiten" && ev.target.closest?.("#blatt .bk-dehn");
     if (dh) { // Länge ziehen: rechten Rand des markierten Akkords
       ev.preventDefault(); ende();
-      const c = dh.parentElement;
+      let c = dh.parentElement; // erste Zelle des Akkords; die Fortsetzungen weichen der Vorschau
+      while (c.classList.contains("weiter")) c = c.previousElementSibling;
+      c.append(dh);
+      while (c.nextElementSibling?.classList.contains("weiter")) c.nextElementSibling.remove();
       const g = c.parentElement;
       let start = 0; for (let x = c.previousElementSibling; x; x = x.previousElementSibling) start += +x.dataset.sp;
       zug = { dehn: true, q: dh, c, g, id: ev.pointerId, o: { ...sel }, start, k: +g.dataset.k, ws: getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat), links: c.getBoundingClientRect().left };
@@ -550,7 +567,8 @@
     const t = ev.target.closest("button");
     const zelle = !t && ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-c");
     if (zelle) { // freie Fläche eines Takts: Marke hinter diesen Akkord
-      const b = zelle.querySelector(".bk-el") || zelle.querySelector(".bk-l"), d = b.dataset;
+      let z = zelle; while (z.classList.contains("weiter")) z = z.previousElementSibling;
+      const b = z.querySelector(".bk-el") || z.querySelector(".bk-l"), d = b.dataset;
       ort = { pos: +d.pos, z: +d.z, i: +d.i + (b.classList.contains("bk-el") ? 1 : 0) }; sel = null; gezeigt = null; ruhe = false;
       return zeichne();
     }
