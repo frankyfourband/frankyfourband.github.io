@@ -389,8 +389,10 @@
     if (jetzt !== n.trim()) melde(`„${n.trim()}“ gibt es schon – heißt jetzt „${jetzt}“.`);
   };
   const zurListe = () => { ansicht = "liste"; fremd = false; song = null; dlg = null; gezeigt = null; history.replaceState(null, "", location.pathname); zeichne(); };
+  // neue Teile kommen hinter den markierten Teil bzw. den Teil mit der Marke, sonst ans Ende
+  const hinter = () => { const p = sel ? sel.pos : ort ? ort.pos : song.ablauf.length - 1; return song.ablauf[p] ? p : song.ablauf.length - 1; };
   const neuerTeil = (name) => {
-    const p = song.ablauf.length - 1; // immer ans Ende; verschieben geht mit ▲
+    const p = hinter(); // direkt hinter den aktuellen Teil
     dlg = null;
     aendere(() => { const q = teilNeu(song, p, name); if (q === false) voll(false); else ort = { pos: q, z: 0, i: 0 }; sel = null; });
   };
@@ -526,7 +528,7 @@
     if (d.malwahl !== undefined) { const z = dlg.ziel; dlg = null; setzeMal(z, d.malwahl); return zeichne(); }
     if (d.tnotiz) { const p = sel.pos; return aendere(() => voll(teilNotiz(song, p, d.tnotiz))); }
     if (d.notiz) { const s = sel; return aendere(() => voll(notiz(song, s, d.notiz))); }
-    if (d.verweis) { const p = song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) { ort = { pos: q, z: 0, i: 0 }; sel = { typ: "teil", pos: q }; } }); }
+    if (d.verweis) { const p = hinter(); dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) { ort = { pos: q, z: 0, i: 0 }; sel = { typ: "teil", pos: q }; } }); }
     if (d.neu) return neuerTeil(d.neu);
     if (d.teil !== undefined) { sel = sel?.typ === "teil" && sel.pos === +d.teil ? null : { typ: "teil", pos: +d.teil }; return zeichne(); }
     if (t.classList.contains("bk-rand")) {
