@@ -86,7 +86,7 @@
       // Lange Akkorde an den Taktgrenzen teilen: der erste Teil wächst mit dem Inhalt, die weiteren halten nur (Linie);
       // so liegt kein Taktstrich im Akkord. Der Ziehgriff (nach \u0001) sitzt am Ende des letzten Teils.
       const zelle = (l, h, x = "") => {
-        if (x) return eins(l, h, x);
+        if (x || L.aus === "unklar") return eins(l, h.replace("\u0001", ""), x); // unklare Zeilen (3 in 4) nicht zerstückeln
         const [inh, griff = ""] = h.split("\u0001"), teile = [];
         let rest = l;
         while (rest > 1e-6) { const bis = Math.min(rest, Math.floor(pos + 1e-6) + 1 - pos); teile.push(bis); rest -= bis; }
