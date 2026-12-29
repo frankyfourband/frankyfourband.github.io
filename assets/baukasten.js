@@ -1,13 +1,13 @@
 // Song-Baukasten: Oberfläche. Logik in baukasten-logik.js (window.BK), Bünde aus powerchords.js, Griffe aus akkorde.js.
 {
-  const { zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
+  const { teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, N, vorschlaege, verschiebe, ablauf, lagen, imSong, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, verlauf, pruefe, kodiere, dekodiere, zerlege } = window.BK;
   const $ = (id) => document.getElementById(id);
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const merk = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (x) { return false; } };
   const hol = (k) => { try { return localStorage.getItem(k); } catch (x) { return null; } };
   const KEY = "bk:songs";
   const VORLAGEN = ["Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Solo", "Outro", "Interlude"];
-  const NOTIZEN = ["2x", "4x", "Muted", "Picking", "Stop", "Palm"];
+  const NOTIZEN = ["2x", "3x", "4x", "Muted", "Picking", "Stop", "Palm"];
   const ZU = '<button type="button" class="bk-zu" data-tu="zu" aria-label="Schließen">✕</button>';
   const tonName = (t) => t.r + (t.moll ? "m" : "");
 
@@ -73,7 +73,7 @@
     const teile = ablauf(song).map((t) => {
       const tn = t.notiz.map((x) => ` <span class="bk-n${/^\d+x$/i.test(x) ? " mal" : ""}">${e(x)}</span>`).join("");
       const offen = !zu.has(song.ablauf[t.pos]);
-      const kopf = `${t.halb ? "½ " : ""}${e(t.name)}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
+      const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
       const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
       const mitNotiz = t.zeilen.some((z) => z.notiz.length);
@@ -106,7 +106,7 @@
     const unten = (...x) => `<div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${x.join("")}</div>`;
     const fertig = ik("fertig", "✓", "Fertig", "Auswahl beenden", "hi");
     const weg = (tu) => ik(tu, "✕", "Löschen", "Löschen", "weg");
-    const notizen = (attr, liste, an, eigen) => `<div class="bk-band">${[...new Set([...NOTIZEN, ...liste])].map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
+    const notizen = (attr, liste, an, eigen, vorn = "") => `<div class="bk-band">${vorn}${[...new Set([...NOTIZEN, ...liste])].map((x) => k(`${attr}="${e(x)}" aria-pressed="${an.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k(`data-tu="${eigen}"`, "✎ Eigene", "leer")}</div>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
       return `<div class="bk-kontext"><p class="bk-lab">Notiz für diese Zeile</p>${notizen("data-notiz", z.notiz, z.notiz, "notizeigen")}</div>
@@ -119,7 +119,7 @@
       return `<div class="bk-kontext">${verkn}
         <div class="bk-reihe bk-feld"><span class="bk-lab">Name</span>${k('data-tu="tname"', `✎ ${e(d.name)} ▾`)}</div>
         <div class="bk-reihe bk-feld"><span class="bk-lab">Tonart</span>${k('data-tu="trrunter" aria-label="Halbton tiefer, Akkorde mit"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="trhoch" aria-label="Halbton höher, Akkorde mit"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}</div>
-        <p class="bk-lab">Notiz für dieses Vorkommen</p>${notizen("data-tnotiz", a.notiz, a.notiz, "tnotizeigen")}</div>
+        <p class="bk-lab">Notiz für dieses Vorkommen</p>${notizen("data-tnotiz", a.notiz, a.notiz, "tnotizeigen", x.halb || song.ablauf.some((y, i) => i !== sel.pos && y.teil === x.teil && !y.halb) ? k(`data-tu="thalb" aria-pressed="${!!x.halb}" aria-label="Nur erste Hälfte" title="Nur erste Hälfte"`, "½", "bk-nk") : "")}</div>
         ${unten(ik("thoch", "▲", "hoch", "Teil hoch"), ik("trunter", "▼", "runter", "Teil runter"), ik("tdup", "⧉", "Dupli&shy;zieren", "Teil duplizieren"), weg("tweg"), fertig)}`;
     }
     const hier = ort && ablauf(song)[ort.pos];
@@ -168,7 +168,7 @@
     } else if (dlg.typ === "teil") {
       const ids = [...new Set(song.ablauf.map((x) => x.teil))];
       $("dlg").innerHTML = ZU + `<div class="bk-form"><p class="label">Schon im Song · wird verknüpft</p>
-        <div class="bk-band wrap">${ids.map((id) => `<button type="button" class="bk-t" data-verweis="${id}">${e(song.teile[id].name)}<small>${song.teile[id].zeilen.length} Zeilen</small></button><button type="button" class="bk-t" data-verweis="${id}" data-halb="1">½ ${e(song.teile[id].name)}</button>`).join("") || '<span class="bk-lab">noch keine</span>'}</div>
+        <div class="bk-band wrap">${ids.map((id) => `<button type="button" class="bk-t" data-verweis="${id}">${e(song.teile[id].name)}<small>${song.teile[id].zeilen.length} Zeilen</small></button>`).join("") || '<span class="bk-lab">noch keine</span>'}</div>
         <p class="label">Neuer Teil</p><div class="bk-band wrap">${VORLAGEN.map((n) => `<button type="button" class="bk-t" data-neu="${n}">${n}</button>`).join("")}<button type="button" class="bk-t leer" data-tu="teileigen">✎ Eigener</button></div>
         <div class="bk-reihe"><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></div>`;
     } else if (dlg.typ === "name") {
@@ -290,6 +290,7 @@
     zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); if (halbEnde()) return; aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
     tippweg: () => { merk("bk-tipp2", "1"); zeichne(); },
     orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
+    thalb: () => { const p = sel.pos; aendere(() => teilHalb(song, p)); },
     trrunter: () => { const p = sel.pos; aendere(() => transponiere(song, p, -1)); },
     trhoch: () => { const p = sel.pos; aendere(() => transponiere(song, p, 1)); },
     fertig: () => { sel = null; zeichne(); },

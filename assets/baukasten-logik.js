@@ -123,6 +123,7 @@
     t.ton = verschiebe(t.ton || song.ton, d);
     if (t.ton.r === song.ton.r && t.ton.moll === song.ton.moll) t.ton = null; // wieder wie der Song
   }
+  const teilHalb = (song, pos) => { const x = song.ablauf[pos]; if (x.halb) delete x.halb; else x.halb = true; };
   const teilName = (song, pos, name) => { if (kurz(name, 24)) def(song, pos).name = eindeutig(song, name, song.ablauf[pos].teil); };
   const teilTon = (song, pos, t) => { def(song, pos).ton = t ? { r: t.r, moll: !!t.moll } : null; };
 
@@ -234,6 +235,6 @@
     }
   }
 
-  const api = { zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

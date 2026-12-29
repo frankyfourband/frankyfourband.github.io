@@ -343,3 +343,10 @@ test("transponiere zurück auf die Song-Tonart: Teil gilt wieder als „wie Song
   transponiere(s, 0, 1); assert.deepEqual(s.teile.a.ton, { r: "F#", moll: true });
   transponiere(s, 0, -1); assert.equal(s.teile.a.ton, null);
 });
+test("teilHalb schaltet ½ am Vorkommen, die Akkorde passen sich an", () => {
+  const s = beispiel();
+  B.teilHalb(s, 2); assert.equal(s.ablauf[2].halb, undefined);
+  assert.equal(B.ablauf(s)[2].zeilen.length, 3);
+  B.teilHalb(s, 2); assert.equal(s.ablauf[2].halb, true);
+  assert.equal(B.ablauf(s)[2].zeilen.length, 2);
+});
