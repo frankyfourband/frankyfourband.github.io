@@ -501,8 +501,6 @@ html.hell { background: #F7F3EC; }
 .bk-c { --t: 1; position: relative; display: flex; align-items: center; min-width: calc(var(--halb) * var(--sp, 2)); min-height: 40px; padding: 0 3px 0 4px; }
 .bk-c.takt { box-shadow: inset 1px 0 color-mix(in srgb, var(--asche) 45%, transparent); } /* Taktstrich */
 .bk-c.frei.takt { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--asche) 45%, transparent) 0 1px, transparent 1px calc(100% / var(--t))); box-shadow: none; }
-.bk-c.weiter::after { left: 0; } /* Haltelinie läuft durch */
-.bk-c:has(+ .weiter)::after { right: 0; }
 .bk-c::after { content: ""; position: absolute; left: 4px; right: 3px; bottom: 3px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--asche) 35%, transparent); } /* Dauer */
 .bk-c.frei::after { display: none; }
 .bk-c > * { white-space: nowrap; }
@@ -519,7 +517,6 @@ html.hell { background: #F7F3EC; }
 /* Ziehgriff am rechten Rand des markierten Akkords */
 .bk-dehn { position: absolute; right: -7px; bottom: -16px; z-index: 2; width: 14px; height: 22px; border-radius: 7px; background: var(--kirsche-hell); box-shadow: 0 0 0 2px var(--teer); cursor: ew-resize; touch-action: none; }
 .bk-dehn::after { content: "⋮"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 sans-serif; color: #1A1619; }
-.bk-dehn[data-lab]::before { content: attr(data-lab) " T."; position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; padding: 2px 6px; font: 700 13px/1.2 "Space Grotesk", sans-serif; color: #1A1619; background: var(--kirsche-hell); white-space: nowrap; }
 /* Handy beim Bearbeiten: knapper, damit 5 Akkorde plus ＋ in eine Zeile passen */
 @media (max-width: 899px) {
   .bk-bearbeiten .bk-takte { --halb: 22px; }
@@ -539,7 +536,6 @@ html.hell { background: #F7F3EC; }
 .bk-takte { border-right: 2px solid color-mix(in srgb, var(--asche) 85%, transparent); }
 .bk-c.takt { box-shadow: inset 2px 0 color-mix(in srgb, var(--asche) 85%, transparent); padding-left: 9px; }
 .bk-c.takt::after { left: 9px; }
-.bk-c.weiter.takt::after { left: 2px; }
 .bk-c::after { height: 1.5px; background: color-mix(in srgb, var(--asche) 25%, transparent); }
 .hell .bk-c.takt { box-shadow: inset 2px 0 color-mix(in srgb, var(--asche) 70%, transparent); }
 
@@ -552,3 +548,9 @@ html.hell { background: #F7F3EC; }
 .bk-c.lang > :not(.bk-l, .bk-dehn), .bk-c.lang .bk-el > * { flex: 1; display: block; text-align: left; }
 .bk-c.lang .bk-el { display: flex; }
 .bk-c.lang::after { display: none; }
+/* Länge ziehen: feste Taktmarken (ganz = Takt, halb = halber Takt) und Vorschau darüber */
+.bk-dehnbild { position: absolute; z-index: 30; pointer-events: none; }
+.bk-dehnbild i { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--knochen); box-shadow: 0 0 0 1px var(--teer); }
+.bk-dehnbild i.halb { top: 30%; bottom: 30%; opacity: .7; }
+.bk-dehnbild .vor { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--kirsche-hell) 30%, transparent); border: 3px solid var(--kirsche-hell); }
+.bk-dehnbild .vor span { position: absolute; right: -3px; bottom: calc(100% + 8px); padding: 2px 6px; font: 700 15px/1.2 "Space Grotesk", sans-serif; color: #1A1619; background: var(--kirsche-hell); white-space: nowrap; }

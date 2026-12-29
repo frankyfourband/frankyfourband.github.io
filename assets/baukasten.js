@@ -504,17 +504,24 @@
       ort = typ === "zeile" ? { ...r, i: Infinity } : { ...r, i: r.i + 1 };
     });
   };
+  const zeigeLaenge = (w) => { const b = zug.geist.querySelector(".vor"); zug.neu = w === zug.alt ? null : w; b.style.width = zug.xs[w * 2 - 1] + "px"; b.firstChild.textContent = bruch(w) + " T."; };
   $("blatt").addEventListener("pointerdown", (ev) => {
     const dh = ev.button === 0 && ansicht === "bearbeiten" && ev.target.closest?.("#blatt .bk-dehn");
-    if (dh) { // Länge ziehen: rechten Rand des markierten Akkords
+    if (dh) { // Länge ziehen: Raster bleibt stehen, darüber Taktmarken und Vorschau, rastet im halben Takt ein
       ev.preventDefault(); ende();
-      let c = dh.parentElement; // erste Zelle des Akkords; die Fortsetzungen weichen der Vorschau
-      while (c.classList.contains("weiter")) c = c.previousElementSibling;
-      c.append(dh);
-      while (c.nextElementSibling?.classList.contains("weiter")) c.nextElementSibling.remove();
-      const g = c.parentElement;
+      const c = dh.closest(".bk-c"), g = c.parentElement, k = +g.dataset.k, r = c.getBoundingClientRect(), rg = g.getBoundingClientRect();
+      const ws = getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat), schnitt = ws.reduce((a, b) => a + b, 0) / ws.length;
       let start = 0; for (let x = c.previousElementSibling; x; x = x.previousElementSibling) start += +x.dataset.sp;
-      zug = { dehn: true, q: dh, c, g, id: ev.pointerId, o: { ...sel }, start, k: +g.dataset.k, ws: getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat), links: c.getBoundingClientRect().left };
+      const xs = [], st = k / 2; // xs[m-1] = rechter Rand bei m halben Takten, ab Chord-Anfang
+      for (let m = 1, x = 0, j = start; m <= 32; m++) { for (let n = 0; n < st; n++) x += ws[j++] ?? schnitt; xs.push(x); }
+      const bild = document.createElement("div");
+      bild.className = "bk-dehnbild";
+      Object.assign(bild.style, { left: r.left + scrollX + "px", top: rg.top + scrollY + "px", height: rg.height + "px" });
+      bild.innerHTML = xs.filter((x) => x <= innerWidth - r.left).map((_, m) => `<i class="${m % 2 ? "ganz" : "halb"}"></i>`).join("") + '<b class="vor"><span></span></b>';
+      bild.querySelectorAll("i").forEach((x, m) => (x.style.left = xs[m] + "px")); // per CSSOM: die CSP sperrt style-Attribute
+      document.body.append(bild);
+      zug = { dehn: true, q: dh, id: ev.pointerId, o: { ...sel }, xs, links: r.left, geist: bild, alt: +c.dataset.h / 2 };
+      zeigeLaenge(zug.alt);
       return;
     }
     const q = ev.button === 0 && griff(ev.target);
@@ -525,12 +532,10 @@
   });
   addEventListener("pointermove", (ev) => {
     if (!zug || ev.pointerId !== zug.id) return;
-    if (zug.dehn) {
-      const { ws, start, k } = zug, basis = ws[0] || 30; // hinter dem Raster: Mindestbreite
-      let x = zug.links, n = 0;
-      while (n < 32 * k && x + (ws[start + n] ?? basis) / 2 < ev.clientX) x += ws[start + n++] ?? basis;
-      const neu = Math.min(16, Math.max(0.5, Math.round((n / k) * 2) / 2));
-      zug.neu = neu; zug.c.style.gridColumn = `span ${Math.round(neu * k)}`; zug.q.dataset.lab = bruch(neu);
+    if (zug.dehn) { // nächste Halbtakt-Marke zum Finger
+      const x = ev.clientX - zug.links;
+      let m = 0; zug.xs.forEach((y, i) => { if (Math.abs(y - x) < Math.abs(zug.xs[m] - x)) m = i; });
+      zeigeLaenge((m + 1) / 2);
       return;
     }
     zug.x = ev.clientX; zug.y = ev.clientY;
@@ -565,8 +570,7 @@
     const t = ev.target.closest("button");
     const zelle = !t && ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-c");
     if (zelle) { // freie Fläche eines Takts: Marke hinter diesen Akkord
-      let z = zelle; while (z.classList.contains("weiter")) z = z.previousElementSibling;
-      const b = z.querySelector(".bk-el") || z.querySelector(".bk-l"), d = b.dataset;
+      const b = zelle.querySelector(".bk-el") || z.querySelector(".bk-l"), d = b.dataset;
       ort = { pos: +d.pos, z: +d.z, i: +d.i + (b.classList.contains("bk-el") ? 1 : 0) }; sel = null; gezeigt = null; ruhe = false;
       return zeichne();
     }
