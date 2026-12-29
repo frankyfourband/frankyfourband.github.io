@@ -343,7 +343,7 @@ html.hell { background: #F7F3EC; }
 .bk-oben { display: flex; flex-wrap: wrap; gap: 0 8px; }
 .bk-oben .pc-modus, .bk-oben .pc-regler { margin-bottom: 12px; }
 .bk-oben .pc-regler button { margin: 0; }
-.bk-bearbeiten #modus, .bk-bearbeiten #saiten { display: none; }
+.bk-bearbeiten #modus, .bk-bearbeiten #saiten, .bk-bearbeiten #wdh { display: none; }
 .bk-bearbeiten .pc-song { font-size: 28px; }
 .bk-hinweis { margin: 0 0 8px; padding: 8px; font-size: 14px; color: var(--knochen); border-left: 4px solid var(--asche); background: var(--rauch); }
 .bk-hinweis .bk-t { min-height: 40px; margin-top: 6px; font-size: 14px; }
@@ -352,7 +352,7 @@ html.hell { background: #F7F3EC; }
 .bk-n.mal { color: var(--teer); background: var(--kirsche); }
 .bk-a { padding: 1px 7px; font: 700 18px/1.3 "Space Grotesk", sans-serif; color: var(--kirsche-hell); background: none; border: 1.5px solid var(--kirsche-hell); border-radius: 14px; }
 .bk-pause { padding: 2px 6px; font-size: 16px; font-weight: 600; color: var(--asche); border: 1.5px dashed var(--asche); }
-.bk-teil.ref .bk-e { opacity: .75; }
+.bk-bearbeiten .bk-teil.ref .bk-e { opacity: .75; } /* beim Spielen voll lesbar */
 /* Bearbeiten: Elemente und Lücken sind Knöpfe */
 .bk-bearbeiten .bk-e { gap: 0; }
 .bk-el { min-height: 44px; padding: 4px 0; font: inherit; background: none; border: 0; }
@@ -507,7 +507,7 @@ html.hell { background: #F7F3EC; }
 .bk-c.frei::after { display: none; }
 .bk-c > * { white-space: nowrap; }
 .bk-takte.zuviel { outline: 1.5px dashed var(--kirsche); outline-offset: 2px; }
-.bk-takte.unklar { outline: 1.5px dotted var(--asche); outline-offset: 2px; }
+.bk-bearbeiten .bk-takte.unklar { outline: 1.5px dotted var(--asche); outline-offset: 2px; }
 /* Bearbeiten: Lücken liegen auf den Grenzen, rechts Platz fürs ＋ */
 .bk-bearbeiten .bk-e { position: relative; padding-right: 46px; }
 .bk-bearbeiten .bk-c > .bk-l { position: absolute; left: -6px; top: 0; bottom: 0; width: 12px; min-height: 0; z-index: 1; }
@@ -517,7 +517,7 @@ html.hell { background: #F7F3EC; }
 .bk-bearbeiten .bk-e > .bk-l:last-child:not(:only-child) { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; }
 .bk-bearbeiten .bk-el { padding: 2px 0; min-height: 40px; }
 /* Ziehgriff am rechten Rand des markierten Akkords */
-.bk-dehn { position: absolute; right: -7px; top: 50%; translate: 0 -50%; z-index: 2; width: 14px; height: 32px; border-radius: 7px; background: var(--kirsche-hell); box-shadow: 0 0 0 2px var(--teer); cursor: ew-resize; touch-action: none; }
+.bk-dehn { position: absolute; right: -7px; bottom: -16px; z-index: 2; width: 14px; height: 22px; border-radius: 7px; background: var(--kirsche-hell); box-shadow: 0 0 0 2px var(--teer); cursor: ew-resize; touch-action: none; }
 .bk-dehn::after { content: "⋮"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 sans-serif; color: #1A1619; }
 .bk-dehn[data-lab]::before { content: attr(data-lab) " T."; position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; padding: 2px 6px; font: 700 13px/1.2 "Space Grotesk", sans-serif; color: #1A1619; background: var(--kirsche-hell); white-space: nowrap; }
 /* Handy beim Bearbeiten: knapper, damit 5 Akkorde plus ＋ in eine Zeile passen */
@@ -542,3 +542,8 @@ html.hell { background: #F7F3EC; }
 .bk-c.weiter.takt::after { left: 2px; }
 .bk-c::after { height: 1.5px; background: color-mix(in srgb, var(--asche) 25%, transparent); }
 .hell .bk-c.takt { box-shadow: inset 2px 0 color-mix(in srgb, var(--asche) 70%, transparent); }
+
+/* Antippen beim Spielen: Fläche mindestens 44 px hoch, ohne die Optik zu ändern */
+.bk-blatt button.akk, .bk-klapp { position: relative; }
+.bk-blatt button.akk::before { content: ""; position: absolute; inset: -9px -4px; }
+.bk-klapp::before { content: ""; position: absolute; inset: -11px 0 -10px; }
