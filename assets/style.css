@@ -487,3 +487,8 @@ html.hell { background: #F7F3EC; }
 /* Im Song scrollt die Website-Kopfleiste am Handy mit: mehr Platz fürs Blatt */
 @media (max-width: 899px) { body:has(#song:not([hidden])) .leiste { position: static; } }
 .bk-nav button.bk-sichern { color: #1A1619; background: var(--kirsche); } /* Speichern = Hauptknopf beim Bearbeiten */
+/* vom Teil gespiegelte Notiz an jeder Zeile: blass und gestrichelt */
+.bk-n.spiegel { opacity: .6; border-style: dashed; }
+.bk-n.mal.spiegel { background: none; color: var(--kirsche); }
+.bk-bearbeiten .bk-z:has(.bk-n:not(.spiegel)) .bk-rand { align-items: flex-start; background: none; border: 1.5px solid var(--kirsche-dunkel); }
+.bk-bearbeiten .bk-z:has(.spiegel):not(:has(.bk-n:not(.spiegel))) .bk-rand { align-items: flex-start; background: var(--rauch); border: 1.5px dashed var(--rand); }

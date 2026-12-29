@@ -82,23 +82,25 @@
       const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
       const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
-      const mitNotiz = t.zeilen.some((z) => z.notiz.length);
+      // Notizen am Teil (Muted, Picking …) bei jeder Zeile gespiegelt, blass; Wiederholungen nicht
+      const sp = t.notiz.filter((x) => !MAL.test(x)).map((x) => `<span class="bk-n spiegel" title="vom Teil">${e(x)}</span>`).join("");
+      const mitNotiz = !!sp || t.zeilen.some((z) => z.notiz.length);
       // Wiederholung (geist): beim Bearbeiten blass und nicht antippbar, beim Spielen normal
       const zeilenVon = (geist) => t.zeilen.map((z, zi) => {
-        const n = noten(z.notiz, 1, 1);
+        const n = noten(z.notiz, 1, 1) + sp;
         let inhalt;
         if (bearbeiten && !geist) {
           const hier = (i) => !ruhe && ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
           inhalt = luecke(0) + z.el.map((x, i) => `<button type="button" class="bk-el${sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${luecke(i + 1)}`).join("");
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
-          const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}</div><div class="bk-e">${z.el.map(zeig).join("")}</div></div>`).join("");
-          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) : n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>${kopien}`;
+          const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}${sp}</div><div class="bk-e">${z.el.map(zeig).join("")}</div></div>`).join("");
+          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) + sp : n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>${kopien}`;
         }
         if (!z.el.length && !z.notiz.length) return "";
         inhalt = z.el.map((x) => (x.a && !bearbeiten ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
         const m = mal(z.notiz);
-        return Array.from({ length: m }, (_, k) => `<div class="bk-z${bearbeiten ? " geist" : ""}"><div class="bk-nn">${noten(z.notiz, k + 1, m)}</div><div class="bk-e">${inhalt}</div></div>`).join("");
+        return Array.from({ length: m }, (_, k) => `<div class="bk-z${bearbeiten ? " geist" : ""}"><div class="bk-nn">${noten(z.notiz, k + 1, m)}${sp}</div><div class="bk-e">${inhalt}</div></div>`).join("");
       }).join("");
       const wdh = Array.from({ length: nT - 1 }, (_, k) => `<div class="bk-rep${bearbeiten ? " geist" : ""}"${bearbeiten ? ' aria-hidden="true"' : ""}><span class="bk-rep-lab">${k + 2}/${nT}</span>${zeilenVon(true)}</div>`).join("");
       const zeilen = !offen ? "" : zeilenVon(false) + wdh;
