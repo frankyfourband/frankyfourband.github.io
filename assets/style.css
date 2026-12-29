@@ -474,3 +474,7 @@ html.hell { background: #F7F3EC; }
 .bk-rep > .bk-z { grid-column: 1 / -1; }
 .bk-rep-lab { grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 2px 6px; font: 700 11px/1 "Space Grotesk", sans-serif; color: var(--teer); background: var(--kirsche); }
 .bk-bearbeiten .bk-rep.geist .bk-z.geist { opacity: 1; } /* nicht doppelt blass */
+/* Leere Zeile: sichtbares Feld zum Antippen */
+.bk-bearbeiten .bk-l:only-child { width: 100%; min-height: 40px; background: var(--rauch); border: 1.5px dashed var(--rand); }
+.bk-bearbeiten .bk-l:only-child::before { content: "＋ Akkorde"; position: absolute; left: 14px; top: 50%; translate: 0 -50%; font: 600 13px/1 "Space Grotesk", sans-serif; letter-spacing: .04em; color: var(--asche); white-space: nowrap; }
+.bk-bearbeiten .bk-l.an:only-child { border-color: var(--kirsche-hell); }
