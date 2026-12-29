@@ -451,3 +451,13 @@ html.hell { background: #F7F3EC; }
 .bk-t.bk-pz { gap: 2px; color: var(--asche); }
 .bk-t.bk-pz small { font-size: 10px; }
 .bk-akt .bk-t small { hyphens: manual; overflow-wrap: normal; }
+/* Teil-Balken schmaler, Akkorde etwas größer (kleiner als das Notizfeld) */
+.bk-blatt h2 { margin: 20px 0 8px; font-size: 13px; }
+.bk-blatt h2:not(:has(.bk-h)) .bk-hk { padding: 5px 10px 5px 0; }
+.bk-h { min-height: 32px; padding: 4px 10px; }
+.bk-klapp { min-width: 32px; font-size: 14px; }
+.bk-e { font-size: 21px; }
+.bk-bearbeiten .bk-e { font-size: 20px; }
+.bk-bearbeiten .bk-e .gE, .bk-bearbeiten .bk-e .gA { padding: 0 4px; }
+.bk-bearbeiten .bk-l { width: 7px; }
+.bk-bearbeiten .bk-rand { margin-right: 4px; }
