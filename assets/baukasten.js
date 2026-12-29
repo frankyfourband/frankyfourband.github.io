@@ -85,16 +85,9 @@
       const L = laengen(z, song.takte), sp = (x) => Math.round(x * L.k), t = L.l.reduce((a, b) => a + b, 0) + L.frei;
       const titel = L.aus === "zuviel" ? `Mehr als ${L.T} Takte` : L.aus === "unklar" ? `${z.el.length} Akkorde in ${L.T} Takten – Länge festlegen` : "";
       let pos = 0; // Taktposition, für Taktstriche
-      const eins = (l, h, x) => { const c = `<div class="bk-c${x}${Math.abs(pos - Math.round(pos)) < 1e-6 ? " takt" : ""}" data-sp="${sp(l)}" data-h="${l * 2}" data-t="${Math.max(1, Math.round(l))}">${h}</div>`; pos += l; return c; };
-      // Lange Akkorde an den Taktgrenzen teilen: der erste Teil wächst mit dem Inhalt, die weiteren halten nur (Linie);
-      // so liegt kein Taktstrich im Akkord. Der Ziehgriff (nach \u0001) sitzt am Ende des letzten Teils.
-      const zelle = (l, h, x = "") => {
-        if (x || L.aus === "unklar") return eins(l, h.replace("\u0001", ""), x); // unklare Zeilen (3 in 4) nicht zerstückeln
-        const [inh, griff = ""] = h.split("\u0001"), teile = [];
-        let rest = l;
-        while (rest > 1e-6) { const bis = Math.min(rest, Math.floor(pos + 1e-6) + 1 - pos); teile.push(bis); rest -= bis; }
-        return teile.map((t, j) => eins(t, (j ? "" : inh) + (j === teile.length - 1 ? griff : ""), j ? " weiter" : "")).join("");
-      };
+      const eins = (l, h, x) => { const c = `<div class="bk-c${x}${Math.abs(pos - Math.round(pos)) < 1e-6 ? " takt" : ""}${!x && l > 1 + 1e-6 ? " lang" : ""}" data-sp="${sp(l)}" data-h="${l * 2}" data-t="${Math.max(1, Math.round(l))}">${h}</div>`; pos += l; return c; };
+      // Akkord über mehrere Takte: eine Zelle, der Block wird auf die ganze Länge gestreckt
+      const zelle = (l, h, x = "") => eins(l, h.replace("\u0001", ""), x);
       return `<div class="bk-e"><div class="bk-takte${L.aus === "ok" ? "" : " " + L.aus}" data-n="${sp(t)}" data-k="${L.k}"${titel ? ` title="${titel}"` : ""}>${zellen.map((h, i) => zelle(L.l[i], h)).join("")}${L.frei ? zelle(L.frei, frei, " frei") : ""}</div>${L.frei ? "" : ende}</div>`;
     };
     const teile = ablauf(song).map((t) => {

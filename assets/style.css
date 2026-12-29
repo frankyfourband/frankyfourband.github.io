@@ -548,3 +548,7 @@ html.hell { background: #F7F3EC; }
 .bk-blatt button.akk::before { content: ""; position: absolute; inset: -9px -4px; }
 .bk-klapp::before { content: ""; position: absolute; inset: -11px 0 -10px; }
 .bk-tonart { display: inline-block; text-transform: none; margin-left: .2em; padding: .08em .3em; font: 700 .6em/1 "Space Grotesk", sans-serif; color: var(--knochen); border: 2px solid var(--kirsche-hell); vertical-align: .15em; white-space: nowrap; } /* Songtonart groß neben dem Titel */
+/* Akkord länger als 1 Takt: Block über die ganze Länge gestreckt, Dauerlinie entfällt */
+.bk-c.lang > :not(.bk-l, .bk-dehn), .bk-c.lang .bk-el > * { flex: 1; display: block; text-align: left; }
+.bk-c.lang .bk-el { display: flex; }
+.bk-c.lang::after { display: none; }
