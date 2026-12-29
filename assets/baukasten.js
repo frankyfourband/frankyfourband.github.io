@@ -8,6 +8,7 @@
   const KEY = "bk:songs";
   const VORLAGEN = ["Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Solo", "Outro", "Interlude"];
   const NOTIZEN = ["2x", "4x", "Muted", "Picking", "Stop", "Palm"];
+  const ZU = '<button type="button" class="bk-zu" data-tu="zu" aria-label="Schließen">✕</button>';
   const tonName = (t) => t.r + (t.moll ? "m" : "");
 
   // Zustand
@@ -87,32 +88,34 @@
   function tasten() {
     const t = tonBei(ort?.pos ?? 0), vo = vorschlaege(t);
     const k = (attr, inhalt, cls = "") => `<button type="button" class="bk-t ${cls}" ${attr}>${inhalt}</button>`;
+    const ik = (tu, icon, wort, label, cls = "") => k(`data-tu="${tu}" aria-label="${label}" title="${label}"`, `<span class="bk-ic">${icon}</span>${wort ? `<small>${wort}</small>` : ""}`, cls);
+    const tipp = !hol("bk-tipp") && song.ablauf.length ? `<p class="bk-hinweis bk-tipp">Tipp: <b>⋮</b> links neben einer Zeile antippen – für Notizen (2x, Muted …), Verschieben und Löschen. Überschrift antippen – für den ganzen Teil. ${k('data-tu="tippweg" aria-label="Tipp schließen"', "✕")}</p>` : "";
     let kontext = "";
-    if (sel?.typ === "el") kontext = `<div class="bk-reihe">${k('data-tu="links"', "◀")}${k('data-tu="rechts"', "▶")}${k('data-tu="weg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "Fertig")}</div><p class="bk-lab">Ersetzen durch …</p>`;
+    if (sel?.typ === "el") kontext = `<div class="bk-reihe">${k('data-tu="links"', "◀")}${k('data-tu="rechts"', "▶")}${k('data-tu="weg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div><p class="bk-lab">Ersetzen durch …</p>`;
     if (sel?.typ === "zeile") {
       const z = song.teile[song.ablauf[sel.pos].teil].zeilen[sel.z];
-      kontext = `<div class="bk-reihe">${k('data-tu="zhoch"', "▲")}${k('data-tu="zrunter"', "▼")}${k('data-tu="zdup"', "⧉ Duplizieren")}${k('data-tu="zweg"', "✕ Zeile", "weg")}${k('data-tu="fertig"', "Fertig")}</div>
+      kontext = `<div class="bk-reihe">${k('data-tu="zhoch"', "▲")}${k('data-tu="zrunter"', "▼")}${k('data-tu="zdup"', "⧉ Duplizieren")}${k('data-tu="zweg"', "✕ Zeile", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div>
         <p class="bk-lab">Notiz für diese Zeile</p><div class="bk-band">${[...new Set([...NOTIZEN, ...z.notiz])].map((x) => k(`data-notiz="${e(x)}" aria-pressed="${z.notiz.includes(x)}"`, e(x), "bk-nk" + (/^\d+x$/i.test(x) ? " mal" : ""))).join("")}${k('data-tu="notizeigen"', "✎ Eigene", "leer")}</div>`;      return `<div class="bk-kontext">${kontext}</div>`; // Zeile: nur ihre Leiste, damit sie nicht das Blatt verdeckt
     }
     if (sel?.typ === "teil") {
       const x = song.ablauf[sel.pos], d = song.teile[x.teil], a = ablauf(song)[sel.pos];
       const tt = d.ton || song.ton;
-      kontext = `<div class="bk-reihe">${k('data-tu="thoch"', "▲")}${k('data-tu="trunter"', "▼")}${k('data-tu="tname"', "Umbenennen")}${k('data-tu="tdup"', "⧉ Duplizieren")}${a.ref || a.halb ? k('data-tu="teigen"', "Eigenständig machen") : ""}${k('data-tu="tweg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "Fertig")}</div>
+      kontext = `<div class="bk-reihe">${k('data-tu="thoch"', "▲")}${k('data-tu="trunter"', "▼")}${k('data-tu="tname"', "✎ Umbenennen")}${k('data-tu="tdup"', "⧉ Duplizieren")}${a.ref || a.halb ? k('data-tu="teigen"', "✂ Eigenständig") : ""}${k('data-tu="tweg"', "✕ Löschen", "weg")}${k('data-tu="fertig"', "✓ Fertig")}</div>
         <p class="bk-lab">Tonart dieses Teils${d.ton ? "" : " (wie Song)"}</p><div class="bk-reihe">${k('data-tu="ttief"', "−")}<b class="bk-tw">${e(tonName(tt))}</b>${k('data-tu="thoch1"', "+")}${k('data-tu="tmoll"', tt.moll ? "→ Dur" : "→ Moll")}${d.ton ? k('data-tu="tsong"', "Wie Song") : ""}</div>
         <p class="bk-lab">Notiz für dieses Vorkommen</p><div class="bk-band">${[...new Set([...NOTIZEN, ...a.notiz])].map((n) => k(`data-tnotiz="${e(n)}" aria-pressed="${a.notiz.includes(n)}"`, e(n), "bk-nk" + (/^\d+x$/i.test(n) ? " mal" : ""))).join("")}${k('data-tu="tnotizeigen"', "✎ Eigene", "leer")}</div>
         <p class="bk-lab">Akkorde und Tonart mitverschieben</p><div class="bk-reihe">${k('data-tu="trrunter"', "−1 Halbton")}${k('data-tu="trhoch"', "+1 Halbton")}</div>`;
       return `<div class="bk-kontext">${kontext}</div>`;
     }
     const hier = ort && ablauf(song)[ort.pos];
-    const hinweis = hier && (hier.ref || hier.halb) ? `<p class="bk-hinweis">Verknüpft mit „${e(hier.name)}“ – Änderungen gelten überall, wo er vorkommt. ${k('data-tu="orteigen"', "Eigenständig machen")}</p>` : "";
+    const hinweis = hier && (hier.ref || hier.halb) ? `<p class="bk-hinweis">Verknüpft mit „${e(hier.name)}“ – Änderungen gelten überall, wo er vorkommt. ${k('data-tu="orteigen"', "✂ Eigenständig machen")}</p>` : "";
     const band = art === "p"
       ? `<p class="bk-lab">In ${e(tonName(t))}</p><div class="bk-band sieben">${vo.toene.map((r, i) => k(`data-p="${r}"`, e(r), i < 7 ? "leiter" : "aus")).join("")}</div>`
       : `<p class="bk-lab">Passt zu ${e(tonName(t))}</p><div class="bk-band">${vo.akkorde.map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}</div>
          <p class="bk-lab">Schon im Song</p><div class="bk-band">${imSong(song).map((a) => k(`data-a="${e(a)}"`, e(a), "ak")).join("")}${k('data-tu="akeigen"', "✎ Eigener", "leer")}</div>`;
-    return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}${hinweis}
+    return `${kontext ? `<div class="bk-kontext">${kontext}</div>` : ""}${hinweis}${tipp}
       <div class="bk-reihe bk-art">${k(`data-art="p" aria-pressed="${art === "p"}"`, "Power")}${k(`data-art="a" aria-pressed="${art === "a"}"`, "Akkord")}</div>
       ${band}
-      <div class="bk-reihe bk-akt">${k('data-tu="teil"', "+ Teil")}${k('data-tu="pause"', "Pause")}${k('data-tu="zwie"', "↵ wie vorige")}${k('data-tu="zneu"', "↵ Zeile", "hi")}${k('data-tu="loesch"', "⌫", "weg2")}</div>
+      <div class="bk-reihe bk-akt">${ik("zurueck", "↶", "zurück", "Rückgängig")}${ik("vor", "↷", "vor", "Wiederholen")}${ik("teil", "＋", "Teil", "Teil hinzufügen")}${ik("pause", "<span class=\"bk-ps\">❚❚</span>", "Pause", "Pause einfügen")}${ik("zwie", "⧉", "Kopie", "Zeile wie vorige")}${ik("zneu", "↵", "Zeile", "Neue Zeile", "hi")}${ik("loesch", "⌫", "", "Löschen", "weg2")}</div>
       <p class="bk-kbd">Tasten: a–h Ton · # erhöht · m Moll · Enter Zeile · ←→ Marke · Alt+←→ verschieben · Entf löschen · Strg+Z</p>`;
   }
 
@@ -121,14 +124,14 @@
     $("dlg").hidden = !dlg;
     if (!dlg) return;
     if (dlg.typ === "eingabe") {
-      $("dlg").innerHTML = `<form class="bk-form" data-form="eingabe"><label class="label" for="eingabe">${e(dlg.label)}</label>
+      $("dlg").innerHTML = ZU + `<form class="bk-form" data-form="eingabe"><label class="label" for="eingabe">${e(dlg.label)}</label>
         <input id="eingabe" maxlength="${dlg.max || 24}" value="${e(dlg.wert || "")}" autocomplete="off">
         <p class="bk-fehler" id="eingabefehler"></p>
         <div class="bk-reihe"><button type="submit" class="bk-t hi">OK</button><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></form>`;
       $("eingabe").focus();
     } else if (dlg.typ === "song") {
       const s = dlg.s || { titel: "", ton: { r: "C", moll: false }, takte: 4 };
-      $("dlg").innerHTML = `<form class="bk-form" data-form="song"><label class="label" for="ftitel">Titel</label><input id="ftitel" maxlength="120" value="${e(s.titel)}" required>
+      $("dlg").innerHTML = ZU + `<form class="bk-form" data-form="song"><label class="label" for="ftitel">Titel</label><input id="ftitel" maxlength="120" value="${e(s.titel)}" required>
         <label class="label" for="fton">Tonart</label><div class="bk-reihe"><select id="fton">${N.map((r) => `<option${r === s.ton.r ? " selected" : ""}>${r}</option>`).join("")}</select>
         <select id="fmoll" aria-label="Dur oder Moll"><option value="0">Dur</option><option value="1"${s.ton.moll ? " selected" : ""}>Moll</option></select></div>
         ${dlg.s ? `<label class="label" for="ftakte">Takte pro Zeile</label><input id="ftakte" type="number" min="1" max="16" value="${s.takte}">` : ""}
@@ -136,12 +139,12 @@
       $("ftitel").focus();
     } else if (dlg.typ === "teil") {
       const ids = [...new Set(song.ablauf.map((x) => x.teil))];
-      $("dlg").innerHTML = `<div class="bk-form"><p class="label">Schon im Song · wird verknüpft</p>
+      $("dlg").innerHTML = ZU + `<div class="bk-form"><p class="label">Schon im Song · wird verknüpft</p>
         <div class="bk-band wrap">${ids.map((id) => `<button type="button" class="bk-t" data-verweis="${id}">${e(song.teile[id].name)}<small>${song.teile[id].zeilen.length} Zeilen</small></button><button type="button" class="bk-t" data-verweis="${id}" data-halb="1">½ ${e(song.teile[id].name)}</button>`).join("") || '<span class="bk-lab">noch keine</span>'}</div>
         <p class="label">Neuer Teil</p><div class="bk-band wrap">${VORLAGEN.map((n) => `<button type="button" class="bk-t" data-neu="${n}">${n}</button>`).join("")}<button type="button" class="bk-t leer" data-tu="teileigen">✎ Eigener</button></div>
         <div class="bk-reihe"><button type="button" class="bk-t" data-tu="zu">Abbrechen</button></div></div>`;
     } else if (dlg.typ === "link") {
-      $("dlg").innerHTML = `<div class="bk-form"><label class="label" for="link">Link zum Teilen – markieren und kopieren</label><input id="link" readonly value="${e(dlg.url)}"><div class="bk-reihe"><button type="button" class="bk-t" data-tu="zu">Fertig</button></div></div>`;
+      $("dlg").innerHTML = ZU + `<div class="bk-form"><label class="label" for="link">Link zum Teilen – markieren und kopieren</label><input id="link" readonly value="${e(dlg.url)}"><div class="bk-reihe"><button type="button" class="bk-t" data-tu="zu">Fertig</button></div></div>`;
       $("link").select();
     }
   }
@@ -166,7 +169,7 @@
     for (const b of $("tabs").querySelectorAll("[data-ansicht]")) { b.setAttribute("aria-pressed", String(b.dataset.ansicht === ansicht)); b.hidden = fremd && b.dataset.ansicht === "bearbeiten"; }
     $("tabs").querySelector('[data-tu="uebernehmen"]').hidden = !fremd;
     $("tabs").querySelector('[data-tu="teilen"]').hidden = fremd;
-    for (const id of ["zurueck", "vor", "einst"]) $(id).hidden = !bearbeiten;
+    $("einst").hidden = !bearbeiten;
     $("hell").hidden = bearbeiten;
     for (const b of $("modus").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === modus));
     $("saiten").innerHTML = modus === "D" ? '<span class="gE">D</span>-Saite (Drop D) · Zahl = Bund' : modus === "E" ? '<span class="gE">E</span>-Saite · Zahl = Bund' : modus === "A" ? '<span class="gA">A</span>-Saite · Zahl = Bund' : '<span class="gE">E</span>-Saite <span class="gA">A</span>-Saite · Zahl = Bund';
@@ -224,6 +227,7 @@
     teileigen: () => frage("Name des Teils", "", (n) => { neuerTeil(n); }),
     tnotizeigen: () => { const p = sel.pos; frage("Eigene Notiz", "", (t) => aendere(() => voll(teilNotiz(song, p, t)))); },
     zwie: () => { if (!song.ablauf.length) return TU.teil(); if (!ortOk() || ort.z < 0) return TU.zneu(); aendere(() => { const o = voll(zeile(song, ort, "duplizieren"), null); if (o) ort = { ...o, i: song.teile[song.ablauf[o.pos].teil].zeilen[o.z].el.length }; }); },
+    tippweg: () => { merk("bk-tipp", "1"); zeichne(); },
     orteigen: () => { const p = ort.pos; aendere(() => voll(teil(song, p, "eigenstaendig"))); },
     trrunter: () => { const p = sel.pos; aendere(() => transponiere(song, p, -1)); },
     trhoch: () => { const p = sel.pos; aendere(() => transponiere(song, p, 1)); },
@@ -287,6 +291,13 @@
   };
   const oeffne = (s, a) => { dlg = null; song = s; ansicht = a; ort = null; sel = null; zuletzt = null; gezeigt = null; v = verlauf(); scrollTo(0, 0); zeichne(); };
 
+  // Was nicht mehr im Fokus ist, schließt sich: Fenster, Griffbild, Markierung
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (dlg && !$("dlg").contains(t)) { dlg = null; zeigeDlg(); ev.stopPropagation(); ev.preventDefault(); return; } // nur schließen, nicht durchklicken
+    if (gezeigt && !$("zeige").contains(t) && !t.closest("[data-a]")) { gezeigt = null; zeichne(); }
+    if (sel && !t.closest("#blatt, #tasten")) { sel = null; zeichne(); }
+  }, true);
   // Klicks (alles über Delegation)
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("button");
@@ -306,6 +317,7 @@
     if (d.verweis) { const p = song.ablauf.length - 1; dlg = null; return aendere(() => { const q = voll(teilVerweis(song, p, d.verweis, !!d.halb)); if (q !== undefined) ort = { pos: q, z: 0, i: 0 }; }); }
     if (d.neu) return neuerTeil(d.neu);
     if (d.teil !== undefined) { sel = sel?.typ === "teil" && sel.pos === +d.teil ? null : { typ: "teil", pos: +d.teil }; return zeichne(); }
+    if (t.classList.contains("bk-rand")) merk("bk-tipp", "1"); // Tipp hat sich erledigt
     if (t.classList.contains("bk-rand")) { const s = { typ: "zeile", pos: +d.pos, z: +d.z }; sel = sel?.typ === "zeile" && sel.pos === s.pos && sel.z === s.z ? null : s; ort = { pos: s.pos, z: s.z, i: 0 }; return zeichne(); }
     if (t.classList.contains("bk-el")) { const s = { typ: "el", pos: +d.pos, z: +d.z, i: +d.i }; sel = sel?.typ === "el" && sel.pos === s.pos && sel.z === s.z && sel.i === s.i ? null : s; ort = { pos: s.pos, z: s.z, i: s.i + 1 }; return zeichne(); }
     if (t.classList.contains("bk-l")) { sel = null; ort = { pos: +d.pos, z: +d.z, i: +d.i }; return zeichne(); }
