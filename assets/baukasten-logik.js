@@ -20,13 +20,15 @@
   const verschiebe = (t, d) => ({ r: ton(t.r, d), moll: t.moll });
 
   // Ablauf zum Anzeigen: ab dem 2. Vorkommen ref, halb = erste Hälfte (aufgerundet)
+  // ½ = erste Hälfte der Takte: halbe Zeilenzahl, bei ungerader Zahl die halbe Mittelzeile dazu
+  const halbe = (zs) => { const h = Math.floor(zs.length / 2), r = zs.slice(0, h); if (zs.length % 2) r.push({ ...zs[h], el: zs[h].el.slice(0, Math.ceil(zs[h].el.length / 2)) }); return r; };
   function ablauf(song) {
     const gesehen = new Set();
     return song.ablauf.map((x, pos) => {
       const t = song.teile[x.teil];
       const ref = gesehen.has(x.teil);
       gesehen.add(x.teil);
-      return { pos, id: x.teil, name: t.name, ton: t.ton || song.ton, zeilen: x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen, ref, halb: !!x.halb, notiz: x.notiz || [] };
+      return { pos, id: x.teil, name: t.name, ton: t.ton || song.ton, zeilen: x.halb ? halbe(t.zeilen) : t.zeilen, ref, halb: !!x.halb, notiz: x.notiz || [] };
     });
   }
   function lagen(song, modus) {
@@ -108,7 +110,7 @@
     if (aktion === "duplizieren" || aktion === "eigenstaendig") {
       if (Object.keys(song.teile).length >= G.teile || (aktion === "duplizieren" && a.length >= G.ablauf)) return false;
       const t = song.teile[x.teil], id = teilId(song);
-      const zeilen = x.halb ? t.zeilen.slice(0, Math.ceil(t.zeilen.length / 2)) : t.zeilen;
+      const zeilen = x.halb ? halbe(t.zeilen) : t.zeilen;
       song.teile[id] = { name: aktion === "duplizieren" ? freierName(song, t.name) : t.name, ton: t.ton ? { ...t.ton } : null, zeilen: kopie(zeilen) };
       if (aktion === "duplizieren") { a.splice(pos + 1, 0, { teil: id }); return pos + 1; }
       a[pos] = x.notiz?.length ? { teil: id, notiz: x.notiz } : { teil: id };
@@ -235,6 +237,6 @@
     }
   }
 
-  const api = { teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
+  const api = { halbe, teilHalb, zieheEl, zieheZeile, zieheTeil, teilenOk, teilNotiz, transponiere, pruefe, kodiere, dekodiere, N, leiter, vorschlaege, verschiebe, ablauf, lagen, imSong, zerlege, neuerSong, teilNeu, teilVerweis, teil, teilName, teilTon, zeile, notiz, el, element, verlauf };
   if (node) module.exports = api; else window.BK = api;
 })();

@@ -71,15 +71,18 @@
     const res = lagenC();
     const pc = (r) => { const g = res[r]; return `<b class="${g.s === "A" ? "gA" : "gE"}">${e(r)} ${g.f}</b>`; };
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
-    const teile = ablauf(song).map((t) => {
-      const tn = t.notiz.map((x) => ` <span class="bk-n${/^\d+x$/i.test(x) ? " mal" : ""}">${e(x)}</span>`).join("");
+    // Spielen: Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2), Bearbeiten: einmal mit Notiz
+    const mal = (liste) => (bearbeiten ? 1 : Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16));
+    const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}">${e(w)}</span>`; }).join("");
+    const teile = ablauf(song).flatMap((t) => { const nT = mal(t.notiz); return Array.from({ length: nT }, (_, kT) => {
+      const tn = " " + noten(t.notiz, kT + 1, nT);
       const offen = !zu.has(song.ablauf[t.pos]);
       const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
       const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
       const mitNotiz = t.zeilen.some((z) => z.notiz.length);
       const zeilen = !offen ? "" : t.zeilen.map((z, zi) => {
-        const n = z.notiz.map((x) => `<span class="bk-n${/^\d+x$/i.test(x) ? " mal" : ""}">${e(x)}</span>`).join("");
+        const n = noten(z.notiz, 1, 1);
         let inhalt;
         if (bearbeiten) {
           const hier = (i) => ort && ort.pos === t.pos && ort.z === zi && ort.i === i && !sel;
@@ -90,10 +93,11 @@
         }
         if (!z.el.length && !z.notiz.length) return "";
         inhalt = z.el.map((x) => (x.a ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
-        return `<div class="bk-z"><div class="bk-nn">${n}</div><div class="bk-e">${inhalt}</div></div>`;
+        const m = mal(z.notiz);
+        return Array.from({ length: m }, (_, k) => `<div class="bk-z"><div class="bk-nn">${noten(z.notiz, k + 1, m)}</div><div class="bk-e">${inhalt}</div></div>`).join("");
       }).join("");
       return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz ? " mit-notiz" : ""}" data-pos="${t.pos}">${h}${zeilen}</section>`;
-    }).join("");
+    }); }).join("");
     return teile || `<p class="bk-leer">${bearbeiten ? "Noch leer. Mit „+ Teil“ anfangen." : "Noch keine Teile."}</p>`;
   }
 

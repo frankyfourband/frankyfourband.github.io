@@ -350,3 +350,15 @@ test("teilHalb schaltet ½ am Vorkommen, die Akkorde passen sich an", () => {
   B.teilHalb(s, 2); assert.equal(s.ablauf[2].halb, true);
   assert.equal(B.ablauf(s)[2].zeilen.length, 2);
 });
+test("½ halbiert nach Takten: eine Zeile → erste Hälfte der Akkorde, ungerade Zeilen → halbe Mittelzeile", () => {
+  const z = (...p) => Z(...p.map((x) => ({ p: x })));
+  assert.deepEqual(B.halbe([z("F", "D#", "F", "C#")]).map((x) => x.el.length), [2]);
+  assert.deepEqual(B.halbe([z("F", "D#"), z("C", "G", "A", "B"), z("E")]).map((x) => x.el.length), [2, 2]);
+  assert.deepEqual(B.halbe([z("F"), z("C")]).map((x) => x.el.length), [1]);
+  assert.deepEqual(B.halbe([]), []);
+});
+test("eigenständig aus ½ einer Zeile kopiert nur die halbe Zeile", () => {
+  const s = beispiel(); s.teile.a.zeilen = [Z({ p: "F" }, { p: "D#" }, { p: "F" }, { p: "C#" })];
+  teil(s, 2, "eigenstaendig");
+  assert.equal(s.teile[s.ablauf[2].teil].zeilen[0].el.length, 2);
+});
