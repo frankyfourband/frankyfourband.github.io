@@ -67,19 +67,20 @@
   const lagenC = () => { const k = modus + JSON.stringify(song.teile) + JSON.stringify(song.ablauf); if (k !== lagenK) { lagenK = k; lagenR = lagen(song, modus); } return lagenR; };
 
   // Blatt
-  function blatt(bearbeiten) {
+  function blatt(nurBearbeiten) {
     const res = lagenC();
     const pc = (r) => { const g = res[r]; return `<b class="${g.s === "A" ? "gA" : "gE"}">${e(r)} ${g.f}</b>`; };
     const zeig = (x) => (x.pause ? `<span class="bk-pause">Pause</span>` : x.p ? pc(x.p) : `<span class="bk-a">${e(x.a)}</span>`);
-    // Spielen: Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2), Bearbeiten: einmal mit Notiz
-    const mal = (liste) => (bearbeiten ? 1 : Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16));
+    // Wiederholungen ausgeschrieben (2x → zweimal, mit 1/2 und 2/2); beim Bearbeiten sind die Kopien blass und nicht antippbar
+    const mal = (liste) => Math.min(+(liste.find((x) => MAL.test(x)) || "1x").slice(0, -1), 16);
     const noten = (liste, k, n) => liste.map((x) => { const w = MAL.test(x) && n > 1 ? `${k}/${n}` : x; return `<span class="bk-n${MAL.test(x) ? " mal" : ""}">${e(w)}</span>`; }).join("");
     const teile = ablauf(song).flatMap((t) => { const nT = mal(t.notiz); return Array.from({ length: nT }, (_, kT) => {
+      const bearbeiten = nurBearbeiten && kT === 0, geist = nurBearbeiten && kT > 0;
       const tn = " " + noten(t.notiz, kT + 1, nT);
       const offen = !zu.has(song.ablauf[t.pos]);
       const kopf = `${e(t.name)}${t.halb ? ' <span class="bk-n mal">½</span>' : ""}${tn}${song.teile[t.id].ton ? ` <span class="bk-ton">Tonart ${e(tonName(t.ton))}</span>` : ""}${t.ref ? ' <span class="bk-wdh">wie oben</span>' : ""}${offen ? "" : ` <span class="bk-wdh">${t.zeilen.length} Zeilen</span>`}`;
       const klapp = `<button type="button" class="bk-klapp" data-klapp="${t.pos}" aria-expanded="${offen}" aria-label="${offen ? "Einklappen" : "Ausklappen"}">${offen ? "▾" : "▸"}</button>`;
-      const h = `<h2>${klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
+      const h = `<h2>${geist ? "" : klapp}${bearbeiten ? `<button type="button" class="bk-h${sel?.typ === "teil" && sel.pos === t.pos ? " sel" : ""}" data-teil="${t.pos}">${kopf}</button>` : `<span class="bk-hk">${kopf}</span>`}</h2>`;
       const mitNotiz = t.zeilen.some((z) => z.notiz.length);
       const zeilen = !offen ? "" : t.zeilen.map((z, zi) => {
         const n = noten(z.notiz, 1, 1);
@@ -89,16 +90,17 @@
           const luecke = (i) => `<button type="button" class="bk-l${hier(i) ? " an" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}" aria-label="Hier einfügen"></button>`;
           inhalt = luecke(0) + z.el.map((x, i) => `<button type="button" class="bk-el${sel?.typ === "el" && sel.pos === t.pos && sel.z === zi && sel.i === i ? " sel" : ""}" data-pos="${t.pos}" data-z="${zi}" data-i="${i}">${zeig(x)}</button>${luecke(i + 1)}`).join("");
           const zs = sel?.typ === "zeile" && sel.pos === t.pos && sel.z === zi ? " sel" : "";
-          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>`;
+          const m = mal(z.notiz), kopien = Array.from({ length: m - 1 }, (_, k) => `<div class="bk-z geist" aria-hidden="true"><div class="bk-nn">${noten(z.notiz, k + 2, m)}</div><div class="bk-e">${z.el.map(zeig).join("")}</div></div>`).join("");
+          return `<div class="bk-z${zs}" data-pos="${t.pos}" data-z="${zi}"><button type="button" class="bk-rand" data-pos="${t.pos}" data-z="${zi}" aria-label="Zeile ${zi + 1} auswählen">${m > 1 ? noten(z.notiz, 1, m) : n || "⋮"}</button><div class="bk-e">${inhalt}</div></div>${kopien}`;
         }
         if (!z.el.length && !z.notiz.length) return "";
-        inhalt = z.el.map((x) => (x.a ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
+        inhalt = z.el.map((x) => (x.a && !geist ? `<button type="button" class="akk bk-a" data-a="${e(x.a)}">${e(x.a)}</button>` : zeig(x))).join("");
         const m = mal(z.notiz);
         return Array.from({ length: m }, (_, k) => `<div class="bk-z"><div class="bk-nn">${noten(z.notiz, k + 1, m)}</div><div class="bk-e">${inhalt}</div></div>`).join("");
       }).join("");
-      return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz ? " mit-notiz" : ""}" data-pos="${t.pos}">${h}${zeilen}</section>`;
+      return `<section class="bk-teil${t.ref ? " ref" : ""}${mitNotiz || geist ? " mit-notiz" : ""}${geist ? ' geist" aria-hidden="true' : `" data-pos="${t.pos}`}">${h}${zeilen}</section>`;
     }); }).join("");
-    return teile || `<p class="bk-leer">${bearbeiten ? "Noch leer. Mit „+ Teil“ anfangen." : "Noch keine Teile."}</p>`;
+    return teile || `<p class="bk-leer">${nurBearbeiten ? "Noch leer. Mit „+ Teil“ anfangen." : "Noch keine Teile."}</p>`;
   }
 
   // Tastenleiste (Bearbeiten)
@@ -408,13 +410,13 @@
     const unter = document.elementFromPoint(x, y);
     const halb = (r) => y < r.top + r.height / 2;
     if (zug.typ === "teil") {
-      const sec = unter?.closest("#blatt .bk-teil");
+      const sec = unter?.closest("#blatt .bk-teil[data-pos]");
       if (!sec) return null;
       const vor = halb(sec.getBoundingClientRect());
       sec.classList.add(vor ? "ziel-vor" : "ziel-nach");
       return +sec.dataset.pos + (vor ? 0 : 1);
     }
-    const sec = unter?.closest("#blatt .bk-teil"), zd = unter?.closest("#blatt .bk-z");
+    const sec = unter?.closest("#blatt .bk-teil[data-pos]"), zd = unter?.closest("#blatt .bk-z[data-z]");
     if (zug.typ === "zeile") {
       if (zd) { const vor = halb(zd.getBoundingClientRect()); zd.classList.add(vor ? "ziel-vor" : "ziel-nach"); return { pos: +zd.dataset.pos, z: +zd.dataset.z + (vor ? 0 : 1) }; }
       if (sec && unter.closest("h2")) { sec.querySelector("h2").classList.add("ziel-nach"); return { pos: +sec.dataset.pos, z: 0 }; }
@@ -499,7 +501,7 @@
     const t = ev.target.closest("button");
     if (!t) { // ins Leere getippt: Auswahl zu, am Zeilenende Marke dorthin
       if (ev.target.closest("#tasten, #dlg, #zeige, a, input, select, label")) return;
-      const z = ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-z");
+      const z = ansicht === "bearbeiten" && ev.target.closest("#blatt .bk-z[data-z]");
       if (!sel && !z) return;
       sel = null;
       if (z) ort = { pos: +z.dataset.pos, z: +z.dataset.z, i: Infinity };

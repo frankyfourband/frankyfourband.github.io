@@ -461,3 +461,7 @@ html.hell { background: #F7F3EC; }
 .bk-bearbeiten .bk-e .gE, .bk-bearbeiten .bk-e .gA { padding: 0 4px; }
 .bk-bearbeiten .bk-l { width: 7px; }
 .bk-bearbeiten .bk-rand { margin-right: 4px; }
+/* Wiederholungen beim Bearbeiten: blasse, nicht antippbare Kopien */
+.bk-bearbeiten .geist { opacity: .45; pointer-events: none; }
+.bk-bearbeiten .bk-teil.geist h2 .bk-hk { padding-left: 10px; }
+.bk-bearbeiten .geist .bk-e { gap: 7px; } .bk-bearbeiten .bk-z.geist .bk-nn { min-width: 34px; margin-right: 4px; padding: 4px; }
